@@ -74,7 +74,10 @@ from app.api.v1.engineering_os import router as engineering_os_router
 from app.api.v1.enterprise_data_os import router as enterprise_data_os_router
 from app.api.v1.ai_model_factory import router as ai_model_factory_router
 from app.api.v1.autonomous_engineering_os import router as autonomous_engineering_os_router
-from backend.app.api.v1.autonomous_data_knowledge_os import router as autonomous_data_knowledge_os_router
+try:
+    from app.api.v1.autonomous_data_knowledge_os import router as autonomous_data_knowledge_os_router
+except ImportError:
+    from backend.app.api.v1.autonomous_data_knowledge_os import router as autonomous_data_knowledge_os_router
 try:
     from app.api.v1.autonomous_cybersecurity_zero_trust import router as autonomous_cybersecurity_zero_trust_router
 except ImportError:

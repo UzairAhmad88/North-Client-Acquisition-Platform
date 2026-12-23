@@ -39,13 +39,10 @@ def fetch_html(
                     if not location:
                         raise WebFetchError("Redirect header missing")
 
-                    # Handle relative vs absolute redirect URLs
-                    if location.startswith("/"):
-                        from urllib.parse import urljoin
+                    # Resolve relative, protocol-relative, and absolute redirect URLs safely
+                    from urllib.parse import urljoin
 
-                        next_url = urljoin(current_url, location)
-                    else:
-                        next_url = location
+                    next_url = urljoin(current_url, location)
 
                     # Validate redirect target for SSRF safety
                     current_url = validate_url_security(next_url)

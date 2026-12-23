@@ -64,7 +64,8 @@ class QualificationAgent(BaseAgent):
             prompt = f"Synthesize qualification explanation for {biz_name} ({lead_title}). Decision: {eval_result['decision']}."
             ai_req = AICompletionRequest(prompt=prompt)
             ai_resp = await ai_router.complete(ai_req)
-            if ai_resp.structured_data:
+            # Never overwrite deterministic qualification explanations with mock/fallback placeholders
+            if ai_resp.provider not in ("mock", "mock_fallback") and ai_resp.structured_data:
                 res_summary = ai_resp.structured_data.get("result", {}).get("summary")
                 if res_summary:
                     eval_result["summary"] = res_summary

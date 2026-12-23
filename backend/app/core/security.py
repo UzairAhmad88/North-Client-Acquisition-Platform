@@ -10,7 +10,7 @@ from app.core.config import settings
 
 ALGORITHM = "HS256"
 DEFAULT_EXPIRE_MINUTES = 60 * 24  # 24 hours
-PBKDF2_ITERATIONS = 20_000
+PBKDF2_ITERATIONS = 600_000
 
 
 

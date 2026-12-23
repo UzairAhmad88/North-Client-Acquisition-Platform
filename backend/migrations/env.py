@@ -6,6 +6,7 @@ from sqlalchemy import engine_from_config, pool
 import app.models.system_log  # noqa: F401
 import app.models.user  # noqa: F401
 from app.core.config import settings
+from app.core.database import normalize_database_url
 from app.models.base import Base
 
 config = context.config
@@ -13,7 +14,9 @@ config = context.config
 if config.config_file_name:
     fileConfig(config.config_file_name)
 
-config.set_main_option("sqlalchemy.url", settings.database_url)
+normalized_url = normalize_database_url(settings.database_url)
+# Escape '%' for ConfigParser interpolation safety (e.g., percent-encoded passwords)
+config.set_main_option("sqlalchemy.url", normalized_url.replace("%", "%%"))
 
 target_metadata = Base.metadata
 

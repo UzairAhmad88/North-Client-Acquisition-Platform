@@ -19,14 +19,20 @@ services:
     volumes: [redis_data:/data]
 
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/uzaii
       REDIS_URL: redis://redis:6379/0
       SECRET_KEY: change-me
       REAL_SEND: "false"
     ports: ["8000:8000"]
-    volumes: ["./backend:/app"]
+    volumes:
+      - ./backend:/app/backend
+      - ./agents:/app/agents
+      - ./integrations:/app/integrations
+      - ./workers:/app/workers
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_started}

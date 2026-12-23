@@ -1,7 +1,7 @@
 """add_risk_quality_tables
 
 Revision ID: 014
-Revises: 013
+Revises: 013_add_outreach_system_tables
 Create Date: 2026-09-08
 """
 
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision = "014"
-down_revision = "013"
+down_revision = "013_add_outreach_system_tables"
 branch_labels = None
 depends_on = None
 

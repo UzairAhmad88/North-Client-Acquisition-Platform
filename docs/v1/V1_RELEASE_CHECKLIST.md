@@ -1,0 +1,33 @@
+# North Client Acquisition Platform — V1 Release Checklist
+
+- [x] Frontend TypeScript compilation passes (`tsc --noEmit`).
+- [x] Frontend production build passes (`next build`).
+- [x] Frontend authentication bypass removed (`auth-context.tsx`).
+- [x] Frontend production localhost fallbacks removed (`client.ts`).
+- [x] Frontend silent mock fallbacks removed (`dashboard.ts`, `leads.ts`).
+- [x] Backend runtime dependencies complete (`greenlet`, `sqlalchemy[asyncio]`, `python-multipart`).
+- [x] Backend CORS wildcard removed when credentials are enabled.
+- [x] Backend PBKDF2 iterations restored to `600,000`.
+- [x] Backend refuses silent SQLite fallback in `APP_ENV=production`.
+- [x] SSRF protection hardened for IPv4/IPv6/IPv4-mapped/redirect hops.
+- [x] `REAL_SEND` defaults to `false`; zero send permissions on all 4 V1 agents.
+- [x] `GeminiAIProvider` implemented and wired into `AIRouter` with explicit `mock_fallback`.
+- [x] `RecommendationAgent` implemented; 4-agent `WorkflowGraph` pipeline verified.
+- [x] Phase 09: Production 404 root cause diagnosed (`framework: nextjs` ignores `api/py_backend.py`).
+- [x] Phase 09: `backend/Dockerfile` fixed (repo root context, copies `agents/`, `integrations/`, `workers/`, `migrations/`, non-root user, `/health/live` check).
+- [x] Phase 09: Alembic broken revision link fixed (`014` → `013_add_outreach_system_tables`); `alembic heads` returns `071 (head)`.
+- [x] Phase 09: Production fail-safe added (`SECRET_KEY`, `CORS_ORIGINS`, SQLite blocked when `APP_ENV=production`).
+- [x] Phase 09: Dead `/api/py_backend` rewrites removed from `vercel.json` and `frontend/vercel.json`.
+- [x] Phase 10: Fixed Python 3.11 `HEALTHCHECK` syntax bug in `backend/Dockerfile` and verified full 71-migration DAG (`001_initial_foundation` → `071`).
+- [x] Phase 11: Hardened `DATABASE_URL` prod validation (rejects missing/empty/whitespace/SQLite), added `.github/workflows/backend-container-validation.yml`, and passed 22-test `test_v1_readiness.py`.
+- [ ] **BLOCKED:** Run GitHub Actions `Backend Container & PostgreSQL Validation` after committing/pushing changes to obtain real Docker build + PostgreSQL `alembic upgrade head` evidence.
+- [ ] **BLOCKED:** Build and smoke-test `backend/Dockerfile` on a Docker-capable host (Docker unavailable here).
+- [ ] **BLOCKED:** Run `alembic upgrade head` against a disposable PostgreSQL test instance (PostgreSQL unavailable here).
+- [ ] **BLOCKED:** Deploy Python FastAPI backend container to PaaS (Render/Railway/Fly.io/Cloud Run).
+- [ ] **BLOCKED:** Provision/connect production PostgreSQL and run `alembic upgrade head`.
+- [ ] **BLOCKED:** Set `NEXT_PUBLIC_API_URL` on Vercel to the deployed backend URL and redeploy frontend.
+- [ ] **TODO:** Run `backend/app/services/seed_catalog.py` on production DB.
+- [ ] **TODO:** Rotate any API keys stored in local env files if previously shared, and remove server-only keys from `frontend/.env.local`.
+- [ ] **TODO:** Resolve 21 duplicate indexes across non-V1 `extend_existing=True` enterprise models so full pytest fixture suite runs green.
+- [ ] **TODO:** Remove duplicate lockfile (keep either `pnpm-lock.yaml` or `package-lock.json`).
+- [ ] **TODO:** Run live end-to-end browser verification on deployed frontend + backend.

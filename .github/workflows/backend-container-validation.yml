@@ -51,7 +51,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
 
-      - name: Verify Alembic heads, history, upgrade head & revision 071
+      - name: Verify Alembic heads, history, upgrade head & revision 071 (fresh DB)
         working-directory: backend
         env:
           APP_ENV: testing
@@ -64,6 +64,54 @@ jobs:
           CURRENT_REV="$(alembic current | awk '{print $1}' | head -n 1)"
           echo "CURRENT_REV=${CURRENT_REV}"
           test "${CURRENT_REV}" = "071"
+          python -c "
+          import os, sqlalchemy as sa
+          eng = sa.create_engine(os.environ['DATABASE_URL'])
+          with eng.connect() as conn:
+              col_len = conn.execute(sa.text(
+                  \"SELECT character_maximum_length FROM information_schema.columns \"
+                  \"WHERE table_name='alembic_version' AND column_name='version_num'\"
+              )).scalar()
+          print(f'FRESH_ALEMBIC_VERSION_LEN={col_len}')
+          assert col_len is not None and col_len >= 128, f'Expected >=128, got {col_len}'
+          "
+
+      - name: Verify upgrade from existing VARCHAR(32) alembic_version table
+        working-directory: backend
+        env:
+          APP_ENV: testing
+          PG_ADMIN_URL: postgresql+psycopg://north_ci:ci_disposable_password@127.0.0.1:5432/postgres
+          DATABASE_URL: postgresql+psycopg://north_ci:ci_disposable_password@127.0.0.1:5432/north_v1_ci_existing_v32
+          SECRET_KEY: ci-migration-check-secret-key-with-sufficient-length-0001
+        run: |
+          python -c "
+          import os, sqlalchemy as sa
+          admin_eng = sa.create_engine(os.environ['PG_ADMIN_URL'], isolation_level='AUTOCOMMIT')
+          with admin_eng.connect() as conn:
+              conn.execute(sa.text('DROP DATABASE IF EXISTS north_v1_ci_existing_v32'))
+              conn.execute(sa.text('CREATE DATABASE north_v1_ci_existing_v32'))
+          eng = sa.create_engine(os.environ['DATABASE_URL'])
+          with eng.begin() as conn:
+              conn.execute(sa.text(
+                  'CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL, '
+                  'CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))'
+              ))
+          "
+          alembic upgrade head
+          CURRENT_REV="$(alembic current | awk '{print $1}' | head -n 1)"
+          echo "EXISTING_DB_CURRENT_REV=${CURRENT_REV}"
+          test "${CURRENT_REV}" = "071"
+          python -c "
+          import os, sqlalchemy as sa
+          eng = sa.create_engine(os.environ['DATABASE_URL'])
+          with eng.connect() as conn:
+              col_len = conn.execute(sa.text(
+                  \"SELECT character_maximum_length FROM information_schema.columns \"
+                  \"WHERE table_name='alembic_version' AND column_name='version_num'\"
+              )).scalar()
+          print(f'WIDENED_ALEMBIC_VERSION_LEN={col_len}')
+          assert col_len is not None and col_len >= 128, f'Expected >=128, got {col_len}'
+          "
 
       - name: Run focused V1 readiness pytest suite
         working-directory: backend

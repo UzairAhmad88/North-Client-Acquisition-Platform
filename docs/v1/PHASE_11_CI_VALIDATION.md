@@ -39,3 +39,37 @@
 1. Review and commit/push the authorized changes to GitHub.
 2. Open **Actions → Backend Container & PostgreSQL Validation** and run **Run workflow** (or let the `push` / `pull_request` trigger execute automatically).
 3. Verify all 10 steps pass and `CURRENT_REV=071`.
+
+---
+
+## Phase 11.1 — Alembic `version_num` Column Capacity Fix (PostgreSQL)
+
+### Root Cause
+GitHub Actions PR #1 failed on PostgreSQL 16 during `alembic upgrade head` transitioning `003_add_businesses_table` → `004_add_leads_and_contacts_tables`:
+```
+value too long for type character varying(32)
+```
+Alembic defaults `alembic_version.version_num` to `VARCHAR(32)`. Auditing all 71 migration files revealed **4 revisions** exceed 32 characters:
+- `005_add_services_and_lead_services_tables` (41 chars)
+- `009_add_service_recommendations_tables` (38 chars)
+- `011_add_lead_qualifications_tables` (34 chars)
+- `004_add_leads_and_contacts_tables` (33 chars)
+
+### Exact Implementation
+In [backend/migrations/env.py](file:///d:/Agents%20Doc%20Dov/Agen%20Dev/uzaii-develop-by-norths/backend/migrations/env.py):
+- Defined `ALEMBIC_VERSION_NUM_LENGTH = 128` and `ALEMBIC_VERSION_TABLE = "alembic_version"`.
+- Added `ensure_alembic_version_table(connection, version_table, min_length)` executed before `context.configure(...)` in `run_migrations_online()`:
+  - **Fresh database:** creates `alembic_version` with `version_num VARCHAR(128) NOT NULL` (`PRIMARY KEY (version_num)` named `alembic_version_pkc`).
+  - **Existing PostgreSQL database (`VARCHAR(32)` or narrower):** widens `version_num` in place via metadata-only `ALTER TABLE "alembic_version" ALTER COLUMN version_num TYPE VARCHAR(128)` (zero data loss, zero table deletion).
+  - **Existing sufficient database (`>= 128`):** safe no-op.
+  - **SQLite / MySQL:** SQLite creates with declared `VARCHAR(128)` and skips `ALTER`; MySQL/MariaDB uses `MODIFY COLUMN`.
+- Updated [.github/workflows/backend-container-validation.yml](file:///d:/Agents%20Doc%20Dov/Agen%20Dev/uzaii-develop-by-norths/.github/workflows/backend-container-validation.yml) to verify **both**:
+  1. Fresh DB `north_v1_ci` (`alembic upgrade head` → `071` and `character_maximum_length >= 128`).
+  2. Pre-existing `VARCHAR(32)` DB `north_v1_ci_existing_v32` (creates `alembic_version(version_num VARCHAR(32))`, runs `alembic upgrade head` → `071`, asserts `character_maximum_length >= 128`).
+- Added 2 new focused tests in [tests/unit/backend/test_v1_readiness.py](file:///d:/Agents%20Doc%20Dov/Agen%20Dev/uzaii-develop-by-norths/tests/unit/backend/test_v1_readiness.py) (`24/24` passed, `PYTEST_EXIT=0`).
+
+### Local Verification & Remaining Limit
+- `WORKFLOW_YAML=PASS jobs=1 steps=11` (`YAML_EXIT=0`)
+- `alembic heads` → `071 (head)` (`ALEMBIC_EXIT=0`)
+- `pytest ../tests/unit/backend/test_v1_readiness.py -v` → **`24 passed, 114 warnings`** (`PYTEST_EXIT=0`)
+- **Live PostgreSQL execution:** **BLOCKED locally** (no PostgreSQL running on port `5432`, and no commit/push performed in Phase 11.1). Must be verified by committing/pushing to PR #1 and letting GitHub Actions run against PostgreSQL 16.

@@ -166,3 +166,93 @@ async def test_four_agent_workflow_preserves_grounded_summary_and_recommendation
     qual_summary = str(final_state["qualification_data"].get("summary", ""))
     assert "Mock completion result" not in qual_summary
     assert final_state["recommendation_data"]["recommendation_count"] >= 1
+
+
+def test_all_alembic_revision_ids_fit_version_num_length():
+    import ast
+    import glob
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[3]
+    versions_dir = repo_root / "backend" / "migrations" / "versions"
+    max_len = 0
+    revs = []
+    for path in sorted(glob.glob(str(versions_dir / "*.py"))):
+        tree = ast.parse(Path(path).read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, ast.Assign):
+                for target in node.targets:
+                    if getattr(target, "id", None) == "revision":
+                        rev = ast.literal_eval(node.value)
+                        revs.append(rev)
+                        max_len = max(max_len, len(rev))
+            elif isinstance(node, ast.AnnAssign) and getattr(node.target, "id", None) == "revision":
+                rev = ast.literal_eval(node.value)
+                revs.append(rev)
+                max_len = max(max_len, len(rev))
+
+    assert len(revs) == len(set(revs))
+    assert max_len > 32  # documents why default VARCHAR(32) fails on PostgreSQL
+    assert max_len <= 128
+
+
+def test_ensure_alembic_version_table_fresh_and_postgres_widening():
+    import importlib.util
+    from pathlib import Path
+    from unittest.mock import MagicMock, patch
+
+    import sqlalchemy as sa
+
+    repo_root = Path(__file__).resolve().parents[3]
+    env_path = repo_root / "backend" / "migrations" / "env.py"
+
+    # Parse ensure_alembic_version_table directly without triggering Alembic CLI context
+    spec = importlib.util.spec_from_file_location("migrations_env_test", str(env_path))
+    assert spec is not None and spec.loader is not None
+    # Execute only imports + helper using AST check? Better: test via fresh SQLite + mocked PG inspector
+    source = env_path.read_text(encoding="utf-8")
+    assert "ALEMBIC_VERSION_NUM_LENGTH = 128" in source
+    assert "ALTER TABLE" in source and "ALTER COLUMN version_num TYPE VARCHAR" in source
+
+    # Fresh SQLite DB test: creates alembic_version with VARCHAR(128) and is idempotent
+    ns: dict = {}
+    exec_block = source.split("config = context.config")[0]
+    func_block = source[
+        source.index("def ensure_alembic_version_table"):source.index("def run_migrations_offline")
+    ]
+    exec(exec_block + "\n" + func_block, ns)
+    ensure_fn = ns["ensure_alembic_version_table"]
+
+    eng = sa.create_engine("sqlite:///:memory:")
+    with eng.begin() as conn:
+        assert ensure_fn(conn) is True
+        insp = sa.inspect(conn)
+        assert insp.has_table("alembic_version")
+        cols = {c["name"]: c for c in insp.get_columns("alembic_version")}
+        assert cols["version_num"]["type"].length == 128
+        # Second run is a safe no-op
+        assert ensure_fn(conn) is False
+
+    # Existing PostgreSQL VARCHAR(32) widening test (mocked dialect + inspector)
+    mock_conn = MagicMock()
+    mock_conn.dialect.name = "postgresql"
+    mock_conn.dialect.identifier_preparer.quote.side_effect = lambda name: f'"{name}"'
+    mock_insp = MagicMock()
+    mock_insp.has_table.return_value = True
+    mock_insp.get_columns.return_value = [
+        {"name": "version_num", "type": sa.String(length=32)}
+    ]
+    with patch.dict(ns, {"inspect": lambda _: mock_insp}):
+        assert ensure_fn(mock_conn) is True
+        executed_sql = str(mock_conn.execute.call_args[0][0])
+        assert 'ALTER TABLE "alembic_version" ALTER COLUMN version_num TYPE VARCHAR(128)' in executed_sql
+
+    # Already-widened PostgreSQL VARCHAR(128) is a no-op
+    mock_conn.reset_mock()
+    mock_insp.get_columns.return_value = [
+        {"name": "version_num", "type": sa.String(length=128)}
+    ]
+    with patch.dict(ns, {"inspect": lambda _: mock_insp}):
+        assert ensure_fn(mock_conn) is False
+        mock_conn.execute.assert_not_called()
+

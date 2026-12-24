@@ -223,8 +223,8 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(), nullable=False, server_default=sa.text("CURRENT_TIMESTAMP")),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("ix_knowledge_items_tenant_id", "knowledge_item_records", ["tenant_id"])
-    op.create_index("ix_knowledge_items_lifecycle", "knowledge_item_records", ["lifecycle"])
+    op.create_index("ix_knowledge_item_records_tenant_id", "knowledge_item_records", ["tenant_id"])
+    op.create_index("ix_knowledge_item_records_lifecycle", "knowledge_item_records", ["lifecycle"])
 
     op.create_table(
         "knowledge_relationship_records",

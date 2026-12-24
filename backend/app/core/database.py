@@ -9,33 +9,52 @@ from app.core.config import settings
 
 logger = logging.getLogger("app.database")
 
-# Attempt primary DB connection; fallback instantly to SQLite if unreachable
+def normalize_database_url(url: str) -> str:
+    """Normalize managed Postgres URLs (postgres://, postgresql://) for psycopg v3."""
+    if not url:
+        return url
+    cleaned = url.strip()
+    if cleaned.startswith("postgres://"):
+        return "postgresql+psycopg://" + cleaned[len("postgres://"):]
+    if cleaned.startswith("postgresql://") and "+psycopg" not in cleaned and "+asyncpg" not in cleaned:
+        return "postgresql+psycopg://" + cleaned[len("postgresql://"):]
+    return cleaned
+
+
+_resolved_db_url = normalize_database_url(settings.database_url)
+
+# Attempt primary DB connection; fail loudly in production if unreachable.
+# In development/test, fall back explicitly to local SQLite for convenience.
 try:
+    connect_args = {}
+    if _resolved_db_url.startswith("sqlite"):
+        connect_args = {"check_same_thread": False}
+    elif "psycopg" in _resolved_db_url:
+        connect_args = {"connect_timeout": 5}
     test_engine = create_engine(
-        settings.database_url,
+        _resolved_db_url,
         pool_pre_ping=True,
-        connect_args={"connect_timeout": 1} if "psycopg" in settings.database_url else {},
+        connect_args=connect_args,
     )
     with test_engine.connect() as conn:
         conn.execute(text("SELECT 1"))
     engine = test_engine
-    logger.info(f"Connected to primary database: {settings.database_url}")
+    logger.info("Connected to primary database backend.")
 except Exception as e:
-    logger.info("Using local SQLite database: sqlite:///./uzaii.db")
+    if settings.app_env.lower() == "production":
+        logger.critical(f"Primary database connection failed in production: {e}")
+        raise RuntimeError(
+            "Unable to connect to the configured production database. Refusing SQLite fallback."
+        ) from e
+    logger.warning(
+        f"Primary database unreachable in {settings.app_env} mode ({e}); "
+        "falling back to local SQLite database: sqlite:///./uzaii.db"
+    )
     engine = create_engine("sqlite:///./uzaii.db", connect_args={"check_same_thread": False})
     try:
         from app.models.base import Base
-        from app.models.user import User
-        import app.models
-        try:
-            User.__table__.create(engine, checkfirst=True)
-        except Exception:
-            pass
-        for table in Base.metadata.tables.values():
-            try:
-                table.create(engine, checkfirst=True)
-            except Exception:
-                pass
+        import app.models  # noqa: F401
+        Base.metadata.create_all(bind=engine, checkfirst=True)
         logger.info("Local SQLite database initialized successfully.")
     except Exception as init_err:
         logger.error(f"SQLite table creation error: {init_err}")

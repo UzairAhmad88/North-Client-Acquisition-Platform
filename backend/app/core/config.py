@@ -19,20 +19,25 @@ class Settings(BaseSettings):
         "http://localhost:3001",
         "http://127.0.0.1:3001",
         "http://localhost:8000",
-        "http://127.0.0.1:8008",
-        "*"
+        "http://127.0.0.1:8000",
     ]
 
     real_send: bool = False
     ai_enabled: bool = True
+    ai_provider: str = "gemini"
     discovery_enabled: bool = True
     outreach_enabled: bool = True
     messaging_enabled: bool = False
     workers_enabled: bool = True
 
+    ai_api_key: str = ""
     gemini_api_key: str = ""
     mistral_api_key: str = ""
     hf_token: str = ""
+    serper_api_key: str = ""
+    search_provider: str = ""
+    search_api_key: str = ""
+    admin_email: str = ""
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -45,5 +50,36 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    def validate_production_safety(self) -> None:
+        """Fail fast on insecure defaults when running in production."""
+        if self.app_env.lower() == "production":
+            weak_keys = {
+                "",
+                "change-me",
+                "change-me-to-a-secure-32-character-secret-key-in-production",
+            }
+            if self.secret_key.strip() in weak_keys or len(self.secret_key.strip()) < 32:
+                raise RuntimeError(
+                    "Production startup blocked: SECRET_KEY must be set to a strong "
+                    "secret of at least 32 characters."
+                )
+            if "*" in self.cors_origins:
+                raise RuntimeError(
+                    "Production startup blocked: CORS_ORIGINS cannot contain '*' "
+                    "when allow_credentials=True."
+                )
+            db_url = (self.database_url or "").strip()
+            if not db_url:
+                raise RuntimeError(
+                    "Production startup blocked: DATABASE_URL must be configured "
+                    "and non-empty in production."
+                )
+            if db_url.lower().startswith("sqlite"):
+                raise RuntimeError(
+                    "Production startup blocked: SQLite DATABASE_URL is not permitted "
+                    "in production. Configure a managed PostgreSQL DATABASE_URL."
+                )
+
 
 settings = Settings()
+settings.validate_production_safety()

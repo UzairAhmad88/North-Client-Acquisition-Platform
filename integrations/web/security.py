@@ -47,11 +47,21 @@ def validate_url_security(url: str) -> str:
             ip_str = res[4][0]
             try:
                 ip_obj = ipaddress.ip_address(ip_str)
-                for net in FORBIDDEN_NETWORKS:
-                    if ip_obj in net:
-                        raise SecurityValidationError(
-                            f"SSRF Protection: Hostname '{hostname}' resolves to private/blocked IP '{ip_str}'"
-                        )
+                # Unwrap IPv4-mapped IPv6 addresses (e.g. ::ffff:127.0.0.1)
+                if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
+                    ip_obj = ip_obj.ipv4_mapped
+                if (
+                    ip_obj.is_private
+                    or ip_obj.is_loopback
+                    or ip_obj.is_link_local
+                    or ip_obj.is_multicast
+                    or ip_obj.is_reserved
+                    or ip_obj.is_unspecified
+                    or any(ip_obj in net for net in FORBIDDEN_NETWORKS)
+                ):
+                    raise SecurityValidationError(
+                        f"SSRF Protection: Hostname '{hostname}' resolves to private/blocked IP '{ip_str}'"
+                    )
             except ValueError:
                 continue
     except socket.gaierror:

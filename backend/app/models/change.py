@@ -14,6 +14,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    Uuid,
 )
 from sqlalchemy.orm import relationship
 
@@ -27,11 +28,11 @@ class ChangeRequest(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     change_number = Column(String(32), nullable=False, unique=True, index=True)  # e.g. CR-0001
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
-    business_id = Column(String(36), ForeignKey("businesses.id", ondelete="CASCADE"), nullable=True, index=True)
-    client_id = Column(String(36), ForeignKey("client_accounts.id", ondelete="SET NULL"), nullable=True, index=True)
-    contract_id = Column(String(36), ForeignKey("contracts.id", ondelete="SET NULL"), nullable=True, index=True)
-    baseline_id = Column(String(36), ForeignKey("contract_baselines.id", ondelete="SET NULL"), nullable=True, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    business_id = Column(Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="CASCADE"), nullable=True, index=True)
+    client_id = Column(Uuid(as_uuid=True), ForeignKey("client_accounts.id", ondelete="SET NULL"), nullable=True, index=True)
+    contract_id = Column(Uuid(as_uuid=True), ForeignKey("contracts.id", ondelete="SET NULL"), nullable=True, index=True)
+    baseline_id = Column(Uuid(as_uuid=True), ForeignKey("contract_baselines.id", ondelete="SET NULL"), nullable=True, index=True)
 
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
@@ -131,7 +132,7 @@ class ChangeEstimate(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     change_request_version_id = Column(String(36), ForeignKey("change_request_versions.id", ondelete="CASCADE"), nullable=False, index=True)
-    estimate_version_id = Column(String(36), ForeignKey("estimate_versions.id", ondelete="SET NULL"), nullable=True)
+    estimate_version_id = Column(Uuid(as_uuid=True), ForeignKey("estimate_versions.id", ondelete="SET NULL"), nullable=True)
     optimistic_hours = Column(Float, nullable=False, default=0.0)
     most_likely_hours = Column(Float, nullable=False, default=0.0)
     pessimistic_hours = Column(Float, nullable=False, default=0.0)
@@ -156,7 +157,7 @@ class ChangeCommercial(Base):
     change_value = Column(Float, nullable=False, default=0.0)
     revised_value = Column(Float, nullable=False, default=0.0)
     pricing_policy_version = Column(String(32), nullable=False, default="1.0")
-    estimate_version_id = Column(String(36), nullable=True)
+    estimate_version_id = Column(Uuid(as_uuid=True), nullable=True)
     cost_model_version = Column(String(32), nullable=False, default="1.0")
     status = Column(String(32), nullable=False, default="DRAFT")  # DRAFT, REVIEWED, APPROVED
     created_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
@@ -192,8 +193,8 @@ class ChangeBaselineLink(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     change_request_id = Column(String(36), ForeignKey("change_requests.id", ondelete="CASCADE"), nullable=False, index=True)
-    previous_baseline_id = Column(String(36), ForeignKey("contract_baselines.id", ondelete="RESTRICT"), nullable=False)
-    new_baseline_id = Column(String(36), ForeignKey("contract_baselines.id", ondelete="RESTRICT"), nullable=False)
+    previous_baseline_id = Column(Uuid(as_uuid=True), ForeignKey("contract_baselines.id", ondelete="RESTRICT"), nullable=False)
+    new_baseline_id = Column(Uuid(as_uuid=True), ForeignKey("contract_baselines.id", ondelete="RESTRICT"), nullable=False)
     created_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
 

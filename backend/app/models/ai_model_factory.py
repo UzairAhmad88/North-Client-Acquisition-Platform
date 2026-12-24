@@ -359,7 +359,7 @@ class AiFinopsCostModel(Base):
 
 class AiIncidentModel(Base):
     """AI Safety, Hallucination, or Drift Incident."""
-    __tablename__ = "ai_incidents"
+    __tablename__ = "aimf_ai_incidents"
     __table_args__ = {"extend_existing": True}
 
     id = Column(String(64), primary_key=True, index=True)

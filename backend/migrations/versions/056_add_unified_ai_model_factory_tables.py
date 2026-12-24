@@ -322,7 +322,7 @@ def upgrade() -> None:
 
     # 19. ai_incidents
     op.create_table(
-        'ai_incidents',
+        'aimf_ai_incidents',
         sa.Column('id', sa.String(length=64), primary_key=True),
         sa.Column('tenant_id', sa.String(length=64), nullable=False, index=True),
         sa.Column('deployment_id', sa.String(length=64), nullable=True),
@@ -338,7 +338,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_table('ai_incidents')
+    op.drop_table('aimf_ai_incidents')
     op.drop_table('ai_finops_costs')
     op.drop_table('ai_gpu_jobs')
     op.drop_table('ai_model_cards')

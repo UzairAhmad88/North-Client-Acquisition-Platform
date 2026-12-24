@@ -100,12 +100,17 @@ class AuditAgent(BaseAgent):
             )
 
         # 3. Deterministic Measurement Execution via Phase 11 Runner
-        runner = AuditService.get_runner("MOCK")
+        requested_mode = str(context.metadata.get("audit_mode", "LIVE")).upper()
+        runner = AuditService.get_runner(requested_mode)
         raw_result = await runner.run_audit(
             business=None,
             target_url=target_url,
             max_pages=context.metadata.get("max_pages", 10),
         )
+        if requested_mode == "MOCK":
+            raw_result.warnings = list(raw_result.warnings or []) + [
+                "Audit executed in MOCK mode (external web inspection disabled)."
+            ]
 
         findings: List[Dict[str, Any]] = [f.to_dict() for f in raw_result.findings]
         evidence_items: List[Dict[str, Any]] = []

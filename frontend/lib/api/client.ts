@@ -1,13 +1,34 @@
-const PRIMARY_API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
+const PRIMARY_API_URL = process.env.NEXT_PUBLIC_API_URL?.trim() || "";
 
-const FALLBACK_URLS = [
-  PRIMARY_API_URL,
-  "/api/v1",
-  "http://127.0.0.1:8000/api/v1",
-  "http://localhost:8000/api/v1",
-  "http://127.0.0.1:8008/api/v1",
-  "http://localhost:8008/api/v1",
-];
+function getCandidateApiUrls(): string[] {
+  if (typeof window === "undefined") {
+    return [PRIMARY_API_URL || "http://127.0.0.1:8000/api/v1"];
+  }
+
+  const originApi = `${window.location.origin}/api/v1`;
+  const isLocalHost =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+
+  const urls: string[] = [];
+  if (PRIMARY_API_URL) {
+    // Never attempt localhost URLs from a non-localhost production browser origin
+    const isPrimaryLocal =
+      PRIMARY_API_URL.includes("localhost") || PRIMARY_API_URL.includes("127.0.0.1");
+    if (!isPrimaryLocal || isLocalHost) {
+      urls.push(PRIMARY_API_URL);
+    }
+  }
+  urls.push(originApi);
+  urls.push("/api/v1");
+
+  if (isLocalHost) {
+    urls.push("http://127.0.0.1:8000/api/v1");
+    urls.push("http://localhost:8000/api/v1");
+  }
+
+  return Array.from(new Set(urls));
+}
 
 export interface ApiRequestOptions extends RequestInit {
   params?: Record<string, any>;
@@ -47,9 +68,8 @@ async function baseApi<T>(path: string, options: ApiRequestOptions = {}): Promis
     }
   }
 
-  // Deduplicate target URLs and ensure relative origin is tried first in browser
-  const originApi = typeof window !== "undefined" ? `${window.location.origin}/api/v1` : "/api/v1";
-  const candidateUrls = Array.from(new Set([originApi, PRIMARY_API_URL, ...FALLBACK_URLS]));
+  // Build environment-safe candidate URLs (no localhost fallbacks in production)
+  const candidateUrls = getCandidateApiUrls();
 
   let lastError: any = null;
 
@@ -86,7 +106,7 @@ async function baseApi<T>(path: string, options: ApiRequestOptions = {}): Promis
   const fallbackError = new Error(
     lastError?.message && lastError?.message !== "Failed to fetch"
       ? lastError.message
-      : "Unable to connect to the backend server. Please ensure the backend server is running on localhost."
+      : "Unable to connect to the backend server. Please verify the API service is reachable."
   );
   (fallbackError as any).status = 503;
   (fallbackError as any).code = "NETWORK_ERROR";

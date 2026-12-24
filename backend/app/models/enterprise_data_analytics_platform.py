@@ -25,7 +25,7 @@ from app.models.base import BaseModel, Base
 # --- DATA SOURCES & CONNECTIONS ---
 class EdapDataSourceModel(BaseModel):
     """Governed Data Source Registry."""
-    __tablename__ = "data_sources"
+    __tablename__ = "edap_data_sources"
     __table_args__ = {"extend_existing": True}
 
     source_code = Column(String(64), unique=True, nullable=False, index=True)
@@ -139,7 +139,7 @@ class EdapDataSchemaVersionModel(BaseModel):
 
 class EdapDataContractModel(BaseModel):
     """Producer-consumer data quality and schema contracts."""
-    __tablename__ = "data_contracts"
+    __tablename__ = "edap_data_contracts"
     __table_args__ = {"extend_existing": True}
 
     contract_name = Column(String(128), unique=True, nullable=False, index=True)

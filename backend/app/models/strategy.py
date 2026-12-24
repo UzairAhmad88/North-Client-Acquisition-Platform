@@ -68,7 +68,7 @@ class StrategicPlanVersionModel(BaseModel):
 class StrategicObjectiveModel(BaseModel):
     """Measurable strategic objective anchored in a pillar and strategic plan."""
 
-    __tablename__ = "strategic_objectives"
+    __tablename__ = "sp_strategic_objectives"
     __table_args__ = {"extend_existing": True}
 
     tenant_id: Mapped[str] = mapped_column(String(100), default="default_tenant", nullable=False, index=True)
@@ -100,12 +100,12 @@ class StrategicObjectiveModel(BaseModel):
 class KeyResultModel(BaseModel):
     """Quantitative OKR key result underpinning an objective."""
 
-    __tablename__ = "key_results"
+    __tablename__ = "sp_key_results"
     __table_args__ = {"extend_existing": True}
 
     tenant_id: Mapped[str] = mapped_column(String(100), default="default_tenant", nullable=False, index=True)
     objective_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("strategic_objectives.id", ondelete="CASCADE"), nullable=False, index=True
+        Uuid(as_uuid=True), ForeignKey("sp_strategic_objectives.id", ondelete="CASCADE"), nullable=False, index=True
     )
     kr_code: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -132,7 +132,7 @@ class StrategicInitiativeModel(BaseModel):
         Uuid(as_uuid=True), ForeignKey("strategic_plans.id", ondelete="SET NULL"), nullable=True, index=True
     )
     primary_objective_id: Mapped[Optional[uuid.UUID]] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("strategic_objectives.id", ondelete="SET NULL"), nullable=True, index=True
+        Uuid(as_uuid=True), ForeignKey("sp_strategic_objectives.id", ondelete="SET NULL"), nullable=True, index=True
     )
     initiative_code: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -154,7 +154,7 @@ class StrategicInitiativeModel(BaseModel):
 class InitiativeDependencyModel(BaseModel):
     """Dependency links between initiatives, projects, and resources."""
 
-    __tablename__ = "initiative_dependencies"
+    __tablename__ = "sp_initiative_dependencies"
     __table_args__ = {"extend_existing": True}
 
     tenant_id: Mapped[str] = mapped_column(String(100), default="default_tenant", nullable=False, index=True)

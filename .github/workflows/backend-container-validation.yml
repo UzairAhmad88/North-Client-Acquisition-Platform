@@ -1,0 +1,179 @@
+name: Backend Container & PostgreSQL Validation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-backend-container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: north_v1_ci
+          POSTGRES_USER: north_ci
+          POSTGRES_PASSWORD: ci_disposable_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U north_ci -d north_v1_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=12
+
+    env:
+      CI_DATABASE_URL: postgresql+psycopg://north_ci:ci_disposable_password@127.0.0.1:5432/north_v1_ci
+      CI_CORS_ORIGINS: https://clientacquisitionplatform.vercel.app
+      REAL_SEND: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies for migration & V1 tests
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Verify Alembic heads, history, upgrade head & revision 071 (fresh DB)
+        working-directory: backend
+        env:
+          APP_ENV: testing
+          DATABASE_URL: ${{ env.CI_DATABASE_URL }}
+          SECRET_KEY: ci-migration-check-secret-key-with-sufficient-length-0001
+        run: |
+          alembic heads
+          alembic history | head -n 20
+          alembic upgrade head
+          CURRENT_REV="$(alembic current | awk '{print $1}' | head -n 1)"
+          echo "CURRENT_REV=${CURRENT_REV}"
+          test "${CURRENT_REV}" = "071"
+          python -c "
+          import os, sqlalchemy as sa
+          eng = sa.create_engine(os.environ['DATABASE_URL'])
+          with eng.connect() as conn:
+              col_len = conn.execute(sa.text(
+                  \"SELECT character_maximum_length FROM information_schema.columns \"
+                  \"WHERE table_name='alembic_version' AND column_name='version_num'\"
+              )).scalar()
+          print(f'FRESH_ALEMBIC_VERSION_LEN={col_len}')
+          assert col_len is not None and col_len >= 128, f'Expected >=128, got {col_len}'
+          "
+
+      - name: Verify upgrade from existing VARCHAR(32) alembic_version table
+        working-directory: backend
+        env:
+          APP_ENV: testing
+          PG_ADMIN_URL: postgresql+psycopg://north_ci:ci_disposable_password@127.0.0.1:5432/postgres
+          DATABASE_URL: postgresql+psycopg://north_ci:ci_disposable_password@127.0.0.1:5432/north_v1_ci_existing_v32
+          SECRET_KEY: ci-migration-check-secret-key-with-sufficient-length-0001
+        run: |
+          python -c "
+          import os, sqlalchemy as sa
+          admin_eng = sa.create_engine(os.environ['PG_ADMIN_URL'], isolation_level='AUTOCOMMIT')
+          with admin_eng.connect() as conn:
+              conn.execute(sa.text('DROP DATABASE IF EXISTS north_v1_ci_existing_v32'))
+              conn.execute(sa.text('CREATE DATABASE north_v1_ci_existing_v32'))
+          eng = sa.create_engine(os.environ['DATABASE_URL'])
+          with eng.begin() as conn:
+              conn.execute(sa.text(
+                  'CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL, '
+                  'CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))'
+              ))
+          "
+          alembic upgrade head
+          CURRENT_REV="$(alembic current | awk '{print $1}' | head -n 1)"
+          echo "EXISTING_DB_CURRENT_REV=${CURRENT_REV}"
+          test "${CURRENT_REV}" = "071"
+          python -c "
+          import os, sqlalchemy as sa
+          eng = sa.create_engine(os.environ['DATABASE_URL'])
+          with eng.connect() as conn:
+              col_len = conn.execute(sa.text(
+                  \"SELECT character_maximum_length FROM information_schema.columns \"
+                  \"WHERE table_name='alembic_version' AND column_name='version_num'\"
+              )).scalar()
+          print(f'WIDENED_ALEMBIC_VERSION_LEN={col_len}')
+          assert col_len is not None and col_len >= 128, f'Expected >=128, got {col_len}'
+          "
+
+      - name: Run focused V1 readiness pytest suite
+        working-directory: backend
+        env:
+          APP_ENV: testing
+          DATABASE_URL: ${{ env.CI_DATABASE_URL }}
+          SECRET_KEY: ci-pytest-secret-key-with-sufficient-length-0002
+          PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}
+        run: pytest ../tests/unit/backend/test_v1_readiness.py -v --tb=short
+
+      - name: Build backend Docker image from repository root
+        run: docker build -f backend/Dockerfile -t north-backend-ci .
+
+      - name: Verify non-root user and required imports inside container
+        run: |
+          TEST_SECRET="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          echo "::add-mask::${TEST_SECRET}"
+          docker run --rm \
+            --network host \
+            -e APP_ENV=production \
+            -e SECRET_KEY="${TEST_SECRET}" \
+            -e DATABASE_URL="${CI_DATABASE_URL}" \
+            -e CORS_ORIGINS="${CI_CORS_ORIGINS}" \
+            -e REAL_SEND=false \
+            north-backend-ci sh -c '
+              set -e
+              id
+              test "$(id -u)" -ne 0
+              python -c "from app.main import app; from agents.research.agent import ResearchAgent; from agents.audit.agent import AuditAgent; from agents.qualification.agent import QualificationAgent; from agents.recommendation.agent import RecommendationAgent; from agents.orchestrator.graph import WorkflowGraph; from integrations.ai.router import AIRouter; from integrations.ai.providers.gemini import GeminiAIProvider; from integrations.web.fetcher import fetch_html; from integrations.web.security import validate_url_security; print(\"CONTAINER_IMPORTS=PASS\")"
+            '
+
+      - name: Start backend container and verify health & auth endpoints
+        run: |
+          TEST_SECRET="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          echo "::add-mask::${TEST_SECRET}"
+          docker run -d --name north-backend-ci-run \
+            --network host \
+            -e APP_ENV=production \
+            -e SECRET_KEY="${TEST_SECRET}" \
+            -e DATABASE_URL="${CI_DATABASE_URL}" \
+            -e CORS_ORIGINS="${CI_CORS_ORIGINS}" \
+            -e REAL_SEND=false \
+            north-backend-ci
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health/live > /dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -fsS http://127.0.0.1:8000/health
+          curl -fsS http://127.0.0.1:8000/health/live
+          curl -fsS http://127.0.0.1:8000/health/ready
+          STATUS_ME="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/auth/me)"
+          echo "AUTH_ME_STATUS=${STATUS_ME}"
+          test "${STATUS_ME}" = "401"
+
+      - name: Capture container logs on failure
+        if: failure()
+        run: docker logs north-backend-ci-run || true
+
+      - name: Clean up container
+        if: always()
+        run: docker rm -f north-backend-ci-run || true

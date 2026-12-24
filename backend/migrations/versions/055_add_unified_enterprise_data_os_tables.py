@@ -32,7 +32,7 @@ def upgrade() -> None:
 
     # 2. data_sources
     op.create_table(
-        'data_sources',
+        'edos_data_sources',
         sa.Column('source_id', sa.String(length=64), primary_key=True),
         sa.Column('tenant_id', sa.String(length=64), nullable=False, index=True),
         sa.Column('name', sa.String(length=128), nullable=False),
@@ -110,7 +110,7 @@ def upgrade() -> None:
 
     # 7. data_contracts
     op.create_table(
-        'data_contracts',
+        'edos_data_contracts',
         sa.Column('contract_id', sa.String(length=64), primary_key=True),
         sa.Column('tenant_id', sa.String(length=64), nullable=False, index=True),
         sa.Column('producer_team', sa.String(length=128), nullable=False),
@@ -199,7 +199,7 @@ def upgrade() -> None:
 
     # 13. data_lineage_edges
     op.create_table(
-        'data_lineage_edges',
+        'edos_data_lineage_edges',
         sa.Column('edge_id', sa.String(length=64), primary_key=True),
         sa.Column('tenant_id', sa.String(length=64), nullable=False, index=True),
         sa.Column('source_asset_id', sa.String(length=64), nullable=False),
@@ -270,16 +270,16 @@ def downgrade() -> None:
     op.drop_table('data_finops_costs')
     op.drop_table('feature_store_items')
     op.drop_table('data_access_grants')
-    op.drop_table('data_lineage_edges')
+    op.drop_table('edos_data_lineage_edges')
     op.drop_table('data_quality_rules')
     op.drop_table('semantic_metrics')
     op.drop_table('business_glossary_terms')
     op.drop_table('data_catalog_assets')
     op.drop_table('data_products')
-    op.drop_table('data_contracts')
+    op.drop_table('edos_data_contracts')
     op.drop_table('data_schemas')
     op.drop_table('data_lakehouse_datasets')
     op.drop_table('data_pipelines')
     op.drop_table('data_ingestion_jobs')
-    op.drop_table('data_sources')
+    op.drop_table('edos_data_sources')
     op.drop_table('data_domains')

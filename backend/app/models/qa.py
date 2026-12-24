@@ -14,6 +14,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    Uuid,
 )
 from sqlalchemy.orm import relationship
 
@@ -30,7 +31,7 @@ class TestPlan(Base):
     __tablename__ = "test_plans"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
     plan_type = Column(String(64), nullable=False, default="SYSTEM", index=True)
@@ -55,8 +56,8 @@ class TestCase(Base):
     code = Column(String(64), nullable=False, unique=True, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
-    requirement_id = Column(String(36), ForeignKey("requirements.id", ondelete="SET NULL"), nullable=True)
-    deliverable_id = Column(String(36), ForeignKey("project_deliverables.id", ondelete="SET NULL"), nullable=True)
+    requirement_id = Column(Uuid(as_uuid=True), ForeignKey("requirements.id", ondelete="SET NULL"), nullable=True)
+    deliverable_id = Column(Uuid(as_uuid=True), ForeignKey("project_deliverables.id", ondelete="SET NULL"), nullable=True)
     category = Column(String(64), nullable=False, default="FUNCTIONAL")
     priority = Column(String(32), nullable=False, default="MEDIUM")
     execution_type = Column(String(32), nullable=False, default="MANUAL")
@@ -80,7 +81,7 @@ class TestRun(Base):
     __tablename__ = "test_runs"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     test_plan_id = Column(String(36), ForeignKey("test_plans.id", ondelete="CASCADE"), nullable=False, index=True)
     name = Column(String(255), nullable=False)
     environment = Column(String(64), nullable=False, default="STAGING")
@@ -145,11 +146,11 @@ class Defect(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     defect_number = Column(String(32), nullable=False, unique=True, index=True)
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     test_case_id = Column(String(36), ForeignKey("test_cases.id", ondelete="SET NULL"), nullable=True)
     test_run_id = Column(String(36), ForeignKey("test_runs.id", ondelete="SET NULL"), nullable=True)
-    deliverable_id = Column(String(36), ForeignKey("project_deliverables.id", ondelete="SET NULL"), nullable=True)
-    requirement_id = Column(String(36), ForeignKey("requirements.id", ondelete="SET NULL"), nullable=True)
+    deliverable_id = Column(Uuid(as_uuid=True), ForeignKey("project_deliverables.id", ondelete="SET NULL"), nullable=True)
+    requirement_id = Column(Uuid(as_uuid=True), ForeignKey("requirements.id", ondelete="SET NULL"), nullable=True)
 
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
@@ -175,8 +176,8 @@ class UATSession(Base):
     __tablename__ = "uat_sessions"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
-    client_account_id = Column(String(36), ForeignKey("client_accounts.id", ondelete="CASCADE"), nullable=False)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    client_account_id = Column(Uuid(as_uuid=True), ForeignKey("client_accounts.id", ondelete="CASCADE"), nullable=False)
     title = Column(String(255), nullable=False)
     scope_description = Column(Text, nullable=True)
     status = Column(String(32), nullable=False, default="PREPARING", index=True)
@@ -199,7 +200,7 @@ class UATFeedback(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     uat_session_id = Column(String(36), ForeignKey("uat_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
-    deliverable_id = Column(String(36), ForeignKey("project_deliverables.id", ondelete="SET NULL"), nullable=True)
+    deliverable_id = Column(Uuid(as_uuid=True), ForeignKey("project_deliverables.id", ondelete="SET NULL"), nullable=True)
     feedback_type = Column(String(32), nullable=False, default="COMMENT")
     comments = Column(Text, nullable=False)
     rating = Column(Integer, nullable=True)
@@ -217,8 +218,8 @@ class AcceptanceCriteria(Base):
     __tablename__ = "acceptance_criteria"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
-    deliverable_id = Column(String(36), ForeignKey("project_deliverables.id", ondelete="SET NULL"), nullable=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    deliverable_id = Column(Uuid(as_uuid=True), ForeignKey("project_deliverables.id", ondelete="SET NULL"), nullable=True)
     criterion_text = Column(Text, nullable=False)
     is_met = Column(Boolean, nullable=False, default=False)
     verified_by = Column(String(255), nullable=True)
@@ -233,7 +234,7 @@ class ReleaseVersion(Base):
     __tablename__ = "release_versions"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     version_tag = Column(String(64), nullable=False)
     target_environment = Column(String(64), nullable=False, default="PRODUCTION")
     status = Column(String(32), nullable=False, default="DRAFT")
@@ -255,7 +256,7 @@ class DeliveryPackage(Base):
     __tablename__ = "delivery_packages"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     release_version_id = Column(String(36), ForeignKey("release_versions.id", ondelete="SET NULL"), nullable=True)
     package_name = Column(String(255), nullable=False)
     storage_url = Column(String(512), nullable=False)
@@ -273,7 +274,7 @@ class HandoverChecklist(Base):
     __tablename__ = "handover_checklists"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
     title = Column(String(255), nullable=False, default="Final Project Handover")
     code_repository_transferred = Column(Boolean, nullable=False, default=False)
     documentation_delivered = Column(Boolean, nullable=False, default=False)
@@ -297,7 +298,7 @@ class QAEvent(Base):
     __tablename__ = "qa_events"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     event_type = Column(String(64), nullable=False)
     actor_id = Column(String(255), nullable=False)
     actor_type = Column(String(32), nullable=False, default="USER")

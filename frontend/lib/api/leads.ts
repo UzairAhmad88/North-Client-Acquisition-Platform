@@ -295,28 +295,11 @@ export async function listLeads(params: LeadListParams = {}): Promise<PaginatedL
   if (params.order) query.append("order", params.order);
 
   const queryString = query.toString() ? `?${query.toString()}` : "";
-  try {
-    return await api<PaginatedLeadsResponse>(`/leads${queryString}`);
-  } catch {
-    return {
-      data: MOCK_LEADS,
-      pagination: {
-        page: params.page || 1,
-        page_size: params.page_size || 10,
-        total: MOCK_LEADS.length,
-        total_pages: 1,
-      },
-    };
-  }
+  return api<PaginatedLeadsResponse>(`/leads${queryString}`);
 }
 
 export async function getLead(id: string): Promise<{ data: Lead }> {
-  try {
-    return await api<{ data: Lead }>(`/leads/${id}`);
-  } catch {
-    const found = MOCK_LEADS.find((l) => l.id === id) || MOCK_LEADS[0];
-    return { data: found };
-  }
+  return api<{ data: Lead }>(`/leads/${id}`);
 }
 
 export async function createLead(input: LeadCreateInput): Promise<{ data: Lead }> {

@@ -214,10 +214,6 @@ const MOCK_DASHBOARD_SUMMARY: DashboardSummaryData = {
 };
 
 export async function getDashboardSummary(): Promise<DashboardSummaryData> {
-  try {
-    const response = await api<{ data: DashboardSummaryData }>("/dashboard/summary");
-    return response.data;
-  } catch {
-    return MOCK_DASHBOARD_SUMMARY;
-  }
+  const response = await api<{ data: DashboardSummaryData }>("/dashboard/summary");
+  return response.data;
 }

@@ -264,7 +264,7 @@ class DecisionAnalysisModel(BaseModel):
 
 class DecisionReviewModel(BaseModel):
     """Adversarial critique / challenger review."""
-    __tablename__ = "decision_reviews"
+    __tablename__ = "dr_decision_reviews"
     __table_args__ = {"extend_existing": True}
 
     room_id = Column(String(64), ForeignKey("decision_rooms.id", ondelete="CASCADE"), nullable=False, index=True)

@@ -132,7 +132,7 @@ class ResearchClaimModel(BaseModel):
 
 class ResearchConflictModel(BaseModel):
     """Explicitly detected contradiction between research sources."""
-    __tablename__ = "research_conflicts"
+    __tablename__ = "ri_research_conflicts"
     __table_args__ = {"extend_existing": True}
 
     workspace_id = Column(String(64), ForeignKey("research_workspaces.id", ondelete="CASCADE"), nullable=False, index=True)

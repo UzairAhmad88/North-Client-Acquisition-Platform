@@ -14,6 +14,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    Uuid,
 )
 from sqlalchemy.orm import relationship
 
@@ -32,10 +33,10 @@ class SupportRequest(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     request_number = Column(String(32), nullable=False, unique=True, index=True)  # e.g. SUP-0001
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
-    business_id = Column(String(36), ForeignKey("businesses.id", ondelete="CASCADE"), nullable=True)
-    client_account_id = Column(String(36), ForeignKey("client_accounts.id", ondelete="SET NULL"), nullable=True)
-    contract_id = Column(String(36), ForeignKey("contracts.id", ondelete="SET NULL"), nullable=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    business_id = Column(Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="CASCADE"), nullable=True)
+    client_account_id = Column(Uuid(as_uuid=True), ForeignKey("client_accounts.id", ondelete="SET NULL"), nullable=True)
+    contract_id = Column(Uuid(as_uuid=True), ForeignKey("contracts.id", ondelete="SET NULL"), nullable=True)
     release_version_id = Column(String(36), ForeignKey("release_versions.id", ondelete="SET NULL"), nullable=True)
 
     requester = Column(String(255), nullable=False)
@@ -126,7 +127,7 @@ class Incident(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     incident_number = Column(String(32), nullable=False, unique=True, index=True)  # e.g. INC-0001
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
     severity = Column(String(32), nullable=False, default="SEV-2", index=True)  # SEV-1, SEV-2, SEV-3, SEV-4
@@ -171,8 +172,8 @@ class Warranty(Base):
     __tablename__ = "warranties"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
-    contract_id = Column(String(36), ForeignKey("contracts.id", ondelete="SET NULL"), nullable=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    contract_id = Column(Uuid(as_uuid=True), ForeignKey("contracts.id", ondelete="SET NULL"), nullable=True)
     title = Column(String(255), nullable=False, default="Standard Deliverable Warranty")
     terms = Column(Text, nullable=True)
     exclusions = Column(Text, nullable=True)
@@ -191,7 +192,7 @@ class MaintenancePlan(Base):
     __tablename__ = "maintenance_plans"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     title = Column(String(255), nullable=False)
     plan_type = Column(String(64), nullable=False, default="STANDARD")  # BASIC, STANDARD, PREMIUM, CUSTOM
     scope_description = Column(Text, nullable=False)
@@ -213,7 +214,7 @@ class MaintenanceWorkOrder(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     maintenance_plan_id = Column(String(36), ForeignKey("maintenance_plans.id", ondelete="CASCADE"), nullable=False, index=True)
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     task_name = Column(String(255), nullable=False)
     category = Column(String(64), nullable=False, default="ROUTINE_BACKUP")  # ROUTINE_BACKUP, DEPENDENCY_UPDATE, SECURITY_AUDIT, HEALTH_CHECK, DB_OPTIMIZATION
     priority = Column(String(32), nullable=False, default="MEDIUM")
@@ -250,7 +251,7 @@ class KnowledgeArticle(Base):
     __tablename__ = "knowledge_articles"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=True, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=True, index=True)
     title = Column(String(255), nullable=False)
     content = Column(Text, nullable=False)
     article_type = Column(String(64), nullable=False, default="USER_GUIDE")  # USER_GUIDE, FAQ, TUTORIAL, TROUBLESHOOTING, RELEASE_NOTE, POLICY, DOCUMENTATION
@@ -268,7 +269,7 @@ class MonitoringEvent(Base):
     __tablename__ = "monitoring_events"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     signal_type = Column(String(64), nullable=False)  # UPTIME, LATENCY, ERROR_RATE, CPU, MEMORY, DATABASE, API_HEALTH
     status = Column(String(32), nullable=False, default="HEALTHY")  # HEALTHY, DEGRADED, AT_RISK, DOWN
     details = Column(JSON, nullable=True)
@@ -281,8 +282,8 @@ class ClientHealthSnapshot(Base):
     __tablename__ = "client_health_snapshots"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
-    business_id = Column(String(36), ForeignKey("businesses.id", ondelete="CASCADE"), nullable=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    business_id = Column(Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="CASCADE"), nullable=True)
     health_score = Column(Float, nullable=False, default=85.0)  # 0 to 100
     health_status = Column(String(32), nullable=False, default="HEALTHY")  # HEALTHY, STABLE, AT_RISK, CRITICAL
     open_tickets_count = Column(Integer, nullable=False, default=0)
@@ -298,8 +299,8 @@ class SupportOpportunity(Base):
     __tablename__ = "support_opportunities"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
-    business_id = Column(String(36), ForeignKey("businesses.id", ondelete="CASCADE"), nullable=True)
+    project_id = Column(Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    business_id = Column(Uuid(as_uuid=True), ForeignKey("businesses.id", ondelete="CASCADE"), nullable=True)
     support_request_id = Column(String(36), ForeignKey("support_requests.id", ondelete="SET NULL"), nullable=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)

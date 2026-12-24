@@ -42,7 +42,7 @@ class DataDomainModel(Base):
 class DataSourceCatalogModel(Base):
     """Catalog of operational, transactional, analytics, and SaaS data sources."""
 
-    __tablename__ = "data_sources"
+    __tablename__ = "edos_data_sources"
     __table_args__ = {"extend_existing": True}
 
     source_id = Column(String(64), primary_key=True, index=True)
@@ -135,7 +135,7 @@ class DataSchemaRegistryModel(Base):
 class DataContractModel(Base):
     """Formal interface contracts between data producers and consumers."""
 
-    __tablename__ = "data_contracts"
+    __tablename__ = "edos_data_contracts"
     __table_args__ = {"extend_existing": True}
 
     contract_id = Column(String(64), primary_key=True, index=True)
@@ -242,7 +242,7 @@ class DataQualityRuleModel(Base):
 class DataLineageEdgeModel(Base):
     """End-to-end directed lineage graph edges."""
 
-    __tablename__ = "data_lineage_edges"
+    __tablename__ = "edos_data_lineage_edges"
     __table_args__ = {"extend_existing": True}
 
     edge_id = Column(String(64), primary_key=True, index=True)

@@ -62,7 +62,7 @@ def upgrade() -> None:
 
     # 4. product_objectives
     op.create_table(
-        'product_objectives',
+        'pos_product_objectives',
         sa.Column('id', postgresql.UUID(as_uuid=True), primary_key=True),
         sa.Column('product_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('product_portfolio_items.id', ondelete='CASCADE'), nullable=False),
         sa.Column('objective_title', sa.String(length=255), nullable=False),
@@ -142,7 +142,7 @@ def upgrade() -> None:
 
     # 10. product_prioritization_scores
     op.create_table(
-        'product_prioritization_scores',
+        'pos_product_prioritization_scores',
         sa.Column('id', postgresql.UUID(as_uuid=True), primary_key=True),
         sa.Column('opportunity_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('product_opportunities.id', ondelete='CASCADE'), nullable=False),
         sa.Column('framework', sa.String(length=50), nullable=False, server_default='RICE'),
@@ -157,7 +157,7 @@ def upgrade() -> None:
 
     # 11. product_roadmaps
     op.create_table(
-        'product_roadmaps',
+        'pos_product_roadmaps',
         sa.Column('id', postgresql.UUID(as_uuid=True), primary_key=True),
         sa.Column('product_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('product_portfolio_items.id', ondelete='CASCADE'), nullable=False),
         sa.Column('title', sa.String(length=255), nullable=False),
@@ -168,9 +168,9 @@ def upgrade() -> None:
 
     # 12. product_roadmap_items
     op.create_table(
-        'product_roadmap_items',
+        'pos_product_roadmap_items',
         sa.Column('id', postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column('roadmap_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('product_roadmaps.id', ondelete='CASCADE'), nullable=False),
+        sa.Column('roadmap_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('pos_product_roadmaps.id', ondelete='CASCADE'), nullable=False),
         sa.Column('opportunity_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('product_opportunities.id', ondelete='SET NULL'), nullable=True),
         sa.Column('title', sa.String(length=255), nullable=False),
         sa.Column('horizon', sa.String(length=50), nullable=False, server_default='NOW'),
@@ -184,9 +184,9 @@ def upgrade() -> None:
 
     # 13. product_requirements
     op.create_table(
-        'product_requirements',
+        'pos_product_requirements',
         sa.Column('id', postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column('roadmap_item_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('product_roadmap_items.id', ondelete='SET NULL'), nullable=True),
+        sa.Column('roadmap_item_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('pos_product_roadmap_items.id', ondelete='SET NULL'), nullable=True),
         sa.Column('title', sa.String(length=255), nullable=False),
         sa.Column('requirement_type', sa.String(length=50), nullable=False, server_default='FUNCTIONAL'),
         sa.Column('description', sa.Text(), nullable=False),
@@ -200,7 +200,7 @@ def upgrade() -> None:
     op.create_table(
         'product_user_stories',
         sa.Column('id', postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column('requirement_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('product_requirements.id', ondelete='CASCADE'), nullable=False),
+        sa.Column('requirement_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('pos_product_requirements.id', ondelete='CASCADE'), nullable=False),
         sa.Column('story_narrative', sa.Text(), nullable=False),
         sa.Column('given_clause', sa.Text(), nullable=False),
         sa.Column('when_clause', sa.Text(), nullable=False),
@@ -256,7 +256,7 @@ def upgrade() -> None:
 
     # 18. product_feature_flags
     op.create_table(
-        'product_feature_flags',
+        'pos_product_feature_flags',
         sa.Column('id', postgresql.UUID(as_uuid=True), primary_key=True),
         sa.Column('flag_key', sa.String(length=100), nullable=False, unique=True),
         sa.Column('name', sa.String(length=255), nullable=False),
@@ -314,21 +314,21 @@ def downgrade() -> None:
     op.drop_table('product_risks')
     op.drop_table('product_forecasts')
     op.drop_table('product_unit_economics')
-    op.drop_table('product_feature_flags')
+    op.drop_table('pos_product_feature_flags')
     op.drop_table('product_launch_plans')
     op.drop_table('product_health_scorecards')
     op.drop_table('product_feature_adoptions')
     op.drop_table('product_user_stories')
-    op.drop_table('product_requirements')
-    op.drop_table('product_roadmap_items')
-    op.drop_table('product_roadmaps')
-    op.drop_table('product_prioritization_scores')
+    op.drop_table('pos_product_requirements')
+    op.drop_table('pos_product_roadmap_items')
+    op.drop_table('pos_product_roadmaps')
+    op.drop_table('pos_product_prioritization_scores')
     op.drop_table('product_opportunities')
     op.drop_table('product_insights')
     op.drop_table('product_feedback_themes')
     op.drop_table('product_feedback_items')
     op.drop_table('product_problems')
-    op.drop_table('product_objectives')
+    op.drop_table('pos_product_objectives')
     op.drop_table('product_strategies')
     op.drop_table('product_visions')
     op.drop_table('product_portfolio_items')

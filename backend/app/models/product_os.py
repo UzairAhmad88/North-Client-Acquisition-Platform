@@ -67,7 +67,7 @@ class ProductStrategyModel(Base):
 
 
 class ProductObjectiveModel(Base):
-    __tablename__ = "product_objectives"
+    __tablename__ = "pos_product_objectives"
     __table_args__ = {"extend_existing": True}
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -153,7 +153,7 @@ class ProductOpportunityModel(Base):
 
 
 class ProductPrioritizationScoreModel(Base):
-    __tablename__ = "product_prioritization_scores"
+    __tablename__ = "pos_product_prioritization_scores"
     __table_args__ = {"extend_existing": True}
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -169,7 +169,7 @@ class ProductPrioritizationScoreModel(Base):
 
 
 class ProductRoadmapModel(Base):
-    __tablename__ = "product_roadmaps"
+    __tablename__ = "pos_product_roadmaps"
     __table_args__ = {"extend_existing": True}
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -181,11 +181,11 @@ class ProductRoadmapModel(Base):
 
 
 class ProductRoadmapItemModel(Base):
-    __tablename__ = "product_roadmap_items"
+    __tablename__ = "pos_product_roadmap_items"
     __table_args__ = {"extend_existing": True}
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    roadmap_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("product_roadmaps.id", ondelete="CASCADE"), nullable=False)
+    roadmap_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("pos_product_roadmaps.id", ondelete="CASCADE"), nullable=False)
     opportunity_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("product_opportunities.id", ondelete="SET NULL"), nullable=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     horizon: Mapped[str] = mapped_column(String(50), default="NOW", nullable=False)
@@ -198,11 +198,11 @@ class ProductRoadmapItemModel(Base):
 
 
 class ProductRequirementItemModel(Base):
-    __tablename__ = "product_requirements"
+    __tablename__ = "pos_product_requirements"
     __table_args__ = {"extend_existing": True}
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    roadmap_item_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("product_roadmap_items.id", ondelete="SET NULL"), nullable=True)
+    roadmap_item_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("pos_product_roadmap_items.id", ondelete="SET NULL"), nullable=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     requirement_type: Mapped[str] = mapped_column(String(50), default="FUNCTIONAL", nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
@@ -217,7 +217,7 @@ class ProductUserStoryModel(Base):
     __table_args__ = {"extend_existing": True}
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    requirement_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("product_requirements.id", ondelete="CASCADE"), nullable=False)
+    requirement_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("pos_product_requirements.id", ondelete="CASCADE"), nullable=False)
     story_narrative: Mapped[str] = mapped_column(Text, nullable=False)
     given_clause: Mapped[str] = mapped_column(Text, nullable=False)
     when_clause: Mapped[str] = mapped_column(Text, nullable=False)
@@ -275,7 +275,7 @@ class ProductLaunchPlanModel(Base):
 
 
 class ProductFeatureFlagModel(Base):
-    __tablename__ = "product_feature_flags"
+    __tablename__ = "pos_product_feature_flags"
     __table_args__ = {"extend_existing": True}
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

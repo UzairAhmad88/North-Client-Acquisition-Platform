@@ -127,7 +127,7 @@ def upgrade() -> None:
 
     # 7. research_conflicts
     op.create_table(
-        'research_conflicts',
+        'ri_research_conflicts',
         sa.Column('id', sa.String(length=64), primary_key=True),
         sa.Column('workspace_id', sa.String(length=64), sa.ForeignKey('research_workspaces.id', ondelete='CASCADE'), nullable=False),
         sa.Column('topic', sa.String(length=255), nullable=False),
@@ -141,7 +141,7 @@ def upgrade() -> None:
         sa.Column('created_at', sa.DateTime(), nullable=False),
         sa.Column('updated_at', sa.DateTime(), nullable=False),
     )
-    op.create_index('ix_research_conflicts_workspace_id', 'research_conflicts', ['workspace_id'])
+    op.create_index('ix_ri_research_conflicts_workspace_id', 'ri_research_conflicts', ['workspace_id'])
 
     # 8. research_trends
     op.create_table(
@@ -293,7 +293,7 @@ def downgrade() -> None:
     op.drop_table('research_market_signals')
     op.drop_table('research_competitor_profiles')
     op.drop_table('research_trends')
-    op.drop_table('research_conflicts')
+    op.drop_table('ri_research_conflicts')
     op.drop_table('research_claims')
     op.drop_table('research_facts')
     op.drop_table('research_entities')

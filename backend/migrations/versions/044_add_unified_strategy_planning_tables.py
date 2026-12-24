@@ -68,7 +68,7 @@ def upgrade() -> None:
 
     # 4. strategic_objectives
     op.create_table(
-        "strategic_objectives",
+        "sp_strategic_objectives",
         sa.Column("id", sa.Uuid(as_uuid=True), primary_key=True),
         sa.Column("tenant_id", sa.String(length=100), nullable=False, index=True),
         sa.Column("plan_id", sa.Uuid(as_uuid=True), sa.ForeignKey("strategic_plans.id", ondelete="SET NULL"), nullable=True, index=True),
@@ -96,10 +96,10 @@ def upgrade() -> None:
 
     # 5. key_results
     op.create_table(
-        "key_results",
+        "sp_key_results",
         sa.Column("id", sa.Uuid(as_uuid=True), primary_key=True),
         sa.Column("tenant_id", sa.String(length=100), nullable=False, index=True),
-        sa.Column("objective_id", sa.Uuid(as_uuid=True), sa.ForeignKey("strategic_objectives.id", ondelete="CASCADE"), nullable=False, index=True),
+        sa.Column("objective_id", sa.Uuid(as_uuid=True), sa.ForeignKey("sp_strategic_objectives.id", ondelete="CASCADE"), nullable=False, index=True),
         sa.Column("kr_code", sa.String(length=100), unique=True, nullable=False, index=True),
         sa.Column("name", sa.String(length=255), nullable=False),
         sa.Column("baseline_value", sa.Float(), nullable=False, server_default="0.0"),
@@ -122,7 +122,7 @@ def upgrade() -> None:
         sa.Column("id", sa.Uuid(as_uuid=True), primary_key=True),
         sa.Column("tenant_id", sa.String(length=100), nullable=False, index=True),
         sa.Column("plan_id", sa.Uuid(as_uuid=True), sa.ForeignKey("strategic_plans.id", ondelete="SET NULL"), nullable=True, index=True),
-        sa.Column("primary_objective_id", sa.Uuid(as_uuid=True), sa.ForeignKey("strategic_objectives.id", ondelete="SET NULL"), nullable=True, index=True),
+        sa.Column("primary_objective_id", sa.Uuid(as_uuid=True), sa.ForeignKey("sp_strategic_objectives.id", ondelete="SET NULL"), nullable=True, index=True),
         sa.Column("initiative_code", sa.String(length=100), unique=True, nullable=False, index=True),
         sa.Column("title", sa.String(length=255), nullable=False),
         sa.Column("description", sa.Text(), nullable=True),
@@ -144,7 +144,7 @@ def upgrade() -> None:
 
     # 7. initiative_dependencies
     op.create_table(
-        "initiative_dependencies",
+        "sp_initiative_dependencies",
         sa.Column("id", sa.Uuid(as_uuid=True), primary_key=True),
         sa.Column("tenant_id", sa.String(length=100), nullable=False, index=True),
         sa.Column("source_initiative_id", sa.Uuid(as_uuid=True), sa.ForeignKey("strategic_initiatives.id", ondelete="CASCADE"), nullable=False, index=True),
@@ -340,10 +340,10 @@ def downgrade() -> None:
     op.drop_table("optimization_runs")
     op.drop_table("strategic_assumptions")
     op.drop_table("strategic_constraints")
-    op.drop_table("initiative_dependencies")
+    op.drop_table("sp_initiative_dependencies")
     op.drop_table("strategic_initiatives")
-    op.drop_table("key_results")
-    op.drop_table("strategic_objectives")
+    op.drop_table("sp_key_results")
+    op.drop_table("sp_strategic_objectives")
     op.drop_table("strategic_plan_versions")
     op.drop_table("strategic_plans")
     op.drop_table("strategic_pillars")

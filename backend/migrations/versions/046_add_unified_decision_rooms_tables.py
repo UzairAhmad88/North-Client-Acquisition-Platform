@@ -252,7 +252,7 @@ def upgrade() -> None:
 
     # 14. decision_reviews
     op.create_table(
-        'decision_reviews',
+        'dr_decision_reviews',
         sa.Column('id', sa.String(length=64), primary_key=True),
         sa.Column('room_id', sa.String(length=64), sa.ForeignKey('decision_rooms.id', ondelete='CASCADE'), nullable=False),
         sa.Column('reviewer_role', sa.String(length=64), nullable=False, server_default='CRITICAL_ANALYST'),
@@ -266,7 +266,7 @@ def upgrade() -> None:
         sa.Column('created_at', sa.DateTime(), nullable=False),
         sa.Column('updated_at', sa.DateTime(), nullable=False),
     )
-    op.create_index('ix_decision_reviews_room_id', 'decision_reviews', ['room_id'])
+    op.create_index('ix_dr_decision_reviews_room_id', 'dr_decision_reviews', ['room_id'])
 
     # 15. decision_disagreements
     op.create_table(
@@ -401,7 +401,7 @@ def downgrade() -> None:
     op.drop_table('decision_approvals')
     op.drop_table('decision_discussions')
     op.drop_table('decision_disagreements')
-    op.drop_table('decision_reviews')
+    op.drop_table('dr_decision_reviews')
     op.drop_table('decision_analyses')
     op.drop_table('decision_risks')
     op.drop_table('decision_scenarios')

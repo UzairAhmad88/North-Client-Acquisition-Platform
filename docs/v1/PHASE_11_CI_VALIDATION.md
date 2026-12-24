@@ -73,3 +73,65 @@ In [backend/migrations/env.py](file:///d:/Agents%20Doc%20Dov/Agen%20Dev/uzaii-de
 - `alembic heads` → `071 (head)` (`ALEMBIC_EXIT=0`)
 - `pytest ../tests/unit/backend/test_v1_readiness.py -v` → **`24 passed, 114 warnings`** (`PYTEST_EXIT=0`)
 - **Live PostgreSQL execution:** **BLOCKED locally** (no PostgreSQL running on port `5432`, and no commit/push performed in Phase 11.1). Must be verified by committing/pushing to PR #1 and letting GitHub Actions run against PostgreSQL 16.
+
+---
+
+## Phase 11.2 — PostgreSQL Foreign-Key Type Mismatch Repair
+
+### Root Cause (CI Run `51431125195`)
+After Phase 11.1 resolved `alembic_version` truncation, PostgreSQL 16 failed on fresh DB migration with:
+```
+psycopg.errors.DatatypeMismatch: fk_change_requests_project_id_projects
+change_requests.project_id: VARCHAR(36) vs projects.id: UUID
+```
+A chronological AST audit across all **71** migration files (`814` tables, `585` foreign keys) found **47 genuine `String(36)` → `UUID` FK mismatches** across 4 migration files (plus matching ORM mismatch in `ChangeRequest`):
+- `022_add_change_management_tables.py` (8 FK mismatches + 1 matching `change_commercials.estimate_version_id` → `9` columns updated)
+- `023_add_qa_uat_handover_tables.py` (16 FK mismatches updated)
+- `024_add_support_maintenance_warranty_tables.py` (15 FK mismatches updated)
+- `029_add_identity_rbac_access_control_tables.py` (8 FK mismatches updated)
+
+### Exact Fixes Applied
+- Updated all 48 FK column definitions above from `sa.String(length=36)` to `sa.Uuid(as_uuid=True)` (preserving referenced `UUID` primary keys and all FK constraints).
+- Updated [backend/app/models/change.py](file:///d:/Agents%20Doc%20Dov/Agen%20Dev/uzaii-develop-by-norths/backend/app/models/change.py) (`ChangeRequest.project_id`, `business_id`, `client_id`, `contract_id`, `baseline_id`) from `String(36)` to `Uuid(as_uuid=True)` to match the migration.
+
+### Data Safety & Compatibility
+- Fresh databases: creates matching `UUID` FK columns directly.
+- Already-deployed PostgreSQL databases with `VARCHAR(36)` data: would require an explicit `ALTER COLUMN ... TYPE UUID USING col::uuid` migration (safe when values are valid UUID strings).
+- Existing PK types, revision IDs, FK constraints, and `071 (head)` migration graph remain completely preserved.
+
+### Remaining Non-V1 Enterprise Collisions Reported by Audit
+5 additional hits remain in later non-V1 enterprise migrations (`044_add_unified_strategy_planning_tables.py` and `053_add_unified_product_os_tables.py`) due to duplicate table names across enterprise modules (`strategic_objectives`, `product_objectives`, `product_roadmaps`, `product_roadmap_items`, `product_requirements`). Left untouched per minimal-scope rules; will surface only if PostgreSQL migration reaches `044`/`053` in CI.
+
+### Live PostgreSQL Verification
+- **BLOCKED locally** (no PostgreSQL running on port `5432`, and no commit/push performed in Phase 11.2). Must be verified in GitHub Actions PR #1 after committing and pushing.
+
+---
+
+## Phase 11.2.4 — Migration Collision & ORM UUID Remediation
+
+### Implemented
+1. **Task A — 35 Remaining ORM UUID Columns Updated to `Uuid(as_uuid=True)`:**
+   - `backend/app/models/change.py`: `4` columns (`estimate_version_id` x2, `previous_baseline_id`, `new_baseline_id`).
+   - `backend/app/models/qa.py`: `16` columns (`project_id` x9, `requirement_id` x2, `deliverable_id` x4, `client_account_id` x1).
+   - `backend/app/models/support.py`: `15` columns (`project_id` x9, `business_id` x3, `client_account_id` x1, `contract_id` x2).
+2. **Task B — 15 Duplicate Enterprise Tables Namespaced (`044`, `046`, `047`, `053`, `055`, `056`):**
+   - `044`: `sp_strategic_objectives`, `sp_key_results`, `sp_initiative_dependencies` (+ internal FKs in `044:L102, L125`).
+   - `046`: `dr_decision_reviews`.
+   - `047`: `ri_research_conflicts` (protects core V1 `research_conflicts` from `006`).
+   - `053`: `pos_product_objectives`, `pos_product_prioritization_scores`, `pos_product_roadmaps`, `pos_product_roadmap_items`, `pos_product_requirements`, `pos_product_feature_flags` (+ internal FKs in `053:L173, L189, L203`).
+   - `055`: `edos_data_sources`, `edos_data_contracts`, `edos_data_lineage_edges` (protects `030` tables).
+   - `056`: `aimf_ai_incidents` (protects `027` table).
+3. **Task C — 7 ORM Model Files Synchronized:**
+   - `strategy.py`, `decision_rooms.py`, `research_intelligence.py`, `product_os.py`, `enterprise_data_os.py`, `ai_model_factory.py`, and `enterprise_data_analytics_platform.py` (`edap_data_sources`, `edap_data_contracts`).
+4. **No revision `072` created** (no deployed production PostgreSQL DB exists yet; fresh-install path validated first).
+
+### Local Verification Results
+- `DUPLICATE_CREATE_TABLES=0`
+- `CHRONOLOGICAL_FK_MISMATCHES=0`
+- `PROTECTED_V1_TABLES=PASS`
+- `RENAMED_15_TABLES_PRESENT=PASS`
+- `ORM_STRING36_UUID_FKS=0`
+- `METADATA_TABLES=1464`, `METADATA_DUPLICATE_INDEXES=14` (reduced from `21`; remaining 14 are non-migration ORM-only duplicates)
+- `alembic heads`: `071 (head)` (`ALEMBIC_EXIT=0`)
+- `pytest ../tests/unit/backend/test_v1_readiness.py -q`: `24 passed, 114 warnings in 39.15s` (`PYTEST_EXIT=0`)
+- **Live PostgreSQL 16 verification:** Pending commit/push to PR #1 and GitHub Actions execution (not claimed as passed here).

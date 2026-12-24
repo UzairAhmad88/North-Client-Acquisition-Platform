@@ -130,27 +130,17 @@ jobs:
           TEST_SECRET="$(python -c 'import secrets; print(secrets.token_hex(32))')"
           echo "::add-mask::${TEST_SECRET}"
           docker run --rm \
+            --network host \
             -e APP_ENV=production \
             -e SECRET_KEY="${TEST_SECRET}" \
-            -e DATABASE_URL="postgresql+psycopg://north_ci:ci_disposable_password@host.docker.internal:5432/north_v1_ci" \
+            -e DATABASE_URL="${CI_DATABASE_URL}" \
             -e CORS_ORIGINS="${CI_CORS_ORIGINS}" \
             -e REAL_SEND=false \
             north-backend-ci sh -c '
+              set -e
               id
               test "$(id -u)" -ne 0
-              python -c "
-              from app.main import app
-              from agents.research.agent import ResearchAgent
-              from agents.audit.agent import AuditAgent
-              from agents.qualification.agent import QualificationAgent
-              from agents.recommendation.agent import RecommendationAgent
-              from agents.orchestrator.graph import WorkflowGraph
-              from integrations.ai.router import AIRouter
-              from integrations.ai.providers.gemini import GeminiAIProvider
-              from integrations.web.fetcher import fetch_html
-              from integrations.web.security import validate_url_security
-              print(\"CONTAINER_IMPORTS=PASS\")
-              "
+              python -c "from app.main import app; from agents.research.agent import ResearchAgent; from agents.audit.agent import AuditAgent; from agents.qualification.agent import QualificationAgent; from agents.recommendation.agent import RecommendationAgent; from agents.orchestrator.graph import WorkflowGraph; from integrations.ai.router import AIRouter; from integrations.ai.providers.gemini import GeminiAIProvider; from integrations.web.fetcher import fetch_html; from integrations.web.security import validate_url_security; print(\"CONTAINER_IMPORTS=PASS\")"
             '
 
       - name: Start backend container and verify health & auth endpoints

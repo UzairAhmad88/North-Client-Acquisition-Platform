@@ -22,8 +22,8 @@ try:
         ConfigTamperingRule,
     )
 except ImportError:
-    from backend.app.security.base import SecurityEvent, SecurityAlert, SecurityDetection
-    from backend.app.security.detection.rules import (
+    from app.security.base import SecurityEvent, SecurityAlert, SecurityDetection
+    from app.security.detection.rules import (
         BaseRule,
         BruteForceRule,
         CredentialStuffingRule,

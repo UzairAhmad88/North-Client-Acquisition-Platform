@@ -2,7 +2,7 @@
 
 from typing import Any, Dict, List, Optional
 from datetime import datetime, timezone
-from backend.app.services.data.connectors.base import BaseConnector
+from app.services.data.connectors.base import BaseConnector
 
 
 class CustomConnector(BaseConnector):

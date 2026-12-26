@@ -2,7 +2,7 @@
 Security Detection module initialization.
 """
 
-from backend.app.security.detection.rules import (
+from app.security.detection.rules import (
     BaseRule,
     BruteForceRule,
     PromptInjectionRule,
@@ -10,7 +10,7 @@ from backend.app.security.detection.rules import (
     BulkDataExfiltrationRule,
     ConfigTamperingRule
 )
-from backend.app.security.detection.engine import DetectionEngine
+from app.security.detection.engine import DetectionEngine
 
 __all__ = [
     "BaseRule",

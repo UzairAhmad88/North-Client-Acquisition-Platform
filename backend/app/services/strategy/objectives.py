@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.services.strategy.base import (
+    from app.services.strategy.base import (
         ObjectiveStatus,
         StrategicObjective,
         StrategicPillar,

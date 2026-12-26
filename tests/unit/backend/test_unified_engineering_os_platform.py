@@ -7,8 +7,8 @@ from agents.core.permissions import (
     AgentPermissionDeniedError,
     validate_agent_permissions,
 )
-from backend.app.services.engineering_os.service import EngineeringOperatingSystemService
-from backend.app.services.engineering_os.base import (
+from app.services.engineering_os.service import EngineeringOperatingSystemService
+from app.services.engineering_os.base import (
     EnvironmentType,
     DeploymentStrategy,
     IncidentSeverity,

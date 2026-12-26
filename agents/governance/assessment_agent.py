@@ -11,7 +11,7 @@ from agents.core.permissions import AgentPermission
 try:
     from app.governance.service import GovernancePlatformService
 except ImportError:
-    from backend.app.governance.service import GovernancePlatformService
+    from app.governance.service import GovernancePlatformService
 
 
 class GovernanceAssessmentAgent(BaseAgent):

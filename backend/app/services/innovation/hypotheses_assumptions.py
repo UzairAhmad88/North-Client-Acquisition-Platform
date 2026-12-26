@@ -5,7 +5,7 @@ Hypothesis Formation and 2x2 Impact vs Uncertainty Assumption Mapping Manager.
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.innovation.base import HypothesisStatus
+from app.services.innovation.base import HypothesisStatus
 
 
 class HypothesisAssumptionManager:

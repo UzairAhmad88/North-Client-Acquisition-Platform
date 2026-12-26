@@ -9,7 +9,7 @@ from typing import Any, Dict, List
 try:
     from app.knowledge.service import KnowledgePlatformService
 except ImportError:
-    from backend.app.knowledge.service import KnowledgePlatformService
+    from app.knowledge.service import KnowledgePlatformService
 
 _knowledge_service = KnowledgePlatformService()
 

@@ -1,6 +1,6 @@
 """Customer Goals, Experience Health Index, and Churn Predictive Intelligence."""
 from typing import Any, Dict, List, Optional
-from backend.app.services.customer_experience.base import (
+from app.services.customer_experience.base import (
     AttrDict,
     HealthState,
     generate_cx_id,

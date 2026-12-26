@@ -9,8 +9,8 @@ from agents.core.permissions import (
     AgentPermissionDeniedError,
     validate_agent_permissions,
 )
-from backend.app.services.marketing.service import MarketingPlatformService
-from backend.app.services.marketing.base import (
+from app.services.marketing.service import MarketingPlatformService
+from app.services.marketing.base import (
     CampaignStatus,
     ContentStatus,
     ClaimVerificationStatus,

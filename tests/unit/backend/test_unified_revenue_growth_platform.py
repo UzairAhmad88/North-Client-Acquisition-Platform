@@ -2,7 +2,7 @@
 import pytest
 from typing import Any, Dict
 
-from backend.app.services.revenue_growth.base import (
+from app.services.revenue_growth.base import (
     DealRiskSeverity,
     DiscountStatus,
     ForecastScenario,
@@ -10,7 +10,7 @@ from backend.app.services.revenue_growth.base import (
     PipelineStage,
     SalesMotion,
 )
-from backend.app.services.revenue_growth.service import RevenueGrowthPlatformService
+from app.services.revenue_growth.service import RevenueGrowthPlatformService
 from agents.core.permissions import AgentPermission, PROHIBITED_PERMISSIONS
 from agents.core.context import AgentContext
 from agents.revenue_growth import (

@@ -10,7 +10,7 @@ import uuid
 try:
     from app.security.base import BlastRadiusResult, SecurityIncident, SecurityEvent
 except ImportError:
-    from backend.app.security.base import BlastRadiusResult, SecurityIncident, SecurityEvent
+    from app.security.base import BlastRadiusResult, SecurityIncident, SecurityEvent
 
 
 class BlastRadiusEngine:

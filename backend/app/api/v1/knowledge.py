@@ -36,15 +36,15 @@ try:
         SearchFeedbackRequest,
     )
 except ImportError:
-    from backend.app.api.deps import get_db, get_security_context
-    from backend.app.knowledge.base import (
+    from app.api.deps import get_db, get_security_context
+    from app.knowledge.base import (
         KnowledgeAuthority,
         KnowledgeDomain,
         KnowledgeProvenance,
         KnowledgeType,
     )
-    from backend.app.knowledge.service import KnowledgePlatformService
-    from backend.app.schemas.knowledge import (
+    from app.knowledge.service import KnowledgePlatformService
+    from app.schemas.knowledge import (
         ConflictResolveRequest,
         ContextAssemblyRequest,
         ContextAssemblyResponse,

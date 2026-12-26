@@ -4,7 +4,7 @@ from typing import Any, Dict
 import logging
 
 try:
-    from backend.app.services.ai_model_factory.service import AiModelFactoryService
+    from app.services.ai_model_factory.service import AiModelFactoryService
 except ImportError:
     from app.services.ai_model_factory.service import AiModelFactoryService
 

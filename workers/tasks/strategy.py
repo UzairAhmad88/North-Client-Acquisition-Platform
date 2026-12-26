@@ -8,7 +8,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 try:
-    from backend.app.services.strategy.service import StrategyPlatformService
+    from app.services.strategy.service import StrategyPlatformService
 except ImportError:
     from app.services.strategy.service import StrategyPlatformService
 

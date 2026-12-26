@@ -1,21 +1,21 @@
 """Phase 65 Connectors Package & Service."""
 
 from typing import Any, Dict, List, Optional
-from backend.app.services.data.connectors.base import BaseConnector
-from backend.app.services.data.connectors.registry import ConnectorRegistry, CONNECTOR_REGISTRY_MAP
-from backend.app.services.data.connectors.database_connector import DatabaseConnector
-from backend.app.services.data.connectors.api_connector import ApiConnector
-from backend.app.services.data.connectors.files_connector import FilesConnector
-from backend.app.services.data.connectors.cloud_connector import CloudConnector
-from backend.app.services.data.connectors.applications_connector import ApplicationsConnector
-from backend.app.services.data.connectors.analytics_connector import AnalyticsConnector
-from backend.app.services.data.connectors.messaging_connector import MessagingConnector
-from backend.app.services.data.connectors.documents_connector import DocumentsConnector
-from backend.app.services.data.connectors.github_connector import GithubConnector
-from backend.app.services.data.connectors.crm_connector import CrmConnector
-from backend.app.services.data.connectors.finance_connector import FinanceConnector
-from backend.app.services.data.connectors.engineering_connector import EngineeringConnector
-from backend.app.services.data.connectors.custom_connector import CustomConnector
+from app.services.data.connectors.base import BaseConnector
+from app.services.data.connectors.registry import ConnectorRegistry, CONNECTOR_REGISTRY_MAP
+from app.services.data.connectors.database_connector import DatabaseConnector
+from app.services.data.connectors.api_connector import ApiConnector
+from app.services.data.connectors.files_connector import FilesConnector
+from app.services.data.connectors.cloud_connector import CloudConnector
+from app.services.data.connectors.applications_connector import ApplicationsConnector
+from app.services.data.connectors.analytics_connector import AnalyticsConnector
+from app.services.data.connectors.messaging_connector import MessagingConnector
+from app.services.data.connectors.documents_connector import DocumentsConnector
+from app.services.data.connectors.github_connector import GithubConnector
+from app.services.data.connectors.crm_connector import CrmConnector
+from app.services.data.connectors.finance_connector import FinanceConnector
+from app.services.data.connectors.engineering_connector import EngineeringConnector
+from app.services.data.connectors.custom_connector import CustomConnector
 
 
 class ConnectorsService:

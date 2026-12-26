@@ -7,19 +7,19 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List
 from pydantic import BaseModel, Field
 
-from backend.app.governance.base import (
+from app.governance.base import (
     ControlHealthStatus,
     EvidenceFreshness,
     FindingSeverity,
     FindingStatus,
     RiskLevel,
 )
-from backend.app.governance.controls.catalog import ControlCatalog
-from backend.app.governance.evidence.collector import EvidenceCollector
-from backend.app.governance.exceptions.manager import ExceptionManager
-from backend.app.governance.findings.manager import FindingManager
-from backend.app.governance.frameworks.registry import FrameworkRegistry
-from backend.app.governance.risk.register import RiskRegister
+from app.governance.controls.catalog import ControlCatalog
+from app.governance.evidence.collector import EvidenceCollector
+from app.governance.exceptions.manager import ExceptionManager
+from app.governance.findings.manager import FindingManager
+from app.governance.frameworks.registry import FrameworkRegistry
+from app.governance.risk.register import RiskRegister
 
 
 class GovernancePostureSnapshot(BaseModel):

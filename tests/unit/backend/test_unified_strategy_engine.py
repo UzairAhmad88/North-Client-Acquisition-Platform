@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 try:
-    from backend.app.services.strategy.base import (
+    from app.services.strategy.base import (
         StrategicPillar,
         PlanHorizon,
         ObjectiveStatus,
@@ -24,7 +24,7 @@ try:
         ParetoPlan,
         StrategicDecision,
     )
-    from backend.app.services.strategy.service import StrategyPlatformService
+    from app.services.strategy.service import StrategyPlatformService
 except ImportError:
     from app.services.strategy.base import (
         StrategicPillar,

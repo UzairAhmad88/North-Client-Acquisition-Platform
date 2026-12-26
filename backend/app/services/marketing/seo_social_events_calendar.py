@@ -4,7 +4,7 @@ Phase 59: SEO Keywords, Search Intent, Landing Pages, Events, Webinars, and Mark
 
 from typing import Any, Dict, List, Optional
 from datetime import datetime, timedelta
-from backend.app.services.marketing.base import AttrDict, generate_id
+from app.services.marketing.base import AttrDict, generate_id
 
 
 class SeoSocialEventsCalendarService:

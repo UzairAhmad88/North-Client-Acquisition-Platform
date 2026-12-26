@@ -7,7 +7,7 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.services.customer_experience.service import CustomerExperiencePlatformService
+    from app.services.customer_experience.service import CustomerExperiencePlatformService
 except ImportError:
     from app.services.customer_experience.service import CustomerExperiencePlatformService
 

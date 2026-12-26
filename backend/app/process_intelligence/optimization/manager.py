@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.process_intelligence.base import OptimizationProposal, OptimizationStatus
+    from app.process_intelligence.base import OptimizationProposal, OptimizationStatus
 except ImportError:
     from app.process_intelligence.base import OptimizationProposal, OptimizationStatus
 

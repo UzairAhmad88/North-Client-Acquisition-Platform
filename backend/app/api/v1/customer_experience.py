@@ -2,7 +2,7 @@
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Query, status
 
-from backend.app.schemas.customer_experience import (
+from app.schemas.customer_experience import (
     AdvocacyCreateRequest,
     AlertCreateRequest,
     ChurnPredictRequest,
@@ -24,7 +24,7 @@ from backend.app.schemas.customer_experience import (
     TouchpointRecordRequest,
     VoiceRecordRequest,
 )
-from backend.app.services.customer_experience.service import CustomerExperiencePlatformService
+from app.services.customer_experience.service import CustomerExperiencePlatformService
 
 router = APIRouter(prefix="/customer-experience", tags=["Customer Experience & Journey Intelligence"])
 

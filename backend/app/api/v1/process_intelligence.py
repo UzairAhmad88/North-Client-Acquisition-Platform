@@ -29,15 +29,15 @@ try:
         SimulationRunRequest,
     )
 except ImportError:
-    from backend.app.api.deps import get_db, get_security_context
-    from backend.app.process_intelligence.base import (
+    from app.api.deps import get_db, get_security_context
+    from app.process_intelligence.base import (
         ActorType,
         DeploymentStrategy,
         ProcessDomain,
         SimulationScenario,
     )
-    from backend.app.process_intelligence.service import ProcessIntelligencePlatformService
-    from backend.app.schemas.process_intelligence import (
+    from app.process_intelligence.service import ProcessIntelligencePlatformService
+    from app.schemas.process_intelligence import (
         ConformanceRuleCreateRequest,
         DeploymentInitiateRequest,
         DeploymentRollbackRequest,

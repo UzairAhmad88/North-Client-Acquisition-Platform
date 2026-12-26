@@ -8,7 +8,7 @@ import logging
 from typing import Any, Dict, List, Optional, Set
 
 try:
-    from backend.app.services.workforce.base import (
+    from app.services.workforce.base import (
         AIWorker,
         SensitiveCapability,
         WorkerCapability,

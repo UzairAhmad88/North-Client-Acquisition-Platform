@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.services.strategy.base import StrategicDecision
+    from app.services.strategy.base import StrategicDecision
 except ImportError:
     from app.services.strategy.base import StrategicDecision
 

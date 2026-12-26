@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.services.digital_twin.base import (
+    from app.services.digital_twin.base import (
         CounterfactualResult,
         Scenario,
         ScenarioType,
@@ -17,7 +17,7 @@ try:
         TimeHorizon,
         TwinState,
     )
-    from backend.app.services.digital_twin.simulation import SimulationEngine
+    from app.services.digital_twin.simulation import SimulationEngine
 except ImportError:
     from app.services.digital_twin.base import (
         CounterfactualResult,

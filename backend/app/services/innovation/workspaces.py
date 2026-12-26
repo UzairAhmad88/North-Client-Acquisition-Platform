@@ -5,7 +5,7 @@ Innovation Workspace and Theme Lifecycle Manager.
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.innovation.base import (
+from app.services.innovation.base import (
     InnovationStage,
     HorizonLevel,
     GateStage,

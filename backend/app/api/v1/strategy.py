@@ -7,11 +7,11 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 try:
-    from backend.app.services.strategy.base import (
+    from app.services.strategy.base import (
         StrategicPillar,
     )
-    from backend.app.services.strategy.service import StrategyPlatformService
-    from backend.app.schemas.strategy import (
+    from app.services.strategy.service import StrategyPlatformService
+    from app.schemas.strategy import (
         CriticalPathResponse,
         DecisionRecordCreateRequest,
         DecisionRecordResponse,

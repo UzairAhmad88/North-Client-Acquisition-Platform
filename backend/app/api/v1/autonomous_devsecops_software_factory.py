@@ -8,12 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 try:
-    from backend.app.core.database import get_db
+    from app.core.database import get_db
 except ImportError:
     from app.core.database import get_db
 
-from backend.app.services.engineering.service import AutonomousDevSecOpsSoftwareFactoryService
-from backend.app.schemas.autonomous_devsecops_software_factory import (
+from app.services.engineering.service import AutonomousDevSecOpsSoftwareFactoryService
+from app.schemas.autonomous_devsecops_software_factory import (
     DsopsProjectCreate,
     DsopsProjectResponse,
     DsopsRepositoryRegister,

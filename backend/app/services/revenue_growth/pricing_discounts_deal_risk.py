@@ -1,6 +1,6 @@
 """Pricing Intelligence, Discount Governance, Negotiation Assistant, Deal Risk, Next-Best-Action, and Lead Routing."""
 from typing import Any, Dict, List, Optional
-from backend.app.services.revenue_growth.base import (
+from app.services.revenue_growth.base import (
     AttrDict,
     DealRiskSeverity,
     DiscountStatus,

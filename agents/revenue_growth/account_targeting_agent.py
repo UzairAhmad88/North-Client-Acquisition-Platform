@@ -7,7 +7,7 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.services.revenue_growth.service import RevenueGrowthPlatformService
+    from app.services.revenue_growth.service import RevenueGrowthPlatformService
 except ImportError:
     from app.services.revenue_growth.service import RevenueGrowthPlatformService
 

@@ -2,8 +2,8 @@
 
 from typing import Any, Dict
 import logging
-from backend.app.core.database import SessionLocal
-from backend.app.services.autonomous_engineering_os.service import AutonomousEngineeringOsService
+from app.core.database import SessionLocal
+from app.services.autonomous_engineering_os.service import AutonomousEngineeringOsService
 
 logger = logging.getLogger(__name__)
 

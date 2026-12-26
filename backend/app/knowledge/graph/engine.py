@@ -7,7 +7,7 @@ from collections import deque
 from typing import Any, Dict, List, Optional, Set
 
 try:
-    from backend.app.knowledge.base import (
+    from app.knowledge.base import (
         GraphRelationshipType,
         KnowledgeEntity,
         KnowledgeRelationship,

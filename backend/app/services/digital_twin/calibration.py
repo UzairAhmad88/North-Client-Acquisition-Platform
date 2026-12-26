@@ -8,7 +8,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 try:
-    from backend.app.services.digital_twin.base import (
+    from app.services.digital_twin.base import (
         CalibrationReport,
         OutcomeRecord,
     )

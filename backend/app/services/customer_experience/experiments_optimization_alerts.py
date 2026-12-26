@@ -1,6 +1,6 @@
 """Experience Experiments, Simulations, Optimization Bottlenecks, Root Cause, Opportunities, and Alerts."""
 from typing import Any, Dict, List, Optional
-from backend.app.services.customer_experience.base import (
+from app.services.customer_experience.base import (
     AlertType,
     AttrDict,
     generate_cx_id,

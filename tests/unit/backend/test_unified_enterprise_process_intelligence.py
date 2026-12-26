@@ -7,8 +7,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from backend.app.services.process_intelligence.service import enterprise_process_intelligence_service
-from backend.app.agents.process import (
+from app.services.process_intelligence.service import enterprise_process_intelligence_service
+from app.agents.process import (
     ProcessOrchestrator,
     DiscoveryAgent,
     ConformanceAgent,
@@ -24,7 +24,7 @@ from backend.app.agents.process import (
     ProcessChangeAgent,
     ProcessCopilot,
 )
-from backend.app.api.v1.enterprise_process_intelligence import enterprise_process_intelligence_router
+from app.api.v1.enterprise_process_intelligence import enterprise_process_intelligence_router
 
 
 @pytest.fixture

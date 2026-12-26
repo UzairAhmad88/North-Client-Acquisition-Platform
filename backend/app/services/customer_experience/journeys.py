@@ -1,7 +1,7 @@
 """Customer Journey Lifecycle and Customer 360 Aggregator Engine."""
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-from backend.app.services.customer_experience.base import (
+from app.services.customer_experience.base import (
     AttrDict,
     JourneyStage,
     JourneyType,

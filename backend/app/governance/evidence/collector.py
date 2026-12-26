@@ -6,12 +6,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 import uuid
 
-from backend.app.governance.base import (
+from app.governance.base import (
     EvidenceFreshness,
     EvidenceType,
     GovernanceEvidence,
 )
-from backend.app.governance.evidence.integrity import EvidenceIntegrityManager
+from app.governance.evidence.integrity import EvidenceIntegrityManager
 
 
 class EvidenceCollector:

@@ -5,7 +5,7 @@ Decision Room lifecycle and workspace management.
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.decision_rooms.base import (
+from app.services.decision_rooms.base import (
     DecisionStatus,
     DecisionType,
     DecisionImportance,

@@ -3,7 +3,7 @@ Governance Framework Registry & Standard Regulatory Catalog (Section 6 & 7).
 """
 
 from typing import Dict, List, Optional
-from backend.app.governance.base import (
+from app.governance.base import (
     FrameworkCategory,
     GovernanceFramework,
     GovernanceRequirement,

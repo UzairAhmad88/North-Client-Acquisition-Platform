@@ -34,7 +34,7 @@ try:
     from app.security.intelligence.engine import ThreatIntelligenceEngine
     from app.security.posture.engine import SecurityPostureEngine
 except ImportError:
-    from backend.app.security.base import (
+    from app.security.base import (
         SecurityEvent,
         SecurityDetection,
         SecurityAlert,
@@ -49,15 +49,15 @@ except ImportError:
         SecurityEventCategory,
         EmergencySecurityControl,
     )
-    from backend.app.security.telemetry.pipeline import TelemetryPipeline
-    from backend.app.security.detection.engine import DetectionEngine
-    from backend.app.security.correlation.engine import CorrelationEngine
-    from backend.app.security.risk.engine import SecurityRiskEngine
-    from backend.app.security.blast_radius.engine import BlastRadiusEngine
-    from backend.app.security.investigations.engine import InvestigationEngine
-    from backend.app.security.remediation.engine import RemediationEngine
-    from backend.app.security.intelligence.engine import ThreatIntelligenceEngine
-    from backend.app.security.posture.engine import SecurityPostureEngine
+    from app.security.telemetry.pipeline import TelemetryPipeline
+    from app.security.detection.engine import DetectionEngine
+    from app.security.correlation.engine import CorrelationEngine
+    from app.security.risk.engine import SecurityRiskEngine
+    from app.security.blast_radius.engine import BlastRadiusEngine
+    from app.security.investigations.engine import InvestigationEngine
+    from app.security.remediation.engine import RemediationEngine
+    from app.security.intelligence.engine import ThreatIntelligenceEngine
+    from app.security.posture.engine import SecurityPostureEngine
 
 logger = logging.getLogger(__name__)
 

@@ -5,7 +5,7 @@ Problem Discovery and Opportunity Evaluation Manager.
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.innovation.base import ProblemStatus
+from app.services.innovation.base import ProblemStatus
 
 
 class ProblemOpportunityManager:

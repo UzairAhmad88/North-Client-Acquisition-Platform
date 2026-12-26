@@ -4,7 +4,7 @@ Phase 59: Multi-Touch Marketing Attribution, ROI / Unit Economics, Budget Manage
 
 from typing import Any, Dict, List, Optional
 from datetime import datetime
-from backend.app.services.marketing.base import AttrDict, AttributionModelType, generate_id
+from app.services.marketing.base import AttrDict, AttributionModelType, generate_id
 
 
 class AttributionRoiBudgetsService:

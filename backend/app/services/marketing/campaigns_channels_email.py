@@ -4,7 +4,7 @@ Phase 59: Campaigns, Channels, Email Sequences, and Consent/Suppression Governan
 
 from typing import Any, Dict, List, Optional
 from datetime import datetime
-from backend.app.services.marketing.base import AttrDict, CampaignStatus, CampaignType, generate_id
+from app.services.marketing.base import AttrDict, CampaignStatus, CampaignType, generate_id
 
 
 class CampaignsChannelsEmailService:

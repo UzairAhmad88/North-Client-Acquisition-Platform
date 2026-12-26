@@ -5,7 +5,7 @@ import logging
 from datetime import datetime, timezone
 
 try:
-    from backend.app.services.enterprise_data_os.service import EnterpriseDataOperatingSystemService
+    from app.services.enterprise_data_os.service import EnterpriseDataOperatingSystemService
 except ImportError:
     from app.services.enterprise_data_os.service import EnterpriseDataOperatingSystemService
 

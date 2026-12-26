@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 try:
-    from backend.app.schemas.workforce import (
+    from app.schemas.workforce import (
         ConsensusRequest,
         ConsensusResponse,
         DepartmentResponse,
@@ -23,8 +23,8 @@ try:
         WorkforceCopilotQueryRequest,
         WorkforceCopilotQueryResponse,
     )
-    from backend.app.services.workforce.base import KillSwitchTarget, SupervisionLevel, TaskStatus, WorkerStatus
-    from backend.app.services.workforce.service import WorkforcePlatformService
+    from app.services.workforce.base import KillSwitchTarget, SupervisionLevel, TaskStatus, WorkerStatus
+    from app.services.workforce.service import WorkforcePlatformService
 except ImportError:
     from app.schemas.workforce import (
         ConsensusRequest,

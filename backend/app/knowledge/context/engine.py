@@ -8,13 +8,13 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.knowledge.base import (
+    from app.knowledge.base import (
         ContextBundle,
         KnowledgeAuthority,
         KnowledgeDomain,
         KnowledgeItem,
     )
-    from backend.app.knowledge.search.hybrid import HybridSearchEngine
+    from app.knowledge.search.hybrid import HybridSearchEngine
 except ImportError:
     from app.knowledge.base import (
         ContextBundle,

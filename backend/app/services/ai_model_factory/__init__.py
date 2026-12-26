@@ -1,6 +1,6 @@
 """Phase 63 — Unified AI/ML Model Factory & Production AI Operating System Services."""
 
-from backend.app.services.ai_model_factory.base import (
+from app.services.ai_model_factory.base import (
     AiIncidentSeverity,
     AttrDict,
     DeploymentStrategy,
@@ -12,7 +12,7 @@ from backend.app.services.ai_model_factory.base import (
     RiskLevel,
     generate_ai_id,
 )
-from backend.app.services.ai_model_factory.service import AiModelFactoryService
+from app.services.ai_model_factory.service import AiModelFactoryService
 
 __all__ = [
     "AiModelFactoryService",

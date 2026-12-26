@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.knowledge.base import (
+    from app.knowledge.base import (
         DecisionRecord,
         FactItem,
         FreshnessStatus,

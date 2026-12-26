@@ -6,7 +6,7 @@ Enforces pre-export scanning, PII checks, approval workflows, and audit trails.
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
-from backend.app.models.autonomous_data_knowledge_os import DataExportModel
+from app.models.autonomous_data_knowledge_os import DataExportModel
 
 
 class DataExportService:

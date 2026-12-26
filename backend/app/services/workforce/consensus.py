@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.services.workforce.base import AIConsensusResult, AIReviewResult
+    from app.services.workforce.base import AIConsensusResult, AIReviewResult
 except ImportError:
     from app.services.workforce.base import AIConsensusResult, AIReviewResult
 

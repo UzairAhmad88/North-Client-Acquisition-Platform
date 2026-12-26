@@ -4,7 +4,7 @@ Phase 59: Audiences, Explainable Segmentation, Personas, Positioning Engine, and
 
 from typing import Any, Dict, List, Optional
 from datetime import datetime
-from backend.app.services.marketing.base import AttrDict, generate_id
+from app.services.marketing.base import AttrDict, generate_id
 
 
 class AudiencePositioningService:

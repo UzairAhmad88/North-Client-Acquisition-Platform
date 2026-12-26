@@ -3,7 +3,7 @@ Unified Knowledge, Enterprise Search, Semantic Intelligence & Organizational Mem
 Phase 48.
 """
 
-from backend.app.knowledge.base import (
+from app.knowledge.base import (
     ConflictRecord,
     ConflictStatus,
     ContextBundle,
@@ -24,7 +24,7 @@ from backend.app.knowledge.base import (
     SearchResultItem,
     SearchStrategy,
 )
-from backend.app.knowledge.service import KnowledgePlatformService
+from app.knowledge.service import KnowledgePlatformService
 
 __all__ = [
     "ConflictRecord",

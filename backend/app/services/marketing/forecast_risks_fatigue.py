@@ -4,7 +4,7 @@ Phase 59: Probabilistic Demand Forecasting (P10-P90), Marketing Risks, and Audie
 
 from typing import Any, Dict, List, Optional
 from datetime import datetime
-from backend.app.services.marketing.base import AttrDict, RiskSeverity, FatigueLevel, generate_id
+from app.services.marketing.base import AttrDict, RiskSeverity, FatigueLevel, generate_id
 
 
 class ForecastRisksFatigueService:

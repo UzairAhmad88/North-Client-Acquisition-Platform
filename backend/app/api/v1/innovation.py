@@ -5,7 +5,7 @@ REST API Router for Phase 55 — Unified Product & Innovation Intelligence, Idea
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, HTTPException, Query, status
 
-from backend.app.schemas.innovation import (
+from app.schemas.innovation import (
     InnovationWorkspaceCreateRequest,
     RecordProblemRequest,
     CreateOpportunityRequest,
@@ -19,8 +19,8 @@ from backend.app.schemas.innovation import (
     ConductGateReviewRequest,
     InnovationCopilotRequest,
 )
-from backend.app.services.innovation.service import global_innovation_service
-from backend.app.services.innovation.base import (
+from app.services.innovation.service import global_innovation_service
+from app.services.innovation.base import (
     InnovationStage,
     HorizonLevel,
     GateStage,

@@ -7,8 +7,8 @@ from agents.core.permissions import (
     AgentPermissionDeniedError,
     validate_agent_permissions,
 )
-from backend.app.services.enterprise_data_os.service import EnterpriseDataOperatingSystemService
-from backend.app.services.enterprise_data_os.base import (
+from app.services.enterprise_data_os.service import EnterpriseDataOperatingSystemService
+from app.services.enterprise_data_os.base import (
     DataDomainType,
     DataLayerType,
     IngestionMode,

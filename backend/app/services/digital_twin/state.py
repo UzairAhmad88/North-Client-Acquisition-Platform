@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.services.digital_twin.base import EntityDomain, TwinEntity, TwinRelationship, TwinState
+    from app.services.digital_twin.base import EntityDomain, TwinEntity, TwinRelationship, TwinState
 except ImportError:
     from app.services.digital_twin.base import EntityDomain, TwinEntity, TwinRelationship, TwinState
 

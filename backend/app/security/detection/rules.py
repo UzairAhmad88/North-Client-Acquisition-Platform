@@ -20,7 +20,7 @@ try:
     )
     from app.security.detection.mitre import MitreMapper
 except ImportError:
-    from backend.app.security.base import (
+    from app.security.base import (
         SecurityEvent,
         SecurityAlert,
         AnomalyType,
@@ -29,7 +29,7 @@ except ImportError:
         SecuritySourceType,
         SecurityEventCategory,
     )
-    from backend.app.security.detection.mitre import MitreMapper
+    from app.security.detection.mitre import MitreMapper
 
 
 # Common prompt injection signatures and evasion indicators

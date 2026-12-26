@@ -1,6 +1,6 @@
 """Probabilistic Revenue Forecasting, Forecast Calibration, Revenue Targets, and Sales Capacity Planning."""
 from typing import Any, Dict, List, Optional
-from backend.app.services.revenue_growth.base import (
+from app.services.revenue_growth.base import (
     AttrDict,
     ForecastScenario,
     generate_rev_id,

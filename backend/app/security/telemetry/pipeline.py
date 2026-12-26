@@ -9,9 +9,9 @@ try:
     from app.security.telemetry.normalizer import TelemetryNormalizer
     from app.security.telemetry.storage import TelemetryStorage
 except ImportError:
-    from backend.app.security.base import SecurityEvent
-    from backend.app.security.telemetry.normalizer import TelemetryNormalizer
-    from backend.app.security.telemetry.storage import TelemetryStorage
+    from app.security.base import SecurityEvent
+    from app.security.telemetry.normalizer import TelemetryNormalizer
+    from app.security.telemetry.storage import TelemetryStorage
 
 
 class TelemetryPipeline:

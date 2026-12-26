@@ -5,7 +5,7 @@ Enforces time-bound validity, mandatory compensating controls, and dual approval
 
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
-from backend.app.governance.base import (
+from app.governance.base import (
     ExceptionStatus,
     GovernanceException,
     RiskLevel,

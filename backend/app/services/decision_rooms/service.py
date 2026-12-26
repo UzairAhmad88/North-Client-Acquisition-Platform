@@ -3,7 +3,7 @@ Master platform service facade for Phase 53 — Unified Human-AI Collaboration, 
 """
 
 from typing import Dict, Any, List, Optional
-from backend.app.services.decision_rooms.base import (
+from app.services.decision_rooms.base import (
     DecisionType,
     DecisionImportance,
     DecisionStatus,
@@ -13,13 +13,13 @@ from backend.app.services.decision_rooms.base import (
     DisagreementCategory,
     ApprovalStatus,
 )
-from backend.app.services.decision_rooms.rooms import DecisionRoomManager
-from backend.app.services.decision_rooms.context_evidence import ContextEvidenceManager
-from backend.app.services.decision_rooms.assumptions_options import AssumptionOptionManager
-from backend.app.services.decision_rooms.scenarios_risks import ScenarioRiskManager
-from backend.app.services.decision_rooms.ai_workers_review import SpecialistReviewManager
-from backend.app.services.decision_rooms.discussions_approvals import DiscussionApprovalManager
-from backend.app.services.decision_rooms.outcomes_journal import OutcomeJournalManager
+from app.services.decision_rooms.rooms import DecisionRoomManager
+from app.services.decision_rooms.context_evidence import ContextEvidenceManager
+from app.services.decision_rooms.assumptions_options import AssumptionOptionManager
+from app.services.decision_rooms.scenarios_risks import ScenarioRiskManager
+from app.services.decision_rooms.ai_workers_review import SpecialistReviewManager
+from app.services.decision_rooms.discussions_approvals import DiscussionApprovalManager
+from app.services.decision_rooms.outcomes_journal import OutcomeJournalManager
 
 
 class DecisionRoomPlatformService:

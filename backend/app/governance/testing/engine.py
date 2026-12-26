@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 from pydantic import BaseModel, Field
 
-from backend.app.governance.base import (
+from app.governance.base import (
     ControlHealthStatus,
     GovernanceControl,
     TestResult,

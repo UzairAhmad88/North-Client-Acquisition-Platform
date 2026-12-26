@@ -8,7 +8,7 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.services.engineering_os.service import EngineeringOperatingSystemService
+    from app.services.engineering_os.service import EngineeringOperatingSystemService
 except ImportError:
     from app.services.engineering_os.service import EngineeringOperatingSystemService
 

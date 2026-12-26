@@ -2,19 +2,19 @@
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from backend.app.services.revenue_growth.base import (
+from app.services.revenue_growth.base import (
     AttrDict,
     PipelineStage,
     SalesMotion,
     generate_rev_id,
     current_utc_time,
 )
-from backend.app.services.revenue_growth.gtm_targeting import GtmTargetingService
-from backend.app.services.revenue_growth.pipeline_opportunities import PipelineOpportunitiesService
-from backend.app.services.revenue_growth.forecasting_targets import ForecastingTargetsService
-from backend.app.services.revenue_growth.pricing_discounts_deal_risk import PricingDiscountsDealRiskService
-from backend.app.services.revenue_growth.channels_attribution_economics import ChannelsAttributionEconomicsService
-from backend.app.services.revenue_growth.risk_growth_partners_simulations import RiskGrowthPartnersSimulationsService
+from app.services.revenue_growth.gtm_targeting import GtmTargetingService
+from app.services.revenue_growth.pipeline_opportunities import PipelineOpportunitiesService
+from app.services.revenue_growth.forecasting_targets import ForecastingTargetsService
+from app.services.revenue_growth.pricing_discounts_deal_risk import PricingDiscountsDealRiskService
+from app.services.revenue_growth.channels_attribution_economics import ChannelsAttributionEconomicsService
+from app.services.revenue_growth.risk_growth_partners_simulations import RiskGrowthPartnersSimulationsService
 
 
 class RevenueGrowthPlatformService:

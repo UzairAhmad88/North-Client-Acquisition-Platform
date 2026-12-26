@@ -1,6 +1,6 @@
 """GTM Strategy, Segmentation, ICP Engine, Target Account Scoring, Market Coverage, and Territory Intelligence."""
 from typing import Any, Dict, List, Optional
-from backend.app.services.revenue_growth.base import (
+from app.services.revenue_growth.base import (
     AttrDict,
     SalesMotion,
     generate_rev_id,

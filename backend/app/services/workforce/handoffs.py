@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.services.workforce.base import AIHandoff
+    from app.services.workforce.base import AIHandoff
 except ImportError:
     from app.services.workforce.base import AIHandoff
 

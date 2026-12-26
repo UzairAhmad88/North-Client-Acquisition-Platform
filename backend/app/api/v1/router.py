@@ -77,71 +77,71 @@ from app.api.v1.autonomous_engineering_os import router as autonomous_engineerin
 try:
     from app.api.v1.autonomous_data_knowledge_os import router as autonomous_data_knowledge_os_router
 except ImportError:
-    from backend.app.api.v1.autonomous_data_knowledge_os import router as autonomous_data_knowledge_os_router
+    from app.api.v1.autonomous_data_knowledge_os import router as autonomous_data_knowledge_os_router
 try:
     from app.api.v1.autonomous_cybersecurity_zero_trust import router as autonomous_cybersecurity_zero_trust_router
 except ImportError:
-    from backend.app.api.v1.autonomous_cybersecurity_zero_trust import router as autonomous_cybersecurity_zero_trust_router
+    from app.api.v1.autonomous_cybersecurity_zero_trust import router as autonomous_cybersecurity_zero_trust_router
 
 try:
     from app.api.v1.autonomous_devsecops_software_factory import router as autonomous_devsecops_software_factory_router
 except ImportError:
-    from backend.app.api.v1.autonomous_devsecops_software_factory import router as autonomous_devsecops_software_factory_router
+    from app.api.v1.autonomous_devsecops_software_factory import router as autonomous_devsecops_software_factory_router
 
 try:
     from app.api.v1.autonomous_infrastructure_cloud_os import router as autonomous_infrastructure_cloud_os_router
 except ImportError:
-    from backend.app.api.v1.autonomous_infrastructure_cloud_os import router as autonomous_infrastructure_cloud_os_router
+    from app.api.v1.autonomous_infrastructure_cloud_os import router as autonomous_infrastructure_cloud_os_router
 
 try:
     from app.api.v1.global_infrastructure import router as global_infrastructure_router
 except ImportError:
-    from backend.app.api.v1.global_infrastructure import router as global_infrastructure_router
+    from app.api.v1.global_infrastructure import router as global_infrastructure_router
 
 try:
     from app.api.v1.cyber_physical import router as cyber_physical_router
 except ImportError:
-    from backend.app.api.v1.cyber_physical import router as cyber_physical_router
+    from app.api.v1.cyber_physical import router as cyber_physical_router
 
 try:
     from app.api.v1.supply_chain import router as supply_chain_router
 except ImportError:
-    from backend.app.api.v1.supply_chain import router as supply_chain_router
+    from app.api.v1.supply_chain import router as supply_chain_router
 
 try:
     from app.api.v1.finance_os import router as finance_os_router
 except ImportError:
-    from backend.app.api.v1.finance_os import router as finance_os_router
+    from app.api.v1.finance_os import router as finance_os_router
 
 try:
     from app.api.v1.trust_os import router as trust_os_router
 except ImportError:
-    from backend.app.api.v1.trust_os import router as trust_os_router
+    from app.api.v1.trust_os import router as trust_os_router
 
 try:
     from app.api.v1.operations_os import router as operations_os_router
 except ImportError:
-    from backend.app.api.v1.operations_os import router as operations_os_router
+    from app.api.v1.operations_os import router as operations_os_router
 
 try:
     from app.api.v1.decision_os import router as decision_os_router
 except ImportError:
-    from backend.app.api.v1.decision_os import router as decision_os_router
+    from app.api.v1.decision_os import router as decision_os_router
 
 try:
     from app.api.v1.ai_os import router as ai_os_router
 except ImportError:
-    from backend.app.api.v1.ai_os import router as ai_os_router
+    from app.api.v1.ai_os import router as ai_os_router
 
 try:
     from app.api.v1.enterprise_knowledge import router as enterprise_knowledge_router
 except ImportError:
-    from backend.app.api.v1.enterprise_knowledge import router as enterprise_knowledge_router
+    from app.api.v1.enterprise_knowledge import router as enterprise_knowledge_router
 
 try:
     from app.api.v1.enterprise_process_intelligence import router as enterprise_process_intelligence_router
 except ImportError:
-    from backend.app.api.v1.enterprise_process_intelligence import router as enterprise_process_intelligence_router
+    from app.api.v1.enterprise_process_intelligence import router as enterprise_process_intelligence_router
 
 from app.api.v1.data_platform import router as data_platform_router
 from app.api.v1.cyber_defense import router as cyber_defense_router
@@ -271,27 +271,27 @@ router.include_router(global_digital_society_router)
 try:
     from app.api.v1.planetary_resilience import router as planetary_resilience_router
 except ImportError:
-    from backend.app.api.v1.planetary_resilience import router as planetary_resilience_router
+    from app.api.v1.planetary_resilience import router as planetary_resilience_router
 
 try:
     from app.api.v1.planetary_civilization import router as planetary_civilization_router
 except ImportError:
-    from backend.app.api.v1.planetary_civilization import router as planetary_civilization_router
+    from app.api.v1.planetary_civilization import router as planetary_civilization_router
 
 try:
     from app.api.v1.scientific_discovery import router as scientific_discovery_router
 except ImportError:
-    from backend.app.api.v1.scientific_discovery import router as scientific_discovery_router
+    from app.api.v1.scientific_discovery import router as scientific_discovery_router
 
 try:
     from app.api.v1.universal_intelligence import router as universal_intelligence_router
 except ImportError:
-    from backend.app.api.v1.universal_intelligence import router as universal_intelligence_router
+    from app.api.v1.universal_intelligence import router as universal_intelligence_router
 
 try:
     from app.api.v1.final_integration import router as final_integration_router
 except ImportError:
-    from backend.app.api.v1.final_integration import router as final_integration_router
+    from app.api.v1.final_integration import router as final_integration_router
 
 router.include_router(planetary_digital_twin_router)
 router.include_router(planetary_resilience_router)

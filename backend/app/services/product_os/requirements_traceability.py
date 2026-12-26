@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 import logging
 
 try:
-    from backend.app.services.product_os.base import (
+    from app.services.product_os.base import (
         AttrDict,
         generate_product_id,
         RequirementType,

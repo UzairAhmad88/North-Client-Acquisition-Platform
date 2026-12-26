@@ -18,7 +18,7 @@ from sqlalchemy import (
 try:
     from app.models.base import Base
 except ImportError:
-    from backend.app.models.base import Base
+    from app.models.base import Base
 
 
 # 1. Suppliers & Performance

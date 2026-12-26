@@ -9,7 +9,7 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.process_intelligence.service import ProcessIntelligencePlatformService
+    from app.process_intelligence.service import ProcessIntelligencePlatformService
 except ImportError:
     from app.process_intelligence.service import ProcessIntelligencePlatformService
 

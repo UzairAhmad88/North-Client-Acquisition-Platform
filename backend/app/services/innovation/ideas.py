@@ -5,7 +5,7 @@ Idea Management, Origin Attribution, and 11-Factor Scoring Formula.
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.innovation.base import IdeaStatus
+from app.services.innovation.base import IdeaStatus
 
 
 class IdeaManager:

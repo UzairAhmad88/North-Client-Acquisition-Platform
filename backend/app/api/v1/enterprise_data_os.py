@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Any, Dict, List, Optional
 
 try:
-    from backend.app.services.enterprise_data_os.service import EnterpriseDataOperatingSystemService
-    from backend.app.schemas.enterprise_data_os import (
+    from app.services.enterprise_data_os.service import EnterpriseDataOperatingSystemService
+    from app.schemas.enterprise_data_os import (
         DataDomainCreateRequest,
         DataSourceCreateRequest,
         DataPipelineCreateRequest,

@@ -11,8 +11,8 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.services.decision_rooms.service import DecisionRoomPlatformService, global_decision_room_service
-    from backend.app.services.decision_rooms.base import DisagreementCategory
+    from app.services.decision_rooms.service import DecisionRoomPlatformService, global_decision_room_service
+    from app.services.decision_rooms.base import DisagreementCategory
 except ImportError:
     from app.services.decision_rooms.service import DecisionRoomPlatformService, global_decision_room_service
     from app.services.decision_rooms.base import DisagreementCategory

@@ -4,7 +4,7 @@ Specialist AI Analysis, Adversarial Review, Disagreement Classification, and Con
 
 import uuid
 from typing import Dict, Any, List, Optional
-from backend.app.services.decision_rooms.base import (
+from app.services.decision_rooms.base import (
     SpecialistRole,
     DisagreementCategory,
 )

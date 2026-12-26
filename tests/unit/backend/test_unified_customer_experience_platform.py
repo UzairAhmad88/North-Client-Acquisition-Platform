@@ -2,7 +2,7 @@
 import pytest
 from typing import Any, Dict
 
-from backend.app.services.customer_experience.base import (
+from app.services.customer_experience.base import (
     AlertType,
     EffortTier,
     FrictionSeverity,
@@ -12,7 +12,7 @@ from backend.app.services.customer_experience.base import (
     LifecycleStatus,
     SentimentType,
 )
-from backend.app.services.customer_experience.service import CustomerExperiencePlatformService
+from app.services.customer_experience.service import CustomerExperiencePlatformService
 from agents.core.permissions import AgentPermission, PROHIBITED_PERMISSIONS
 from agents.core.context import AgentContext
 from agents.customer_experience import (

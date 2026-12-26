@@ -6,7 +6,7 @@ Produces statistical/ML forecasts while strictly distinguishing observed data fr
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone, timedelta
 from sqlalchemy.orm import Session
-from backend.app.models.autonomous_data_knowledge_os import DataForecastModel
+from app.models.autonomous_data_knowledge_os import DataForecastModel
 
 
 class DataForecastingService:

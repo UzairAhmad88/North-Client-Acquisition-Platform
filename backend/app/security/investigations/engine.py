@@ -15,7 +15,7 @@ try:
         AttackChainHypothesis,
     )
 except ImportError:
-    from backend.app.security.base import (
+    from app.security.base import (
         SecurityIncident,
         SecurityEvent,
         SecurityAlert,

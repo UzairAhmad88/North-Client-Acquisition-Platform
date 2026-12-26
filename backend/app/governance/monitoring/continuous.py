@@ -5,11 +5,11 @@ Periodically checks live platform signals to evaluate real-time control health.
 
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-from backend.app.governance.base import (
+from app.governance.base import (
     ControlHealthStatus,
     GovernanceControl,
 )
-from backend.app.governance.controls.catalog import ControlCatalog
+from app.governance.controls.catalog import ControlCatalog
 
 
 class ContinuousControlMonitor:

@@ -10,7 +10,7 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.knowledge.extraction.engine import DocumentIntelligenceEngine
+    from app.knowledge.extraction.engine import DocumentIntelligenceEngine
 except ImportError:
     from app.knowledge.extraction.engine import DocumentIntelligenceEngine
 

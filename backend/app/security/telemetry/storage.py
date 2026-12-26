@@ -9,7 +9,7 @@ from datetime import datetime
 try:
     from app.security.base import SecurityEvent
 except ImportError:
-    from backend.app.security.base import SecurityEvent
+    from app.security.base import SecurityEvent
 
 
 class TelemetryStorage:

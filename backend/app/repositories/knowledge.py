@@ -22,7 +22,7 @@ try:
         KnowledgeFeedbackModel,
     )
 except ImportError:
-    from backend.app.models.knowledge import (
+    from app.models.knowledge import (
         KnowledgeItemModel,
         KnowledgeItemVersionModel,
         KnowledgeFactModel,

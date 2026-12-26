@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.services.digital_twin.base import (
+    from app.services.digital_twin.base import (
         Assumption,
         CalibrationReport,
         CounterfactualResult,
@@ -30,13 +30,13 @@ try:
         TwinRelationship,
         TwinState,
     )
-    from backend.app.services.digital_twin.state import DigitalTwinStateManager
-    from backend.app.services.digital_twin.scenarios import ScenarioEngine
-    from backend.app.services.digital_twin.simulation import SimulationEngine
-    from backend.app.services.digital_twin.sensitivity import SensitivityAnalyzer
-    from backend.app.services.digital_twin.counterfactual import CounterfactualEngine
-    from backend.app.services.digital_twin.decisions import DecisionSupportManager
-    from backend.app.services.digital_twin.calibration import OutcomeLearningManager
+    from app.services.digital_twin.state import DigitalTwinStateManager
+    from app.services.digital_twin.scenarios import ScenarioEngine
+    from app.services.digital_twin.simulation import SimulationEngine
+    from app.services.digital_twin.sensitivity import SensitivityAnalyzer
+    from app.services.digital_twin.counterfactual import CounterfactualEngine
+    from app.services.digital_twin.decisions import DecisionSupportManager
+    from app.services.digital_twin.calibration import OutcomeLearningManager
 except ImportError:
     from app.services.digital_twin.base import (
         Assumption,

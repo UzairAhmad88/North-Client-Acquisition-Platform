@@ -5,7 +5,7 @@ Customer Feedback Intake, Sentiment Analysis, Classification, and Intelligence C
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.product_management.base import FeedbackType
+from app.services.product_management.base import FeedbackType
 
 
 class FeedbackIntelligenceManager:

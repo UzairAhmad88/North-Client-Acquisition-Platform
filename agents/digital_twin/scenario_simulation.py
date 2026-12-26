@@ -9,8 +9,8 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.services.digital_twin.base import ScenarioType, SimulationMethod, TimeHorizon
-    from backend.app.services.digital_twin.service import DigitalTwinPlatformService
+    from app.services.digital_twin.base import ScenarioType, SimulationMethod, TimeHorizon
+    from app.services.digital_twin.service import DigitalTwinPlatformService
 except ImportError:
     from app.services.digital_twin.base import ScenarioType, SimulationMethod, TimeHorizon
     from app.services.digital_twin.service import DigitalTwinPlatformService

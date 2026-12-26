@@ -8,7 +8,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 try:
-    from backend.app.models.digital_twin import (
+    from app.models.digital_twin import (
         DigitalTwinCalibrationRecordModel,
         DigitalTwinCounterfactualModel,
         DigitalTwinDecisionOptionModel,

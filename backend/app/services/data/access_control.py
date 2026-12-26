@@ -7,7 +7,7 @@ and purpose-based data access requests and grants.
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone, timedelta
 from sqlalchemy.orm import Session
-from backend.app.models.autonomous_data_knowledge_os import (
+from app.models.autonomous_data_knowledge_os import (
     DataAccessPolicyModel,
     DataAccessRequestModel,
     DataAccessGrantModel

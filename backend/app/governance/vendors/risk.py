@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 
-from backend.app.governance.base import (
+from app.governance.base import (
     VendorCriticality,
 )
 

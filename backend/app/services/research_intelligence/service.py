@@ -3,7 +3,7 @@ Master platform service facade for Phase 54 — Unified Autonomous Research, Int
 """
 
 from typing import Dict, Any, List, Optional
-from backend.app.services.research_intelligence.base import (
+from app.services.research_intelligence.base import (
     ResearchType,
     ResearchStatus,
     SourceTrustLevel,
@@ -12,12 +12,12 @@ from backend.app.services.research_intelligence.base import (
     IntelligenceEventType,
     SignificanceLevel,
 )
-from backend.app.services.research_intelligence.workspaces import ResearchWorkspaceManager
-from backend.app.services.research_intelligence.sources import SourceRegistryManager
-from backend.app.services.research_intelligence.extraction_verification import ExtractionVerificationManager
-from backend.app.services.research_intelligence.domains import DomainIntelligenceManager
-from backend.app.services.research_intelligence.monitoring import ContinuousMonitoringManager
-from backend.app.services.research_intelligence.synthesis_reports import SynthesisReportManager
+from app.services.research_intelligence.workspaces import ResearchWorkspaceManager
+from app.services.research_intelligence.sources import SourceRegistryManager
+from app.services.research_intelligence.extraction_verification import ExtractionVerificationManager
+from app.services.research_intelligence.domains import DomainIntelligenceManager
+from app.services.research_intelligence.monitoring import ContinuousMonitoringManager
+from app.services.research_intelligence.synthesis_reports import SynthesisReportManager
 
 
 class ResearchIntelligencePlatformService:

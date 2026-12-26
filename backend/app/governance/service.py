@@ -5,9 +5,9 @@ Unified Governance, Risk, Compliance & Privacy Platform Service Facade (Section 
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from backend.app.governance.applicability.engine import ApplicabilityEngine, ApplicabilityRecord
-from backend.app.governance.audits.manager import AuditCampaign, AuditManager, AuditRequest
-from backend.app.governance.base import (
+from app.governance.applicability.engine import ApplicabilityEngine, ApplicabilityRecord
+from app.governance.audits.manager import AuditCampaign, AuditManager, AuditRequest
+from app.governance.base import (
     ApplicabilityDecision,
     ControlDomain,
     ControlHealthStatus,
@@ -30,18 +30,18 @@ from backend.app.governance.base import (
     TestResult,
     VendorCriticality,
 )
-from backend.app.governance.controls.catalog import ControlCatalog
-from backend.app.governance.evidence.collector import EvidenceCollector
-from backend.app.governance.exceptions.manager import ExceptionManager
-from backend.app.governance.findings.manager import FindingManager
-from backend.app.governance.frameworks.registry import FrameworkRegistry
-from backend.app.governance.monitoring.continuous import ContinuousControlMonitor
-from backend.app.governance.posture.engine import GovernancePostureEngine, GovernancePostureSnapshot
-from backend.app.governance.privacy.engine import PrivacyConsent, PrivacyEngine, PrivacyRequest, ProcessingActivity
-from backend.app.governance.remediation.engine import RemediationEngine, RemediationPlan
-from backend.app.governance.risk.register import RiskRegister
-from backend.app.governance.testing.engine import ControlTestingEngine, ControlTestRun
-from backend.app.governance.vendors.risk import VendorProfile, VendorRiskAssessment, VendorRiskManager
+from app.governance.controls.catalog import ControlCatalog
+from app.governance.evidence.collector import EvidenceCollector
+from app.governance.exceptions.manager import ExceptionManager
+from app.governance.findings.manager import FindingManager
+from app.governance.frameworks.registry import FrameworkRegistry
+from app.governance.monitoring.continuous import ContinuousControlMonitor
+from app.governance.posture.engine import GovernancePostureEngine, GovernancePostureSnapshot
+from app.governance.privacy.engine import PrivacyConsent, PrivacyEngine, PrivacyRequest, ProcessingActivity
+from app.governance.remediation.engine import RemediationEngine, RemediationPlan
+from app.governance.risk.register import RiskRegister
+from app.governance.testing.engine import ControlTestingEngine, ControlTestRun
+from app.governance.vendors.risk import VendorProfile, VendorRiskAssessment, VendorRiskManager
 
 
 class GovernancePlatformService:

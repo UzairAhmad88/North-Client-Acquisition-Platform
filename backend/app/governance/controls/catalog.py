@@ -3,7 +3,7 @@ Control Catalog, Ownership & Component Implementation Mapping (Section 10-13).
 """
 
 from typing import Dict, List, Optional
-from backend.app.governance.base import (
+from app.governance.base import (
     AutomationLevel,
     ControlDomain,
     ControlFrequency,

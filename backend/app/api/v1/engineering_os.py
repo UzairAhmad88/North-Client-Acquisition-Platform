@@ -4,11 +4,11 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Query
 
 try:
-    from backend.app.services.engineering_os.service import EngineeringOperatingSystemService
+    from app.services.engineering_os.service import EngineeringOperatingSystemService
 except ImportError:
     from app.services.engineering_os.service import EngineeringOperatingSystemService
 
-from backend.app.schemas.engineering_os import (
+from app.schemas.engineering_os import (
     OrganizationCreateRequest,
     TeamCreateRequest,
     RepositoryCreateRequest,

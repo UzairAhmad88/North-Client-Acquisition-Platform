@@ -5,7 +5,7 @@ Deployment Intelligence, Feature Flag Control, and Product Launch Workspace Mana
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.product_management.base import FeatureFlagState
+from app.services.product_management.base import FeatureFlagState
 
 
 class DeploymentLaunchManager:

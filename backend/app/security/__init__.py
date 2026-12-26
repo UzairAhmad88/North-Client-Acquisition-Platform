@@ -56,4 +56,4 @@ __all__ = [
 try:
     from app.security.service import SecurityOperationsService
 except ImportError:
-    from backend.app.security.service import SecurityOperationsService
+    from app.security.service import SecurityOperationsService

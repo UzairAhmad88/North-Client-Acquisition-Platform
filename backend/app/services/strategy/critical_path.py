@@ -8,7 +8,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 try:
-    from backend.app.services.strategy.base import StrategicInitiative
+    from app.services.strategy.base import StrategicInitiative
 except ImportError:
     from app.services.strategy.base import StrategicInitiative
 

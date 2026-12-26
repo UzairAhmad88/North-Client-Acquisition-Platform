@@ -8,7 +8,7 @@ from typing import Any, Dict
 try:
     from app.governance.service import GovernancePlatformService
 except ImportError:
-    from backend.app.governance.service import GovernancePlatformService
+    from app.governance.service import GovernancePlatformService
 
 _gov_service = GovernancePlatformService()
 

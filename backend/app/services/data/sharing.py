@@ -6,7 +6,7 @@ Tracks internal and external data shares, agreements, expiration dates, and acce
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone, timedelta
 from sqlalchemy.orm import Session
-from backend.app.models.autonomous_data_knowledge_os import DataShareModel
+from app.models.autonomous_data_knowledge_os import DataShareModel
 
 
 class DataSharingService:

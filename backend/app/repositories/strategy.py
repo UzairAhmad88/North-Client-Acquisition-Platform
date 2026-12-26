@@ -8,7 +8,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 try:
-    from backend.app.models.strategy import (
+    from app.models.strategy import (
         KeyResultModel,
         OptimizationRunModel,
         ParetoFrontierModel,

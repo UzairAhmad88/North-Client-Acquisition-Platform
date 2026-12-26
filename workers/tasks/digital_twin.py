@@ -8,8 +8,8 @@ import logging
 from typing import Any, Dict, List, Optional
 
 try:
-    from backend.app.services.digital_twin.service import DigitalTwinPlatformService
-    from backend.app.services.digital_twin.base import ScenarioType, SimulationMethod, TimeHorizon
+    from app.services.digital_twin.service import DigitalTwinPlatformService
+    from app.services.digital_twin.base import ScenarioType, SimulationMethod, TimeHorizon
 except ImportError:
     from app.services.digital_twin.service import DigitalTwinPlatformService
     from app.services.digital_twin.base import ScenarioType, SimulationMethod, TimeHorizon

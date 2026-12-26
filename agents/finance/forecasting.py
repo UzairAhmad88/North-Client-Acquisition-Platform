@@ -3,6 +3,8 @@
 
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
+from agents.core.base import AgentResult
+from agents.core.context import AgentContext
 from app.finance.calculator import FinancialCalculator
 from app.finance.profitability import ProfitabilityManager
 

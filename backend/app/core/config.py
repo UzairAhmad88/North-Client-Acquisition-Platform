@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     ai_api_key: str = ""
     gemini_api_key: str = ""
     mistral_api_key: str = ""
+    # Informational mirror of the REAL_SEND env var for admin/diagnostic display.
+    # The enforced safety gate lives in integrations.email.service.EmailProviderService,
+    # which reads REAL_SEND directly -- this field does not itself control sending.
     hf_token: str = ""
     serper_api_key: str = ""
     search_provider: str = ""

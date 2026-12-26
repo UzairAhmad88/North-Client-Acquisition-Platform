@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.services.workforce.base import AIWorkTask, SupervisionLevel, TaskStatus
+    from app.services.workforce.base import AIWorkTask, SupervisionLevel, TaskStatus
 except ImportError:
     from app.services.workforce.base import AIWorkTask, SupervisionLevel, TaskStatus
 

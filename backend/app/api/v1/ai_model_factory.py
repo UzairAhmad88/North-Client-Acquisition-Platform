@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 try:
-    from backend.app.schemas.ai_model_factory import (
+    from app.schemas.ai_model_factory import (
         AiCopilotQueryRequest,
         AiDatasetVersionRegisterRequest,
         AiDeploymentCreateRequest,
@@ -21,7 +21,7 @@ try:
         AiProjectCreateRequest,
         AiPromptRegisterRequest,
     )
-    from backend.app.services.ai_model_factory.service import AiModelFactoryService
+    from app.services.ai_model_factory.service import AiModelFactoryService
 except ImportError:
     from app.schemas.ai_model_factory import (
         AiCopilotQueryRequest,

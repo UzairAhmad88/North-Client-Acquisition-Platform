@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.process_intelligence.base import SimulationResult, SimulationScenario
+    from app.process_intelligence.base import SimulationResult, SimulationScenario
 except ImportError:
     from app.process_intelligence.base import SimulationResult, SimulationScenario
 

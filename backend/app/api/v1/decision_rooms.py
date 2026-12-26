@@ -5,7 +5,7 @@ REST API Router for Phase 53 — Unified Human-AI Collaboration, Decision Room &
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, HTTPException, Query, status
 
-from backend.app.schemas.decision_rooms import (
+from app.schemas.decision_rooms import (
     DecisionRoomCreateRequest,
     DecisionStatusTransitionRequest,
     RecordDecisionRequest,
@@ -25,8 +25,8 @@ from backend.app.schemas.decision_rooms import (
     SubmitPostReviewRequest,
     CopilotQueryRequest,
 )
-from backend.app.services.decision_rooms.service import global_decision_room_service
-from backend.app.services.decision_rooms.base import (
+from app.services.decision_rooms.service import global_decision_room_service
+from app.services.decision_rooms.base import (
     DecisionType,
     DecisionImportance,
     DecisionStatus,

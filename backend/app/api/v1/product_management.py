@@ -5,7 +5,7 @@ REST API Router for Phase 56 — Unified Product Lifecycle, Product Management &
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, HTTPException, Query, status
 
-from backend.app.schemas.product_management import (
+from app.schemas.product_management import (
     ProductCreateRequest,
     LifecycleTransitionRequest,
     VisionSetRequest,
@@ -29,7 +29,7 @@ from backend.app.schemas.product_management import (
     SunsetPlanCreateRequest,
     ProductCopilotRequest,
 )
-from backend.app.services.product_management.service import global_product_management_service
+from app.services.product_management.service import global_product_management_service
 
 router = APIRouter(prefix="/products", tags=["Product Management & Lifecycle Platform"])
 

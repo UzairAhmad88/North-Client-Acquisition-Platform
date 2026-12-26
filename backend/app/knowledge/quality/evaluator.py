@@ -15,7 +15,7 @@ Measures the 7 dimensions of knowledge quality:
 
 from typing import Any, Dict, List, Set
 try:
-    from backend.app.knowledge.base import (
+    from app.knowledge.base import (
         FreshnessStatus,
         KnowledgeAuthority,
         KnowledgeItem,

@@ -12,7 +12,7 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.services.workforce.service import WorkforcePlatformService
+    from app.services.workforce.service import WorkforcePlatformService
 except ImportError:
     from app.services.workforce.service import WorkforcePlatformService
 

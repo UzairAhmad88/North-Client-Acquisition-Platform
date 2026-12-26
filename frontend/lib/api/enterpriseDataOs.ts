@@ -2,6 +2,8 @@
  * Phase 62: Unified Enterprise Data Operating System API Client
  */
 
+import { authFetch, getApiBaseUrl } from "./client";
+
 export interface EnterpriseDataOverviewMetrics {
   tenant_id: string;
   domains_count: number;
@@ -217,100 +219,100 @@ export interface DataCopilotResponse {
   timestamp: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const API_BASE = getApiBaseUrl();
 
 export async function fetchEnterpriseDataOverview(tenantId = "default_tenant"): Promise<EnterpriseDataOverviewMetrics> {
-  const res = await fetch(`${API_BASE}/data-os/overview?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/overview?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch Enterprise Data OS overview");
   return res.json();
 }
 
 export async function fetchDataDomains(tenantId = "default_tenant"): Promise<DataDomainItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/domains?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/domains?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch data domains");
   return res.json();
 }
 
 export async function fetchDataSources(tenantId = "default_tenant"): Promise<DataSourceItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/sources?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/sources?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch data sources");
   return res.json();
 }
 
 export async function fetchDataPipelines(tenantId = "default_tenant"): Promise<DataPipelineItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/pipelines?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/pipelines?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch data pipelines");
   return res.json();
 }
 
 export async function fetchLakehouseDatasets(tenantId = "default_tenant"): Promise<LakehouseDatasetItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/datasets?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/datasets?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch lakehouse datasets");
   return res.json();
 }
 
 export async function fetchDataContracts(tenantId = "default_tenant"): Promise<DataContractItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/contracts?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/contracts?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch data contracts");
   return res.json();
 }
 
 export async function fetchDataProducts(tenantId = "default_tenant"): Promise<DataProductItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/products?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/products?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch data products");
   return res.json();
 }
 
 export async function fetchDataCatalog(tenantId = "default_tenant"): Promise<DataCatalogAssetItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/catalog?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/catalog?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch data catalog");
   return res.json();
 }
 
 export async function fetchBusinessGlossary(tenantId = "default_tenant"): Promise<BusinessGlossaryTermItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/glossary?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/glossary?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch business glossary");
   return res.json();
 }
 
 export async function fetchSemanticMetrics(tenantId = "default_tenant"): Promise<SemanticMetricItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/metrics?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/metrics?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch semantic metrics");
   return res.json();
 }
 
 export async function fetchDataQualityRules(tenantId = "default_tenant"): Promise<DataQualityRuleItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/quality/rules?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/quality/rules?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch data quality rules");
   return res.json();
 }
 
 export async function fetchDataLineage(tenantId = "default_tenant"): Promise<DataLineageEdgeItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/lineage?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/lineage?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch data lineage");
   return res.json();
 }
 
 export async function fetchFeatures(tenantId = "default_tenant"): Promise<FeatureStoreItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/features?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/features?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch feature store items");
   return res.json();
 }
 
 export async function fetchDataFinopsSpend(tenantId = "default_tenant"): Promise<DataFinopsSpendItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/finops/spend?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/finops/spend?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch data FinOps spend");
   return res.json();
 }
 
 export async function fetchDataIncidents(tenantId = "default_tenant"): Promise<DataIncidentItem[]> {
-  const res = await fetch(`${API_BASE}/data-os/incidents?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/data-os/incidents?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch data incidents");
   return res.json();
 }
 
 export async function queryDataCopilot(query: string, tenantId = "default_tenant"): Promise<DataCopilotResponse> {
-  const res = await fetch(`${API_BASE}/data-os/copilot/query`, {
+  const res = await authFetch(`${API_BASE}/data-os/copilot/query`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, tenant_id: tenantId }),

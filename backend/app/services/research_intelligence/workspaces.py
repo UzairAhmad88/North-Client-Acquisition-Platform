@@ -5,7 +5,7 @@ Research Workspace and Question Decomposition Manager.
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.research_intelligence.base import (
+from app.services.research_intelligence.base import (
     ResearchStatus,
     ResearchType,
 )

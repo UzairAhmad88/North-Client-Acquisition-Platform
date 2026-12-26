@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import uuid
 
 try:
-    from backend.app.services.workforce.base import KillSwitchTarget
+    from app.services.workforce.base import KillSwitchTarget
 except ImportError:
     from app.services.workforce.base import KillSwitchTarget
 

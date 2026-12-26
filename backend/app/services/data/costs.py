@@ -6,7 +6,7 @@ Tracks storage, compute, queries, pipelines, streaming, AI retrieval, and embedd
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
-from backend.app.models.autonomous_data_knowledge_os import DataCostModel, DataBudgetModel
+from app.models.autonomous_data_knowledge_os import DataCostModel, DataBudgetModel
 
 
 class DataCostService:

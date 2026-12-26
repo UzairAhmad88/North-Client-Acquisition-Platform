@@ -7,7 +7,7 @@ completeness, latency, and pipeline success.
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
-from backend.app.models.autonomous_data_knowledge_os import DataSLOModel, DataSLOHistoryModel
+from app.models.autonomous_data_knowledge_os import DataSLOModel, DataSLOHistoryModel
 
 
 class DataReliabilityService:

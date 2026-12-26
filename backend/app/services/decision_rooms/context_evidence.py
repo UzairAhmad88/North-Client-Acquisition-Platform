@@ -4,7 +4,7 @@ Context and Evidence Board management with Fact / Inference classification.
 
 import uuid
 from typing import Dict, Any, List, Optional
-from backend.app.services.decision_rooms.base import (
+from app.services.decision_rooms.base import (
     EvidenceType,
     StatementCategory,
     EvidenceItem,

@@ -1,7 +1,7 @@
 """Connectors management service for Phase 65."""
 
 from typing import Any, Dict, List, Optional
-from backend.app.services.data.connectors.registry import ConnectorRegistry
+from app.services.data.connectors.registry import ConnectorRegistry
 
 
 class ConnectorsService:

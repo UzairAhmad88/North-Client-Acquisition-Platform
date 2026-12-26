@@ -5,7 +5,7 @@ Enforces Inherent vs Residual Risk quantification and authorized human risk acce
 
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
-from backend.app.governance.base import (
+from app.governance.base import (
     GovernanceRisk,
     RiskLevel,
     RiskTreatmentType,

@@ -4,8 +4,8 @@ import pytest
 import pytest_asyncio
 from typing import Any, Dict
 
-from backend.app.services.ai_model_factory.service import AiModelFactoryService
-from backend.app.services.ai_model_factory.base import (
+from app.services.ai_model_factory.service import AiModelFactoryService
+from app.services.ai_model_factory.base import (
     ModelType,
     FrameworkType,
     ModelStage,

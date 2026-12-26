@@ -6,8 +6,8 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.process_intelligence.automation.evaluator import AutomationCandidateEvaluator
-    from backend.app.process_intelligence.base import (
+    from app.process_intelligence.automation.evaluator import AutomationCandidateEvaluator
+    from app.process_intelligence.base import (
         AutomationCandidate,
         BottleneckRecord,
         ConformanceViolation,
@@ -26,18 +26,18 @@ try:
         SimulationResult,
         SimulationScenario,
     )
-    from backend.app.process_intelligence.conformance.checker import ProcessConformanceChecker
-    from backend.app.process_intelligence.deployment.governor import ControlledDeploymentGovernor
-    from backend.app.process_intelligence.discovery.engine import ProcessDiscoveryEngine
-    from backend.app.process_intelligence.event_log.store import ProcessEventLogStore
-    from backend.app.process_intelligence.optimization.manager import ProcessOptimizationManager
-    from backend.app.process_intelligence.performance.bottlenecks import (
+    from app.process_intelligence.conformance.checker import ProcessConformanceChecker
+    from app.process_intelligence.deployment.governor import ControlledDeploymentGovernor
+    from app.process_intelligence.discovery.engine import ProcessDiscoveryEngine
+    from app.process_intelligence.event_log.store import ProcessEventLogStore
+    from app.process_intelligence.optimization.manager import ProcessOptimizationManager
+    from app.process_intelligence.performance.bottlenecks import (
         BottleneckDetector,
         CycleTimeAnalyzer,
         HandoffAnalyzer,
         ReworkAnalyzer,
     )
-    from backend.app.process_intelligence.simulation.engine import ProcessSimulationEngine
+    from app.process_intelligence.simulation.engine import ProcessSimulationEngine
 except ImportError:
     from app.process_intelligence.automation.evaluator import AutomationCandidateEvaluator
     from app.process_intelligence.base import (

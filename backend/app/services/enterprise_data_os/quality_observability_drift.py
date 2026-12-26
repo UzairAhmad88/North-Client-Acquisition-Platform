@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 import logging
 
 try:
-    from backend.app.services.enterprise_data_os.base import (
+    from app.services.enterprise_data_os.base import (
         AttrDict,
         DataQualityDimension,
         generate_data_id,

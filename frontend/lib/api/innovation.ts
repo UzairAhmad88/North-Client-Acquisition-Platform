@@ -2,6 +2,8 @@
  * TypeScript API Client for Phase 55 — Unified Product & Innovation Intelligence, Idea Discovery, Validation & R&D Platform.
  */
 
+import { authFetch, getApiBaseUrl } from "./client";
+
 export enum GateStage {
   GATE_0_IDEA = 'GATE_0_IDEA',
   GATE_1_PROBLEM_VALIDATION = 'GATE_1_PROBLEM_VALIDATION',
@@ -273,25 +275,25 @@ export interface InnovationPrototype { id: string; title: string; prototype_type
 export interface InnovationPRD { id: string; concept_id: string; title: string; content: string; }
 export enum IdeaSource { AI_WORKER = 'AI_WORKER', CUSTOMER = 'CUSTOMER', RESEARCH = 'RESEARCH', INTERNAL = 'INTERNAL' }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
+const API_BASE = getApiBaseUrl();
 
 export const innovationApi = {
   async getOverview(): Promise<InnovationOverview> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/overview`);
+    const res = await authFetch(`${API_BASE}/innovation/overview`);
     if (!res.ok) throw new Error("Failed to load innovation overview");
     const json = await res.json();
     return json.data;
   },
 
   async listWorkspaces(): Promise<InnovationWorkspace[]> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/workspaces`);
+    const res = await authFetch(`${API_BASE}/innovation/workspaces`);
     if (!res.ok) throw new Error("Failed to list innovation workspaces");
     const json = await res.json();
     return json.data;
   },
 
   async getWorkspace(id: string): Promise<InnovationWorkspaceDetail> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/workspaces/${id}`);
+    const res = await authFetch(`${API_BASE}/innovation/workspaces/${id}`);
     if (!res.ok) throw new Error(`Failed to load workspace ${id}`);
     const json = await res.json();
     return json.data;
@@ -304,7 +306,7 @@ export const innovationApi = {
     target_market?: string;
     horizon?: string;
   }): Promise<InnovationWorkspace> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/workspaces`, {
+    const res = await authFetch(`${API_BASE}/innovation/workspaces`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -322,7 +324,7 @@ export const innovationApi = {
     willingness_to_pay_signal?: number;
     evidence_sources?: string[];
   }): Promise<InnovationProblem> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/workspaces/${workspaceId}/problems`, {
+    const res = await authFetch(`${API_BASE}/innovation/workspaces/${workspaceId}/problems`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -340,7 +342,7 @@ export const innovationApi = {
     opportunity_id?: string;
     scoring_factors?: Record<string, number>;
   }): Promise<InnovationIdea> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/workspaces/${workspaceId}/ideas`, {
+    const res = await authFetch(`${API_BASE}/innovation/workspaces/${workspaceId}/ideas`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -358,7 +360,7 @@ export const innovationApi = {
     baseline_value?: number;
     target_value?: number;
   }): Promise<InnovationHypothesis> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/workspaces/${workspaceId}/hypotheses`, {
+    const res = await authFetch(`${API_BASE}/innovation/workspaces/${workspaceId}/hypotheses`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -374,7 +376,7 @@ export const innovationApi = {
     experiment_type?: string;
     sample_size?: number;
   }): Promise<InnovationExperiment> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/workspaces/${workspaceId}/experiments`, {
+    const res = await authFetch(`${API_BASE}/innovation/workspaces/${workspaceId}/experiments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -389,7 +391,7 @@ export const innovationApi = {
     treatment_values: number[];
     limitations?: string;
   }): Promise<InnovationExperimentResult> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/experiments/${experimentId}/results`, {
+    const res = await authFetch(`${API_BASE}/innovation/experiments/${experimentId}/results`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -407,7 +409,7 @@ export const innovationApi = {
     differentiators?: string[];
     idea_id?: string;
   }): Promise<InnovationProductConcept> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/workspaces/${workspaceId}/products`, {
+    const res = await authFetch(`${API_BASE}/innovation/workspaces/${workspaceId}/products`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -424,7 +426,7 @@ export const innovationApi = {
     decision?: string;
     review_notes?: string;
   }): Promise<InnovationGateReview> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/workspaces/${workspaceId}/gates`, {
+    const res = await authFetch(`${API_BASE}/innovation/workspaces/${workspaceId}/gates`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -438,7 +440,7 @@ export const innovationApi = {
     workspace_id: string;
     query: string;
   }): Promise<any> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/copilot`, {
+    const res = await authFetch(`${API_BASE}/innovation/copilot`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -449,7 +451,7 @@ export const innovationApi = {
   },
 
   async createAssumption(payload: any): Promise<InnovationAssumption> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/assumptions`, {
+    const res = await authFetch(`${API_BASE}/innovation/assumptions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -462,7 +464,7 @@ export const innovationApi = {
 
 
   async generatePRD(conceptId: string): Promise<any> {
-    const res = await fetch(`${API_BASE}/api/v1/innovation/prd/generate`, {
+    const res = await authFetch(`${API_BASE}/innovation/prd/generate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ concept_id: conceptId }),

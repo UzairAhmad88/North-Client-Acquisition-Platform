@@ -5,7 +5,7 @@ Human Discussions, Annotations, Multi-Step Approvals, and Controlled Action Disp
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.decision_rooms.base import (
+from app.services.decision_rooms.base import (
     ApprovalStatus,
     ActionExecutionStatus,
 )

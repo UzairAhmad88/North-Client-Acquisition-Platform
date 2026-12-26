@@ -7,7 +7,7 @@ and storage tiering with measurable evidence.
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
-from backend.app.models.autonomous_data_knowledge_os import DataRecommendationModel
+from app.models.autonomous_data_knowledge_os import DataRecommendationModel
 
 
 class DataRecommendationService:

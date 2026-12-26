@@ -6,7 +6,7 @@ Unified Product Lifecycle, Product Management & Continuous Delivery Intelligence
 import pytest
 from typing import Dict, Any
 
-from backend.app.services.product_management.base import (
+from app.services.product_management.base import (
     ProductType,
     LifecycleStage,
     FeedbackType,
@@ -22,7 +22,7 @@ from backend.app.services.product_management.base import (
     ProductHealthStatus,
     SunsetStage,
 )
-from backend.app.services.product_management.service import (
+from app.services.product_management.service import (
     ProductManagementPlatformService,
     global_product_management_service,
 )

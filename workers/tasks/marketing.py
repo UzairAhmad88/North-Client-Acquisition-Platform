@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional
 from datetime import datetime
 
 try:
-    from backend.app.services.marketing.service import MarketingPlatformService
+    from app.services.marketing.service import MarketingPlatformService
 except ImportError:
     from app.services.marketing.service import MarketingPlatformService
 

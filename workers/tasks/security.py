@@ -21,10 +21,10 @@ try:
     from app.security.audit import SecurityEventType
     from app.security.service import SecurityOperationsService
 except ImportError:
-    from backend.app.core.database import SessionLocal
-    from backend.app.models.security import SecurityEvent, UserSession
-    from backend.app.security.audit import SecurityEventType
-    from backend.app.security.service import SecurityOperationsService
+    from app.core.database import SessionLocal
+    from app.models.security import SecurityEvent, UserSession
+    from app.security.audit import SecurityEventType
+    from app.security.service import SecurityOperationsService
 
 logger = logging.getLogger(__name__)
 

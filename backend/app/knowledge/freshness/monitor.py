@@ -11,7 +11,7 @@ from datetime import datetime, timezone, timedelta
 from typing import Dict, List, Optional, Tuple
 
 try:
-    from backend.app.knowledge.base import (
+    from app.knowledge.base import (
         FreshnessStatus,
         KnowledgeDomain,
         KnowledgeItem,

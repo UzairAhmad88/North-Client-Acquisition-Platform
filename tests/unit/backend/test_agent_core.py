@@ -212,7 +212,9 @@ async def test_ai_router_mock_provider():
     resp = await router.complete(req)
 
     assert resp.status == "SUCCESS"
-    assert resp.provider == "mock"
+    # Documented contract (docs/v1/V1_ARCHITECTURE.md): the router labels every mock-served
+    # response "mock_fallback" so it is never mistaken for real AI output.
+    assert resp.provider == "mock_fallback"
     assert resp.structured_data["confidence"] == "HIGH"
 
 

@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.services.strategy.base import KeyResult
+    from app.services.strategy.base import KeyResult
 except ImportError:
     from app.services.strategy.base import KeyResult
 

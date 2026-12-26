@@ -21,7 +21,7 @@ try:
         SecurityPostureSnapshotModel,
     )
 except ImportError:
-    from backend.app.models.security_ops import (
+    from app.models.security_ops import (
         SecurityDetectionModel,
         SecurityAlertModel,
         SecurityIncidentModel,

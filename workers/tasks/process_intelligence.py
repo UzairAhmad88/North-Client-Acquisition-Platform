@@ -9,7 +9,7 @@ from typing import Any, Dict, List
 try:
     from app.process_intelligence.service import ProcessIntelligencePlatformService
 except ImportError:
-    from backend.app.process_intelligence.service import ProcessIntelligencePlatformService
+    from app.process_intelligence.service import ProcessIntelligencePlatformService
 
 _process_service = ProcessIntelligencePlatformService()
 

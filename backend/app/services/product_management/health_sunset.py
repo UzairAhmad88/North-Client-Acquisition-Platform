@@ -5,7 +5,7 @@ Product Health Multi-Factor Evaluation, Risk Monitoring, and Governed Sunset/Mig
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.product_management.base import (
+from app.services.product_management.base import (
     ProductHealthStatus,
     SunsetStage,
 )

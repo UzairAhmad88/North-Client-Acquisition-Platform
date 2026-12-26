@@ -4,11 +4,11 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Query
 
 try:
-    from backend.app.services.product_os.service import ProductOperatingSystemService
+    from app.services.product_os.service import ProductOperatingSystemService
 except ImportError:
     from app.services.product_os.service import ProductOperatingSystemService
 
-from backend.app.schemas.product_os import (
+from app.schemas.product_os import (
     ProductCreateRequest,
     VisionCreateRequest,
     StrategyCreateRequest,

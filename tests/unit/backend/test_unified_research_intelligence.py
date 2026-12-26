@@ -4,8 +4,8 @@ Unified Autonomous Research, Intelligence & Continuous Discovery Engine.
 """
 
 import pytest
-from backend.app.services.research_intelligence.service import ResearchIntelligencePlatformService
-from backend.app.services.research_intelligence.base import (
+from app.services.research_intelligence.service import ResearchIntelligencePlatformService
+from app.services.research_intelligence.base import (
     ResearchStatus,
     ResearchType,
     SourceTrustLevel,

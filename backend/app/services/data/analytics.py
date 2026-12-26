@@ -6,7 +6,7 @@ Supports descriptive, diagnostic, predictive, and exploratory analytics workload
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
-from backend.app.models.autonomous_data_knowledge_os import DataProductModel, MetricModel
+from app.models.autonomous_data_knowledge_os import DataProductModel, MetricModel
 
 
 class AnalyticsService:

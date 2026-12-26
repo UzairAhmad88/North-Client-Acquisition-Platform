@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.process_intelligence.base import ActorType, ProcessCase, ProcessEvent
+    from app.process_intelligence.base import ActorType, ProcessCase, ProcessEvent
 except ImportError:
     from app.process_intelligence.base import ActorType, ProcessCase, ProcessEvent
 

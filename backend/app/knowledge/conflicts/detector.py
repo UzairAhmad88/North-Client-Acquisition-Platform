@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import uuid
 
 try:
-    from backend.app.knowledge.base import (
+    from app.knowledge.base import (
         ConflictRecord,
         ConflictStatus,
         FactItem,

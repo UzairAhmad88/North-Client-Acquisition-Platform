@@ -4,7 +4,7 @@ Phase 59: Content Strategy, Assets, Briefs, Factual Claims Verification, Approva
 
 from typing import Any, Dict, List, Optional
 from datetime import datetime
-from backend.app.services.marketing.base import AttrDict, ContentStatus, ClaimVerificationStatus, generate_id
+from app.services.marketing.base import AttrDict, ContentStatus, ClaimVerificationStatus, generate_id
 
 
 class ContentStrategyClaimsService:

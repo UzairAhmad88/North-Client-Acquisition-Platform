@@ -2,7 +2,7 @@
 Phase 54: Unified Autonomous Research, Intelligence & Continuous Discovery Engine module.
 """
 
-from backend.app.services.research_intelligence.base import (
+from app.services.research_intelligence.base import (
     ResearchStatus,
     ResearchType,
     SourceTrustLevel,
@@ -16,13 +16,13 @@ from backend.app.services.research_intelligence.base import (
     ResearchConflict,
     IntelligenceEvent,
 )
-from backend.app.services.research_intelligence.workspaces import ResearchWorkspaceManager
-from backend.app.services.research_intelligence.sources import SourceRegistryManager
-from backend.app.services.research_intelligence.extraction_verification import ExtractionVerificationManager
-from backend.app.services.research_intelligence.domains import DomainIntelligenceManager
-from backend.app.services.research_intelligence.monitoring import ContinuousMonitoringManager
-from backend.app.services.research_intelligence.synthesis_reports import SynthesisReportManager
-from backend.app.services.research_intelligence.service import (
+from app.services.research_intelligence.workspaces import ResearchWorkspaceManager
+from app.services.research_intelligence.sources import SourceRegistryManager
+from app.services.research_intelligence.extraction_verification import ExtractionVerificationManager
+from app.services.research_intelligence.domains import DomainIntelligenceManager
+from app.services.research_intelligence.monitoring import ContinuousMonitoringManager
+from app.services.research_intelligence.synthesis_reports import SynthesisReportManager
+from app.services.research_intelligence.service import (
     ResearchIntelligencePlatformService,
     global_research_intelligence_service,
 )

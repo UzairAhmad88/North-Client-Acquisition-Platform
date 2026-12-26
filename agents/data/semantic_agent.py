@@ -10,7 +10,7 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.services.data.service import AutonomousDataKnowledgeOperatingSystemService
+    from app.services.data.service import AutonomousDataKnowledgeOperatingSystemService
 except ImportError:
     from app.services.data.service import AutonomousDataKnowledgeOperatingSystemService
 

@@ -3,7 +3,7 @@ import asyncio
 import math
 from typing import Dict, Any
 
-from backend.app.services.innovation.base import (
+from app.services.innovation.base import (
     InnovationStage,
     HorizonLevel,
     ProblemStatus,
@@ -17,7 +17,7 @@ from backend.app.services.innovation.base import (
     GateDecision,
     PivotAction
 )
-from backend.app.services.innovation.service import InnovationPlatformService
+from app.services.innovation.service import InnovationPlatformService
 from agents.core.permissions import AgentPermission, PROHIBITED_PERMISSIONS
 from agents.core.context import AgentContext
 from agents.innovation import (

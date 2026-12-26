@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime, timezone
 
 try:
-    from backend.app.services.workforce.base import (
+    from app.services.workforce.base import (
         AIHandoff,
         AIReviewResult,
         AIWorker,
@@ -24,7 +24,7 @@ try:
         WorkerCapability,
         WorkerStatus,
     )
-    from backend.app.services.workforce.service import WorkforcePlatformService
+    from app.services.workforce.service import WorkforcePlatformService
 except ImportError:
     from app.services.workforce.base import (
         AIHandoff,

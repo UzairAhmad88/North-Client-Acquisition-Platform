@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.services.digital_twin.base import (
+    from app.services.digital_twin.base import (
         DecisionOption,
         DecisionRecord,
         DecisionStatus,

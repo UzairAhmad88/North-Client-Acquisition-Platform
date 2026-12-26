@@ -78,8 +78,17 @@ class SecAssetCriticalityModel(BaseModel):
 
 # --- EVENTS, LOGS & SIEM ---
 class SecEventModel(BaseModel):
-    """Normalized security telemetry events."""
-    __tablename__ = "security_events"
+    """Normalized security telemetry events.
+
+    Note: this table is intentionally named "security_telemetry_events", not
+    "security_events". The latter name is already used by
+    app.models.security.SecurityEvent, the migrated (Alembic revision 029)
+    Identity/RBAC audit-trail table -- a distinct domain entity with a
+    different column set. No migration has ever created a table for this
+    model (none of this module's ~85 tables exist in the live database yet),
+    so this is a Python-only name change with no live schema impact.
+    """
+    __tablename__ = "security_telemetry_events"
     __table_args__ = {"extend_existing": True}
 
     event_id_str = Column(String(128), unique=True, nullable=False, index=True)
@@ -301,7 +310,7 @@ class SecDeviceTrustModel(BaseModel):
 # --- DETECTIONS & THREAT INTEL ---
 class SecDetectionModel(BaseModel):
     """Threat detection rule outputs."""
-    __tablename__ = "security_detections"
+    __tablename__ = "security_telemetry_detections"
     __table_args__ = {"extend_existing": True}
 
     rule_id_str = Column(String(128), nullable=False, index=True)
@@ -411,7 +420,7 @@ class SecTechniqueModel(BaseModel):
 # --- ALERTS, INCIDENTS & EVIDENCE ---
 class SecAlertModel(BaseModel):
     """Prioritized security alerts."""
-    __tablename__ = "security_alerts"
+    __tablename__ = "security_telemetry_alerts"
     __table_args__ = {"extend_existing": True}
 
     alert_code = Column(String(128), unique=True, nullable=False, index=True)
@@ -438,7 +447,7 @@ class SecAlertGroupModel(BaseModel):
 
 class SecIncidentModel(BaseModel):
     """Security Incident Cases."""
-    __tablename__ = "security_incidents"
+    __tablename__ = "security_telemetry_incidents"
     __table_args__ = {"extend_existing": True}
 
     incident_code = Column(String(64), unique=True, nullable=False, index=True)
@@ -455,7 +464,7 @@ class SecIncidentModel(BaseModel):
 
 class SecIncidentEventModel(BaseModel):
     """Events tied to incident timeline."""
-    __tablename__ = "security_incident_events"
+    __tablename__ = "security_telemetry_incident_events"
     __table_args__ = {"extend_existing": True}
 
     incident_code = Column(String(64), nullable=False, index=True)

@@ -9,7 +9,7 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.services.strategy.service import StrategyPlatformService
+    from app.services.strategy.service import StrategyPlatformService
 except ImportError:
     from app.services.strategy.service import StrategyPlatformService
 

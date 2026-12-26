@@ -5,7 +5,7 @@ Tracks compliance deficiencies, severity levels, root cause analysis, and remedi
 
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
-from backend.app.governance.base import (
+from app.governance.base import (
     FindingSeverity,
     FindingStatus,
     GovernanceFinding,

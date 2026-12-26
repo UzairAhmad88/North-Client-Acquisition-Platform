@@ -7,14 +7,14 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.process_intelligence.base import (
+    from app.process_intelligence.base import (
         BottleneckRecord,
         BottleneckType,
         HandoffRecord,
         ReworkDriver,
         ReworkRecord,
     )
-    from backend.app.process_intelligence.event_log.store import ProcessEventLogStore
+    from app.process_intelligence.event_log.store import ProcessEventLogStore
 except ImportError:
     from app.process_intelligence.base import (
         BottleneckRecord,

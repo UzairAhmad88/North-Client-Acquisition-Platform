@@ -1,6 +1,6 @@
 """Customer Friction Engine, Effort Scoring (CES), and Sentiment Analysis."""
 from typing import Any, Dict, List, Optional
-from backend.app.services.customer_experience.base import (
+from app.services.customer_experience.base import (
     AttrDict,
     EffortTier,
     FrictionSeverity,

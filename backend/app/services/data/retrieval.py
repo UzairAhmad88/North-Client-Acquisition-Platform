@@ -2,10 +2,10 @@
 
 from typing import Any, Dict, List, Optional
 from datetime import datetime, timezone
-from backend.app.services.data.documents import DocumentsService
-from backend.app.services.data.knowledge_graph import KnowledgeGraphService
-from backend.app.services.data.memory import MemoryService
-from backend.app.services.data.metrics import MetricsService
+from app.services.data.documents import DocumentsService
+from app.services.data.knowledge_graph import KnowledgeGraphService
+from app.services.data.memory import MemoryService
+from app.services.data.metrics import MetricsService
 
 
 class RetrievalService:

@@ -3,7 +3,7 @@
 from typing import Any, Dict, List, Optional
 import uuid
 from datetime import datetime, timezone
-from backend.app.services.data.connectors.registry import ConnectorRegistry
+from app.services.data.connectors.registry import ConnectorRegistry
 
 
 class IngestionService:

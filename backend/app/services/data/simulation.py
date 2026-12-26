@@ -6,7 +6,7 @@ Executes what-if synthetic simulations on enterprise data and architecture.
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
-from backend.app.models.autonomous_data_knowledge_os import DataSimulationModel
+from app.models.autonomous_data_knowledge_os import DataSimulationModel
 
 
 class DataSimulationService:

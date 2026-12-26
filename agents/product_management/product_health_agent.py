@@ -11,7 +11,7 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.services.product_management.service import (
+    from app.services.product_management.service import (
         ProductManagementPlatformService,
         global_product_management_service,
     )

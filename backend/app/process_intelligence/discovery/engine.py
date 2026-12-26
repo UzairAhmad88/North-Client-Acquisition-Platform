@@ -8,8 +8,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import uuid
 
 try:
-    from backend.app.process_intelligence.base import ProcessCase, ProcessEvent, ProcessMap, ProcessVariant, TransitionEdge
-    from backend.app.process_intelligence.event_log.store import ProcessEventLogStore
+    from app.process_intelligence.base import ProcessCase, ProcessEvent, ProcessMap, ProcessVariant, TransitionEdge
+    from app.process_intelligence.event_log.store import ProcessEventLogStore
 except ImportError:
     from app.process_intelligence.base import ProcessCase, ProcessEvent, ProcessMap, ProcessVariant, TransitionEdge
     from app.process_intelligence.event_log.store import ProcessEventLogStore

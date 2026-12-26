@@ -9,12 +9,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 try:
-    from backend.app.core.database import get_db
+    from app.core.database import get_db
 except ImportError:
     from app.core.database import get_db
 
-from backend.app.services.infrastructure.service import AutonomousInfrastructureCloudOsService
-from backend.app.schemas.autonomous_infrastructure_cloud_os import (
+from app.services.infrastructure.service import AutonomousInfrastructureCloudOsService
+from app.schemas.autonomous_infrastructure_cloud_os import (
     InfraCloudAccountCreate,
     InfraCloudAccountResponse,
     InfraRegionResponse,

@@ -8,11 +8,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 try:
-    from backend.app.core.database import get_db
+    from app.core.database import get_db
 except ImportError:
     from app.core.database import get_db
-from backend.app.services.security.service import AutonomousCybersecurityZeroTrustService
-from backend.app.schemas.autonomous_cybersecurity_zero_trust import (
+from app.services.security.service import AutonomousCybersecurityZeroTrustService
+from app.schemas.autonomous_cybersecurity_zero_trust import (
     AssetCreate,
     AssetResponse,
     ZeroTrustAccessRequest,

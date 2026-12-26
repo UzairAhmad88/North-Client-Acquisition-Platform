@@ -34,9 +34,9 @@ try:
     )
     from app.security.service import SecurityOperationsService
 except ImportError:
-    from backend.app.api.deps import get_db, get_security_context, require_permission
-    from backend.app.schemas.common import DataResponse
-    from backend.app.schemas.security_ops import (
+    from app.api.deps import get_db, get_security_context, require_permission
+    from app.schemas.common import DataResponse
+    from app.schemas.security_ops import (
         IngestSecurityEventRequest,
         SecurityAlertResponse,
         UpdateAlertStatusRequest,
@@ -48,7 +48,7 @@ except ImportError:
         ThreatIndicatorCreateRequest,
         SecurityCopilotQueryRequest,
     )
-    from backend.app.security.base import (
+    from app.security.base import (
         SecurityIncident,
         SecurityEvent,
         AlertStatus,
@@ -57,7 +57,7 @@ except ImportError:
         ThreatIndicator,
         ThreatIndicatorType,
     )
-    from backend.app.security.service import SecurityOperationsService
+    from app.security.service import SecurityOperationsService
 
 router = APIRouter(prefix="/security", tags=["Security Operations & Intelligence"])
 

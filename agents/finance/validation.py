@@ -3,6 +3,8 @@
 
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
+from agents.core.base import AgentResult
+from agents.core.context import AgentContext
 from agents.core.errors import AgentPermissionDeniedError
 from agents.core.permissions import PROHIBITED_PERMISSIONS
 

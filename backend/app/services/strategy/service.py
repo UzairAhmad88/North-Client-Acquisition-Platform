@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional
 import uuid
 
 try:
-    from backend.app.services.strategy.base import (
+    from app.services.strategy.base import (
         KeyResult,
         ObjectiveStatus,
         ParetoPlan,
@@ -21,22 +21,22 @@ try:
         StrategicPillar,
         StrategicPlan,
     )
-    from backend.app.services.strategy.objectives import ObjectiveManager
-    from backend.app.services.strategy.okrs import OKRManager
-    from backend.app.services.strategy.initiatives import InitiativeManager
-    from backend.app.services.strategy.prioritization import PrioritizationEngine
-    from backend.app.services.strategy.optimization import StrategicOptimizationEngine
-    from backend.app.services.strategy.pareto import ParetoAnalyzer
-    from backend.app.services.strategy.feasibility import FeasibilityAnalyzer
-    from backend.app.services.strategy.gap_analysis import GapAnalyzer
-    from backend.app.services.strategy.dependencies import DependencyEngine
-    from backend.app.services.strategy.critical_path import CriticalPathEngine
-    from backend.app.services.strategy.budget import BudgetManager
-    from backend.app.services.strategy.risk import StrategicRiskEngine
-    from backend.app.services.strategy.scorecards import StrategicScorecardEngine
-    from backend.app.services.strategy.drift import DriftDetectionEngine
-    from backend.app.services.strategy.decisions import StrategicDecisionManager
-    from backend.app.services.strategy.outcomes import OutcomeLearningEngine
+    from app.services.strategy.objectives import ObjectiveManager
+    from app.services.strategy.okrs import OKRManager
+    from app.services.strategy.initiatives import InitiativeManager
+    from app.services.strategy.prioritization import PrioritizationEngine
+    from app.services.strategy.optimization import StrategicOptimizationEngine
+    from app.services.strategy.pareto import ParetoAnalyzer
+    from app.services.strategy.feasibility import FeasibilityAnalyzer
+    from app.services.strategy.gap_analysis import GapAnalyzer
+    from app.services.strategy.dependencies import DependencyEngine
+    from app.services.strategy.critical_path import CriticalPathEngine
+    from app.services.strategy.budget import BudgetManager
+    from app.services.strategy.risk import StrategicRiskEngine
+    from app.services.strategy.scorecards import StrategicScorecardEngine
+    from app.services.strategy.drift import DriftDetectionEngine
+    from app.services.strategy.decisions import StrategicDecisionManager
+    from app.services.strategy.outcomes import OutcomeLearningEngine
 except ImportError:
     from app.services.strategy.base import (
         KeyResult,

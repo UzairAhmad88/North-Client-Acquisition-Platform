@@ -17,7 +17,7 @@ try:
         EmergencySecurityControl,
     )
 except ImportError:
-    from backend.app.security.base import (
+    from app.security.base import (
         SecuritySeverity,
         AlertStatus,
         IncidentStatus,

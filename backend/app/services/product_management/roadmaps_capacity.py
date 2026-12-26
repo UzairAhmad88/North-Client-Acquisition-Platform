@@ -5,7 +5,7 @@ Product Roadmap Horizons, Scenarios, and FTE Capacity Planning Manager.
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.product_management.base import (
+from app.services.product_management.base import (
     RoadmapHorizon,
     RoadmapScenario,
 )

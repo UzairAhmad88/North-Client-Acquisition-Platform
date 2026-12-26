@@ -10,7 +10,7 @@ import pytest
 from datetime import datetime, timezone, timedelta
 from typing import List
 
-from backend.app.knowledge.base import (
+from app.knowledge.base import (
     ConflictRecord,
     ConflictStatus,
     ContextBundle,
@@ -29,17 +29,17 @@ from backend.app.knowledge.base import (
     KnowledgeType,
     LessonItem,
 )
-from backend.app.knowledge.conflicts.detector import ConflictDetector
-from backend.app.knowledge.context.engine import KnowledgeContextEngine
-from backend.app.knowledge.evaluation.benchmarks import RetrievalEvaluator
-from backend.app.knowledge.extraction.engine import DocumentIntelligenceEngine
-from backend.app.knowledge.freshness.monitor import FreshnessMonitor
-from backend.app.knowledge.graph.engine import KnowledgeGraphEngine
-from backend.app.knowledge.items.store import KnowledgeStore
-from backend.app.knowledge.quality.evaluator import KnowledgeQualityEvaluator
-from backend.app.knowledge.search.hybrid import HybridSearchEngine
-from backend.app.knowledge.semantic.engine import SemanticIntelligenceEngine
-from backend.app.knowledge.service import KnowledgePlatformService
+from app.knowledge.conflicts.detector import ConflictDetector
+from app.knowledge.context.engine import KnowledgeContextEngine
+from app.knowledge.evaluation.benchmarks import RetrievalEvaluator
+from app.knowledge.extraction.engine import DocumentIntelligenceEngine
+from app.knowledge.freshness.monitor import FreshnessMonitor
+from app.knowledge.graph.engine import KnowledgeGraphEngine
+from app.knowledge.items.store import KnowledgeStore
+from app.knowledge.quality.evaluator import KnowledgeQualityEvaluator
+from app.knowledge.search.hybrid import HybridSearchEngine
+from app.knowledge.semantic.engine import SemanticIntelligenceEngine
+from app.knowledge.service import KnowledgePlatformService
 
 from agents.core.context import AgentContext
 from agents.core.permissions import (

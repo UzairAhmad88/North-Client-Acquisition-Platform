@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional
 import logging
 
 try:
-    from backend.app.services.ai_model_factory.base import (
+    from app.services.ai_model_factory.base import (
         AttrDict,
         ModelType,
         generate_ai_id,

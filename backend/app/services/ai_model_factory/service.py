@@ -5,37 +5,37 @@ from typing import Any, Dict, List, Optional
 import logging
 
 try:
-    from backend.app.services.ai_model_factory.base import (
+    from app.services.ai_model_factory.base import (
         AttrDict,
         FrameworkType,
         ModelStage,
         ModelType,
     )
-    from backend.app.services.ai_model_factory.projects_datasets_features import (
+    from app.services.ai_model_factory.projects_datasets_features import (
         ProjectsDatasetsFeaturesService,
     )
-    from backend.app.services.ai_model_factory.experiments_training_hyperparameters import (
+    from app.services.ai_model_factory.experiments_training_hyperparameters import (
         ExperimentsTrainingHyperparametersService,
     )
-    from backend.app.services.ai_model_factory.registry_artifacts_versions import (
+    from app.services.ai_model_factory.registry_artifacts_versions import (
         ModelRegistryArtifactsService,
     )
-    from backend.app.services.ai_model_factory.evaluation_benchmarks_llm_judge import (
+    from app.services.ai_model_factory.evaluation_benchmarks_llm_judge import (
         EvaluationBenchmarksJudgeService,
     )
-    from backend.app.services.ai_model_factory.prompts_embeddings_ragops_agentops import (
+    from app.services.ai_model_factory.prompts_embeddings_ragops_agentops import (
         PromptsEmbeddingsRagopsAgentopsService,
     )
-    from backend.app.services.ai_model_factory.deployments_inference_routing_fallback import (
+    from app.services.ai_model_factory.deployments_inference_routing_fallback import (
         DeploymentsInferenceRoutingService,
     )
-    from backend.app.services.ai_model_factory.monitoring_drift_feedback_retraining import (
+    from app.services.ai_model_factory.monitoring_drift_feedback_retraining import (
         MonitoringDriftFeedbackRetrainingService,
     )
-    from backend.app.services.ai_model_factory.governance_model_cards_safety_security import (
+    from app.services.ai_model_factory.governance_model_cards_safety_security import (
         GovernanceModelCardsSafetyService,
     )
-    from backend.app.services.ai_model_factory.gpu_queue_finops_twin_copilot import (
+    from app.services.ai_model_factory.gpu_queue_finops_twin_copilot import (
         GpuFinopsTwinCopilotService,
     )
 except ImportError:

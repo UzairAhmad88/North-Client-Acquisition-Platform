@@ -5,8 +5,8 @@ Phase 59: FastAPI Router for Unified Marketing Platform
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Query
 
-from backend.app.services.marketing.service import MarketingPlatformService
-from backend.app.schemas.marketing import (
+from app.services.marketing.service import MarketingPlatformService
+from app.schemas.marketing import (
     AudienceCreateRequest,
     PositioningCreateRequest,
     ContentAssetCreateRequest,

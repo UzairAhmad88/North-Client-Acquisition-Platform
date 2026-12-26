@@ -4,7 +4,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 try:
-    from backend.app.services.engineering_os.service import EngineeringOperatingSystemService
+    from app.services.engineering_os.service import EngineeringOperatingSystemService
 except ImportError:
     from app.services.engineering_os.service import EngineeringOperatingSystemService
 

@@ -126,21 +126,26 @@ export interface DecisionRoomOverview {
   post_reviews: any[];
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+import { authFetch, getApiBaseUrl } from "./client";
+
+// getApiBaseUrl() already includes the /api/v1 prefix, so paths below omit it
+// (the previous API_BASE here had no /api/v1 suffix and each call added its
+// own -- preserved as-is to avoid a duplicated /api/v1/api/v1 segment).
+const API_BASE = getApiBaseUrl();
 
 export const decisionRoomsApi = {
   async listRooms(status?: string, decisionType?: string): Promise<DecisionRoom[]> {
     const params = new URLSearchParams();
     if (status) params.append("status", status);
     if (decisionType) params.append("decision_type", decisionType);
-    const res = await fetch(`${API_BASE}/api/v1/decision-rooms?${params.toString()}`);
+    const res = await authFetch(`${API_BASE}/decision-rooms?${params.toString()}`);
     if (!res.ok) throw new Error("Failed to list decision rooms");
     const json = await res.json();
     return json.data;
   },
 
   async getRoomOverview(id: string): Promise<DecisionRoomOverview> {
-    const res = await fetch(`${API_BASE}/api/v1/decision-rooms/${id}`);
+    const res = await authFetch(`${API_BASE}/decision-rooms/${id}`);
     if (!res.ok) throw new Error(`Failed to load decision room ${id}`);
     const json = await res.json();
     return json.data;
@@ -154,9 +159,8 @@ export const decisionRoomsApi = {
     importance?: string;
     objective?: string;
   }): Promise<DecisionRoom> {
-    const res = await fetch(`${API_BASE}/api/v1/decision-rooms`, {
+    const res = await authFetch(`${API_BASE}/decision-rooms`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
     if (!res.ok) throw new Error("Failed to create decision room");
@@ -165,9 +169,8 @@ export const decisionRoomsApi = {
   },
 
   async recordDecision(id: string, payload: { selected_option_id: string; decision_summary: string; decided_by?: string }): Promise<DecisionRoom> {
-    const res = await fetch(`${API_BASE}/api/v1/decision-rooms/${id}/decide`, {
+    const res = await authFetch(`${API_BASE}/decision-rooms/${id}/decide`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
     if (!res.ok) throw new Error("Failed to record decision");
@@ -176,9 +179,8 @@ export const decisionRoomsApi = {
   },
 
   async recordApproval(id: string, payload: { step_id: string; approver_id: string; status?: string; notes?: string }): Promise<any> {
-    const res = await fetch(`${API_BASE}/api/v1/decision-rooms/${id}/approvals`, {
+    const res = await authFetch(`${API_BASE}/decision-rooms/${id}/approvals`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
     if (!res.ok) throw new Error("Failed to record approval action");
@@ -187,9 +189,8 @@ export const decisionRoomsApi = {
   },
 
   async queryCopilot(roomId: string, query: string): Promise<any> {
-    const res = await fetch(`${API_BASE}/api/v1/decision-rooms/copilot/query`, {
+    const res = await authFetch(`${API_BASE}/decision-rooms/copilot/query`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ room_id: roomId, query }),
     });
     if (!res.ok) throw new Error("Failed to query collaboration copilot");

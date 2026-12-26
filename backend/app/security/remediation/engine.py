@@ -18,13 +18,13 @@ try:
     )
     from app.security.response.playbooks import PlaybookRegistry, PlaybookResult
 except ImportError:
-    from backend.app.security.base import (
+    from app.security.base import (
         SecurityAlert,
         RunbookActionType,
         ActionExecutionStatus,
         EmergencySecurityControl,
     )
-    from backend.app.security.response.playbooks import PlaybookRegistry, PlaybookResult
+    from app.security.response.playbooks import PlaybookRegistry, PlaybookResult
 
 logger = logging.getLogger(__name__)
 

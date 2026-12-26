@@ -4,8 +4,8 @@ Unified Human-AI Collaboration, Decision Room & Augmented Intelligence Platform.
 """
 
 import pytest
-from backend.app.services.decision_rooms.service import DecisionRoomPlatformService
-from backend.app.services.decision_rooms.base import (
+from app.services.decision_rooms.service import DecisionRoomPlatformService
+from app.services.decision_rooms.base import (
     DecisionType,
     DecisionImportance,
     DecisionStatus,
@@ -15,14 +15,13 @@ from backend.app.services.decision_rooms.base import (
     DisagreementCategory,
     ApprovalStatus,
 )
-from agents.decision import (
-    DecisionContextAgent,
-    EvidenceAgent,
-    OptionGenerationAgent,
-    AdversarialReviewAgent,
-    DisagreementAgent,
-    PostDecisionLearningAgent,
-)
+# These agents live in submodules and are not re-exported by `agents.decision`.
+from agents.decision.decision_context_agent import DecisionContextAgent
+from agents.decision.evidence_agent import EvidenceAgent
+from agents.decision.option_generation_agent import OptionGenerationAgent
+from agents.decision.adversarial_review_agent import AdversarialReviewAgent
+from agents.decision.disagreement_agent import DisagreementAgent
+from agents.decision.post_decision_learning_agent import PostDecisionLearningAgent
 from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission, PROHIBITED_PERMISSIONS
 

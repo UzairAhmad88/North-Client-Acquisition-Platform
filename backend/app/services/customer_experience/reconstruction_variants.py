@@ -1,6 +1,6 @@
 """Journey Reconstruction and Path Variant Detection Engine."""
 from typing import Any, Dict, List, Optional
-from backend.app.services.customer_experience.base import (
+from app.services.customer_experience.base import (
     AttrDict,
     generate_cx_id,
     current_utc_time,

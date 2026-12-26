@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 import logging
 
 try:
-    from backend.app.services.engineering_os.base import (
+    from app.services.engineering_os.base import (
         AttrDict,
         PullRequestStatus,
         generate_engineering_id,

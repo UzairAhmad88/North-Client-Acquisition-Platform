@@ -35,12 +35,6 @@ export default function LoginPage() {
     }
   };
 
-  const fillDemoCredentials = () => {
-    setEmail("imuzairahmad8@gmail.com");
-    setPassword("SecurePassword123!");
-    setError(null);
-  };
-
   return (
     <main className="min-h-screen flex flex-col justify-center items-center bg-[#faf9f6] text-slate-900 p-4 relative overflow-hidden font-sans">
       {/* Subtle Warm Ivory & Soft Purple Glows */}
@@ -136,19 +130,12 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Quick Demo Assist & Antique Gold Sovereign Badge */}
-          <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs">
+          {/* Antique Gold Sovereign Badge */}
+          <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-center text-xs">
             <span className="flex items-center gap-1.5 font-bold text-[#b45309] bg-[#fef3c7] border border-[#fde68a] px-2.5 py-1 rounded-full text-[11px]">
               <Award className="w-3.5 h-3.5 text-[#b45309]" />
               Sovereign Auth Ready
             </span>
-            <button
-              type="button"
-              onClick={fillDemoCredentials}
-              className="text-[#7c3aed] hover:text-[#6b21a8] font-bold underline underline-offset-4 cursor-pointer"
-            >
-              Fill Demo Credentials
-            </button>
           </div>
         </div>
 

@@ -13,7 +13,7 @@ def generate_uuid():
     return str(uuid.uuid4())
 
 class DigitalTwinEntity(Base):
-    __tablename__ = "digital_twin_entities"
+    __tablename__ = "edtos_digital_twin_entities"
     __table_args__ = {"extend_existing": True}
 
     id = Column(String, primary_key=True, default=generate_uuid)
@@ -28,18 +28,18 @@ class DigitalTwinEntity(Base):
     updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
 
 class DigitalTwinRelationship(Base):
-    __tablename__ = "digital_twin_relationships"
+    __tablename__ = "edtos_digital_twin_relationships"
     __table_args__ = {"extend_existing": True}
 
     id = Column(String, primary_key=True, default=generate_uuid)
-    source_entity_id = Column(String, ForeignKey("digital_twin_entities.id"), nullable=False)
-    target_entity_id = Column(String, ForeignKey("digital_twin_entities.id"), nullable=False)
+    source_entity_id = Column(String, ForeignKey("edtos_digital_twin_entities.id"), nullable=False)
+    target_entity_id = Column(String, ForeignKey("edtos_digital_twin_entities.id"), nullable=False)
     relationship_type = Column(String, nullable=False) # DEPENDS_ON, OWNS, USES, CONSUMES, PRODUCES
     strength = Column(Float, default=1.0)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 class DigitalTwinStateSnapshot(Base):
-    __tablename__ = "digital_twin_state_snapshots"
+    __tablename__ = "edtos_digital_twin_state_snapshots"
     __table_args__ = {"extend_existing": True}
 
     id = Column(String, primary_key=True, default=generate_uuid)
@@ -52,14 +52,14 @@ class DigitalTwinStateSnapshot(Base):
     captured_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 class DigitalTwinScenario(Base):
-    __tablename__ = "digital_twin_scenarios"
+    __tablename__ = "edtos_digital_twin_scenarios"
     __table_args__ = {"extend_existing": True}
 
     id = Column(String, primary_key=True, default=generate_uuid)
     name = Column(String, nullable=False, index=True)
     description = Column(Text, nullable=True)
     scenario_type = Column(String, default="WHAT_IF") # WHAT_IF, MONTE_CARLO, OPTIMIZATION, DISASTER
-    starting_snapshot_id = Column(String, ForeignKey("digital_twin_state_snapshots.id"), nullable=True)
+    starting_snapshot_id = Column(String, ForeignKey("edtos_digital_twin_state_snapshots.id"), nullable=True)
     variables = Column(JSON, default=dict)
     constraints = Column(JSON, default=dict)
     owner = Column(String, nullable=False)
@@ -67,11 +67,11 @@ class DigitalTwinScenario(Base):
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 class DigitalTwinSimulation(Base):
-    __tablename__ = "digital_twin_simulations"
+    __tablename__ = "edtos_digital_twin_simulations"
     __table_args__ = {"extend_existing": True}
 
     id = Column(String, primary_key=True, default=generate_uuid)
-    scenario_id = Column(String, ForeignKey("digital_twin_scenarios.id"), nullable=False)
+    scenario_id = Column(String, ForeignKey("edtos_digital_twin_scenarios.id"), nullable=False)
     simulation_method = Column(String, default="MONTE_CARLO") # DISCRETE_EVENT, MONTE_CARLO, AGENT_BASED, SYSTEM_DYNAMICS
     iterations = Column(Integer, default=10000)
     p10_outcome = Column(JSON, default=dict)

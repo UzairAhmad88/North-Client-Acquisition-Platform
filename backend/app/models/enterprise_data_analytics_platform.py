@@ -71,7 +71,7 @@ class EdapDataSourceSlaModel(BaseModel):
 # --- INGESTION & PIPELINES ---
 class EdapDataIngestionJobModel(BaseModel):
     """Pipeline orchestration job definitions."""
-    __tablename__ = "data_ingestion_jobs"
+    __tablename__ = "edap_data_ingestion_jobs"
     __table_args__ = {"extend_existing": True}
 
     job_name = Column(String(128), unique=True, nullable=False, index=True)
@@ -114,7 +114,7 @@ class EdapDataIngestionEventModel(BaseModel):
 # --- SCHEMAS & CONTRACTS ---
 class EdapDataSchemaModel(BaseModel):
     """Versioned schema registry."""
-    __tablename__ = "data_schemas"
+    __tablename__ = "edap_data_schemas"
     __table_args__ = {"extend_existing": True}
 
     schema_name = Column(String(128), unique=True, nullable=False, index=True)
@@ -230,7 +230,7 @@ class EdapDataTransformationVersionModel(BaseModel):
 # --- DATA QUALITY & OBSERVABILITY ---
 class EdapDataQualityRuleModel(BaseModel):
     """Configurable quality validation rule."""
-    __tablename__ = "data_quality_rules"
+    __tablename__ = "edap_data_quality_rules"
     __table_args__ = {"extend_existing": True}
 
     rule_name = Column(String(128), unique=True, nullable=False, index=True)
@@ -245,7 +245,7 @@ class EdapDataQualityRuleModel(BaseModel):
 
 class EdapDataQualityResultModel(BaseModel):
     """Execution results for data quality checks."""
-    __tablename__ = "data_quality_results"
+    __tablename__ = "edap_data_quality_results"
     __table_args__ = {"extend_existing": True}
 
     rule_name = Column(String(128), nullable=False, index=True)
@@ -298,7 +298,7 @@ class EdapDataSchemaDriftEventModel(BaseModel):
 # --- DATA PRODUCTS & MARKETPLACE ---
 class EdapDataProductModel(BaseModel):
     """Governed enterprise data products."""
-    __tablename__ = "data_products"
+    __tablename__ = "edap_data_products"
     __table_args__ = {"extend_existing": True}
 
     product_code = Column(String(128), unique=True, nullable=False, index=True)
@@ -545,7 +545,7 @@ class EdapAnalyticsQueryModel(BaseModel):
 
 class EdapAnalyticsQueryRunModel(BaseModel):
     """Execution history of analytical queries."""
-    __tablename__ = "analytics_query_runs"
+    __tablename__ = "edap_analytics_query_runs"
     __table_args__ = {"extend_existing": True}
 
     query_code = Column(String(64), nullable=False, index=True)
@@ -693,7 +693,7 @@ class EdapForecastModelModel(BaseModel):
 
 class EdapForecastRunModel(BaseModel):
     """Forecasting execution runs."""
-    __tablename__ = "forecast_runs"
+    __tablename__ = "edap_forecast_runs"
     __table_args__ = {"extend_existing": True}
 
     model_code = Column(String(128), nullable=False, index=True)
@@ -754,7 +754,7 @@ class EdapFunnelDefinitionModel(BaseModel):
 # --- EXPERIMENTS & FEATURE STORE ---
 class EdapExperimentModel(BaseModel):
     """A/B Testing and experiment registry."""
-    __tablename__ = "experiments"
+    __tablename__ = "edap_experiments"
     __table_args__ = {"extend_existing": True}
 
     experiment_code = Column(String(128), unique=True, nullable=False, index=True)
@@ -778,7 +778,7 @@ class EdapExperimentRunModel(BaseModel):
 
 class EdapExperimentResultModel(BaseModel):
     """Statistical evaluation results of experiments."""
-    __tablename__ = "experiment_results"
+    __tablename__ = "edap_experiment_results"
     __table_args__ = {"extend_existing": True}
 
     experiment_code = Column(String(128), nullable=False, index=True)

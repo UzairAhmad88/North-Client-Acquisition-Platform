@@ -8,7 +8,7 @@ from pydantic import BaseModel
 try:
     from app.security.base import MitreTactic, AnomalyType
 except ImportError:
-    from backend.app.security.base import MitreTactic, AnomalyType
+    from app.security.base import MitreTactic, AnomalyType
 
 
 class MitreTechnique(BaseModel):

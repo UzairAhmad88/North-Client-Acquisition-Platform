@@ -19,7 +19,7 @@ try:
         MitreTactic,
     )
 except ImportError:
-    from backend.app.security.base import (
+    from app.security.base import (
         SecurityEvent,
         SecurityEventCategory,
         SecurityAlert,

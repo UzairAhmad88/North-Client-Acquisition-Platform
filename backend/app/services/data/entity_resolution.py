@@ -4,7 +4,7 @@ import difflib
 from typing import Any, Dict, List, Optional
 import uuid
 from datetime import datetime, timezone
-from backend.app.services.data.master_data import MasterDataService
+from app.services.data.master_data import MasterDataService
 
 
 class EntityResolutionService:

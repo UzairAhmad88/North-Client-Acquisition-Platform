@@ -9,8 +9,8 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.knowledge.base import KnowledgeDomain
-    from backend.app.knowledge.service import KnowledgePlatformService
+    from app.knowledge.base import KnowledgeDomain
+    from app.knowledge.service import KnowledgePlatformService
 except ImportError:
     from app.knowledge.base import KnowledgeDomain
     from app.knowledge.service import KnowledgePlatformService

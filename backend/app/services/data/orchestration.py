@@ -3,7 +3,7 @@
 from typing import Any, Dict, List, Optional
 import uuid
 from datetime import datetime, timezone
-from backend.app.services.data.pipelines import PipelinesService
+from app.services.data.pipelines import PipelinesService
 
 
 class OrchestrationService:

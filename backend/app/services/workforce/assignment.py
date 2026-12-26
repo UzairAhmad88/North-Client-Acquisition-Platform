@@ -8,7 +8,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 try:
-    from backend.app.services.workforce.base import AIWorker, AIWorkTask, TaskStatus, WorkerStatus
+    from app.services.workforce.base import AIWorker, AIWorkTask, TaskStatus, WorkerStatus
 except ImportError:
     from app.services.workforce.base import AIWorker, AIWorkTask, TaskStatus, WorkerStatus
 

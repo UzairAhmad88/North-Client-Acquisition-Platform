@@ -6,7 +6,7 @@ import uuid
 import hashlib
 from typing import Dict, Any, List, Optional
 from urllib.parse import urlparse
-from backend.app.services.research_intelligence.base import SourceTrustLevel
+from app.services.research_intelligence.base import SourceTrustLevel
 
 
 class SourceRegistryManager:

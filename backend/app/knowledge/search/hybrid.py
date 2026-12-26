@@ -8,15 +8,15 @@ import re
 from typing import Any, Dict, List, Optional
 
 try:
-    from backend.app.knowledge.base import (
+    from app.knowledge.base import (
         FreshnessStatus,
         KnowledgeAuthority,
         KnowledgeDomain,
         KnowledgeItem,
         SearchResultItem,
     )
-    from backend.app.knowledge.items.store import KnowledgeStore
-    from backend.app.knowledge.semantic.engine import SemanticIntelligenceEngine
+    from app.knowledge.items.store import KnowledgeStore
+    from app.knowledge.semantic.engine import SemanticIntelligenceEngine
 except ImportError:
     from app.knowledge.base import (
         FreshnessStatus,

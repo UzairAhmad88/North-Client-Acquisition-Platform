@@ -1,6 +1,6 @@
 """Revenue Risk, Concentration Analysis, Growth Opportunities, Partners, and Revenue Simulations."""
 from typing import Any, Dict, List, Optional
-from backend.app.services.revenue_growth.base import (
+from app.services.revenue_growth.base import (
     AttrDict,
     generate_rev_id,
     current_utc_time,

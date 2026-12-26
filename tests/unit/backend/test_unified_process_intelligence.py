@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import uuid
 
 try:
-    from backend.app.process_intelligence.base import (
+    from app.process_intelligence.base import (
         ActorType,
         AutomationSuitability,
         DeploymentStrategy,
@@ -18,7 +18,7 @@ try:
         SimulationScenario,
         ViolationType,
     )
-    from backend.app.process_intelligence.service import ProcessIntelligencePlatformService
+    from app.process_intelligence.service import ProcessIntelligencePlatformService
 except ImportError:
     from app.process_intelligence.base import (
         ActorType,

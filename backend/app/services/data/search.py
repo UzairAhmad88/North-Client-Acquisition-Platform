@@ -3,9 +3,9 @@
 from typing import Any, Dict, List, Optional
 import uuid
 from datetime import datetime, timezone
-from backend.app.services.data.catalog import CatalogService
-from backend.app.services.data.documents import DocumentsService
-from backend.app.services.data.metrics import MetricsService
+from app.services.data.catalog import CatalogService
+from app.services.data.documents import DocumentsService
+from app.services.data.metrics import MetricsService
 
 
 class SearchService:

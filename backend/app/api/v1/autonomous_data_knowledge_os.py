@@ -6,9 +6,9 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from backend.app.core.database import get_db
-from backend.app.services.data.service import AutonomousDataKnowledgeOperatingSystemService
-from backend.app.schemas.autonomous_data_knowledge_os import (
+from app.core.database import get_db
+from app.services.data.service import AutonomousDataKnowledgeOperatingSystemService
+from app.schemas.autonomous_data_knowledge_os import (
     DataSourceCreate,
     DataConnectorCreate,
     DataIngestionJobCreate,

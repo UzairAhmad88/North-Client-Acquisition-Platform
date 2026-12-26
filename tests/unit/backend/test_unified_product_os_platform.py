@@ -7,8 +7,8 @@ from agents.core.permissions import (
     AgentPermissionDeniedError,
     validate_agent_permissions,
 )
-from backend.app.services.product_os.service import ProductOperatingSystemService
-from backend.app.services.product_os.base import (
+from app.services.product_os.service import ProductOperatingSystemService
+from app.services.product_os.base import (
     ProductLifecycleState,
     ProblemValidationStatus,
     PrioritizationFramework,

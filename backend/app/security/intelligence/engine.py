@@ -13,7 +13,7 @@ try:
         SecuritySeverity,
     )
 except ImportError:
-    from backend.app.security.base import (
+    from app.security.base import (
         ThreatIndicator,
         ThreatIndicatorType,
         SecuritySeverity,

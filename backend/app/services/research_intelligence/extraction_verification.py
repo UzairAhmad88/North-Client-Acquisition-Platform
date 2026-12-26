@@ -4,7 +4,7 @@ Entity Resolution, Fact Extraction, Claim Verification, Corroboration, and Confl
 
 import uuid
 from typing import Dict, Any, List, Optional
-from backend.app.services.research_intelligence.base import (
+from app.services.research_intelligence.base import (
     FactStatus,
     ClaimVerificationStatus,
 )

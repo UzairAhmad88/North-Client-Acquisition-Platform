@@ -5,7 +5,7 @@ REST API Router for Phase 54 — Unified Autonomous Research, Intelligence & Con
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, HTTPException, Query, status
 
-from backend.app.schemas.research_intelligence import (
+from app.schemas.research_intelligence import (
     ResearchWorkspaceCreateRequest,
     DecomposeQuestionRequest,
     RegisterSourceRequest,
@@ -18,8 +18,8 @@ from backend.app.schemas.research_intelligence import (
     GenerateReportRequest,
     CopilotQueryRequest,
 )
-from backend.app.services.research_intelligence.service import global_research_intelligence_service
-from backend.app.services.research_intelligence.base import (
+from app.services.research_intelligence.service import global_research_intelligence_service
+from app.services.research_intelligence.base import (
     ResearchType,
     SourceTrustLevel,
     SignificanceLevel,

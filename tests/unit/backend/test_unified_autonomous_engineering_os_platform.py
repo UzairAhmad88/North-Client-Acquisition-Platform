@@ -4,7 +4,7 @@ import pytest
 import pytest_asyncio
 from typing import Any, Dict
 
-from backend.app.services.autonomous_engineering_os.service import AutonomousEngineeringOsService
+from app.services.autonomous_engineering_os.service import AutonomousEngineeringOsService
 from agents.core.context import AgentContext
 from agents.core.permissions import (
     AgentPermission,

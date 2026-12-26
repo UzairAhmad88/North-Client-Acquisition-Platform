@@ -7,14 +7,14 @@ import logging
 from typing import Any, Dict, List, Optional
 
 try:
-    from backend.app.services.digital_twin.base import (
+    from app.services.digital_twin.base import (
         Scenario,
         SensitivityLevel,
         SensitivityRanking,
         SimulationMethod,
         TwinState,
     )
-    from backend.app.services.digital_twin.simulation import SimulationEngine
+    from app.services.digital_twin.simulation import SimulationEngine
 except ImportError:
     from app.services.digital_twin.base import (
         Scenario,

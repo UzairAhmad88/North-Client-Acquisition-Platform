@@ -11,11 +11,11 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.services.research_intelligence.service import (
+    from app.services.research_intelligence.service import (
         ResearchIntelligencePlatformService,
         global_research_intelligence_service,
     )
-    from backend.app.services.research_intelligence.base import SourceTrustLevel
+    from app.services.research_intelligence.base import SourceTrustLevel
 except ImportError:
     from app.services.research_intelligence.service import (
         ResearchIntelligencePlatformService,

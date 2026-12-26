@@ -9,7 +9,7 @@ import re
 from typing import Any, Dict, List, Optional
 import uuid
 
-from backend.app.knowledge.base import (
+from app.knowledge.base import (
     FactItem,
     KnowledgeAuthority,
     KnowledgeChunk,

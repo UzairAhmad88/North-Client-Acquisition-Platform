@@ -4,7 +4,7 @@ Phase 59: Lead Generation, 3-Component Lead Scoring, Qualification Stages, Nurtu
 
 from typing import Any, Dict, List, Optional
 from datetime import datetime
-from backend.app.services.marketing.base import AttrDict, LeadQualificationStage, generate_id
+from app.services.marketing.base import AttrDict, LeadQualificationStage, generate_id
 
 
 class LeadsNurtureFunnelService:

@@ -11,7 +11,7 @@ from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission
 
 try:
-    from backend.app.services.innovation.service import (
+    from app.services.innovation.service import (
         InnovationPlatformService,
         global_innovation_service,
     )

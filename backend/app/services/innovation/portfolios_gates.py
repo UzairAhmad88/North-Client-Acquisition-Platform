@@ -5,7 +5,7 @@ Portfolio Allocation (Horizons 1, 2, 3), Stage-Gate Governance (Gates 0-7), and 
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.innovation.base import (
+from app.services.innovation.base import (
     GateStage,
     GateDecision,
     PivotAction,

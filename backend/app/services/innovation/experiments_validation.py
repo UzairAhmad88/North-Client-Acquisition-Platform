@@ -6,7 +6,7 @@ import math
 import uuid
 from datetime import datetime
 from typing import Dict, Any, List, Optional
-from backend.app.services.innovation.base import (
+from app.services.innovation.base import (
     ExperimentType,
     ExperimentStatus,
     StatisticalOutcome,

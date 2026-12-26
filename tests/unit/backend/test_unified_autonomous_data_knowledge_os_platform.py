@@ -9,9 +9,9 @@ import pytest
 import pytest_asyncio
 from typing import Any, Dict
 
-from backend.app.services.data.service import AutonomousDataKnowledgeOperatingSystemService
-from backend.app.services.data.validation import QueryValidationService
-from backend.app.services.data.masking import DataMaskingService
+from app.services.data.service import AutonomousDataKnowledgeOperatingSystemService
+from app.services.data.validation import QueryValidationService
+from app.services.data.masking import DataMaskingService
 from agents.core.context import AgentContext
 from agents.core.permissions import (
     AgentPermission,

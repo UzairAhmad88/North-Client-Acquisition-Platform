@@ -10,7 +10,7 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 try:
-    from backend.app.knowledge.base import KnowledgeChunk
+    from app.knowledge.base import KnowledgeChunk
 except ImportError:
     from app.knowledge.base import KnowledgeChunk
 

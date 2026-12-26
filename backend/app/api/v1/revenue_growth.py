@@ -2,7 +2,7 @@
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Query, status
 
-from backend.app.schemas.revenue_growth import (
+from app.schemas.revenue_growth import (
     ActivityLogRequest,
     CapacityPlanCreateRequest,
     DealRiskRecordRequest,
@@ -22,7 +22,7 @@ from backend.app.schemas.revenue_growth import (
     TargetAccountCreateRequest,
     TargetAccountScoreRequest,
 )
-from backend.app.services.revenue_growth.service import RevenueGrowthPlatformService
+from app.services.revenue_growth.service import RevenueGrowthPlatformService
 
 router = APIRouter(prefix="/revenue", tags=["Revenue Growth & Commercial Optimization"])
 

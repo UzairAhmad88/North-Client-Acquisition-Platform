@@ -4,10 +4,11 @@ Unified Digital Twin, Business Simulation, Scenario Intelligence & Strategic Wha
 """
 
 import pytest
+
 from datetime import datetime, timezone
 import uuid
 
-from backend.app.services.digital_twin.base import (
+from app.services.digital_twin.base import (
     EntityDomain,
     ScenarioStatus,
     ScenarioType,
@@ -15,14 +16,14 @@ from backend.app.services.digital_twin.base import (
     SimulationMethod,
     TimeHorizon,
 )
-from backend.app.services.digital_twin.state import DigitalTwinStateManager
-from backend.app.services.digital_twin.scenarios import ScenarioEngine
-from backend.app.services.digital_twin.simulation import SimulationEngine
-from backend.app.services.digital_twin.sensitivity import SensitivityAnalyzer
-from backend.app.services.digital_twin.counterfactual import CounterfactualEngine
-from backend.app.services.digital_twin.decisions import DecisionSupportManager
-from backend.app.services.digital_twin.calibration import OutcomeLearningManager
-from backend.app.services.digital_twin.service import DigitalTwinPlatformService
+from app.services.digital_twin.state import DigitalTwinStateManager
+from app.services.digital_twin.scenarios import ScenarioEngine
+from app.services.digital_twin.simulation import SimulationEngine
+from app.services.digital_twin.sensitivity import SensitivityAnalyzer
+from app.services.digital_twin.counterfactual import CounterfactualEngine
+from app.services.digital_twin.decisions import DecisionSupportManager
+from app.services.digital_twin.calibration import OutcomeLearningManager
+from app.services.digital_twin.service import DigitalTwinPlatformService
 
 from agents.core.context import AgentContext
 from agents.core.permissions import AgentPermission, PROHIBITED_PERMISSIONS

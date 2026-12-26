@@ -2,6 +2,8 @@
  * Phase 59: Unified Marketing Intelligence, Demand Generation & Content Strategy API Client
  */
 
+import { authFetch, getApiBaseUrl } from "./client";
+
 export interface MarketingOverviewMetrics {
   total_campaigns_active: number;
   total_leads_captured: number;
@@ -190,62 +192,62 @@ export interface CopilotResponse {
   timestamp: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const API_BASE = getApiBaseUrl();
 
 export const marketingApi = {
   getOverview: async (): Promise<MarketingOverviewMetrics> => {
-    const res = await fetch(`${API_BASE}/marketing/overview`);
+    const res = await authFetch(`${API_BASE}/marketing/overview`);
     return res.json();
   },
   getAudiences: async (): Promise<MarketingAudience[]> => {
-    const res = await fetch(`${API_BASE}/marketing/audiences`);
+    const res = await authFetch(`${API_BASE}/marketing/audiences`);
     return res.json();
   },
   getPositioning: async (): Promise<MarketingPositioning[]> => {
-    const res = await fetch(`${API_BASE}/marketing/positioning`);
+    const res = await authFetch(`${API_BASE}/marketing/positioning`);
     return res.json();
   },
   getContent: async (stage?: string): Promise<ContentAsset[]> => {
     const url = stage ? `${API_BASE}/marketing/content?stage=${stage}` : `${API_BASE}/marketing/content`;
-    const res = await fetch(url);
+    const res = await authFetch(url);
     return res.json();
   },
   getContentGaps: async (): Promise<ContentGap[]> => {
-    const res = await fetch(`${API_BASE}/marketing/content/gaps`);
+    const res = await authFetch(`${API_BASE}/marketing/content/gaps`);
     return res.json();
   },
   getCampaigns: async (status?: string): Promise<MarketingCampaign[]> => {
     const url = status ? `${API_BASE}/marketing/campaigns?status=${status}` : `${API_BASE}/marketing/campaigns`;
-    const res = await fetch(url);
+    const res = await authFetch(url);
     return res.json();
   },
   getLeads: async (stage?: string): Promise<MarketingLead[]> => {
     const url = stage ? `${API_BASE}/marketing/leads?stage=${stage}` : `${API_BASE}/marketing/leads`;
-    const res = await fetch(url);
+    const res = await authFetch(url);
     return res.json();
   },
   getFunnel: async (period: string = "2026-Q3"): Promise<FunnelMetrics> => {
-    const res = await fetch(`${API_BASE}/marketing/funnel?period=${period}`);
+    const res = await authFetch(`${API_BASE}/marketing/funnel?period=${period}`);
     return res.json();
   },
   getRoi: async (period: string = "2026-Q3"): Promise<MarketingRoi> => {
-    const res = await fetch(`${API_BASE}/marketing/roi?period=${period}`);
+    const res = await authFetch(`${API_BASE}/marketing/roi?period=${period}`);
     return res.json();
   },
   getForecasts: async (): Promise<MarketingForecast[]> => {
-    const res = await fetch(`${API_BASE}/marketing/forecasts`);
+    const res = await authFetch(`${API_BASE}/marketing/forecasts`);
     return res.json();
   },
   getRisks: async (): Promise<MarketingRisk[]> => {
-    const res = await fetch(`${API_BASE}/marketing/risks`);
+    const res = await authFetch(`${API_BASE}/marketing/risks`);
     return res.json();
   },
   getFatigue: async (): Promise<MarketingFatigue[]> => {
-    const res = await fetch(`${API_BASE}/marketing/fatigue`);
+    const res = await authFetch(`${API_BASE}/marketing/fatigue`);
     return res.json();
   },
   askCopilot: async (query: string): Promise<CopilotResponse> => {
-    const res = await fetch(`${API_BASE}/marketing/copilot`, {
+    const res = await authFetch(`${API_BASE}/marketing/copilot`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query }),

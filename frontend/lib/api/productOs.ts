@@ -2,6 +2,8 @@
  * Phase 60: Unified Product Management, Product Intelligence, Roadmap & Lifecycle OS API Client
  */
 
+import { authFetch, getApiBaseUrl } from "./client";
+
 export interface ProductOverviewMetrics {
   tenant_id: string;
   portfolio_count: number;
@@ -171,22 +173,22 @@ export interface ProductCopilotResponse {
   timestamp: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const API_BASE = getApiBaseUrl();
 
 export async function fetchProductOverview(tenantId = "default_tenant"): Promise<ProductOverviewMetrics> {
-  const res = await fetch(`${API_BASE}/product-os/overview?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/product-os/overview?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch Product OS overview");
   return res.json();
 }
 
 export async function fetchPortfolio(tenantId = "default_tenant"): Promise<ProductItem[]> {
-  const res = await fetch(`${API_BASE}/product-os/portfolio?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/product-os/portfolio?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch product portfolio");
   return res.json();
 }
 
 export async function createProduct(payload: any, tenantId = "default_tenant"): Promise<ProductItem> {
-  const res = await fetch(`${API_BASE}/product-os/portfolio?tenant_id=${tenantId}`, {
+  const res = await authFetch(`${API_BASE}/product-os/portfolio?tenant_id=${tenantId}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -196,37 +198,37 @@ export async function createProduct(payload: any, tenantId = "default_tenant"): 
 }
 
 export async function fetchProblems(tenantId = "default_tenant"): Promise<ProductProblem[]> {
-  const res = await fetch(`${API_BASE}/product-os/problems?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/product-os/problems?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch customer problems");
   return res.json();
 }
 
 export async function fetchOpportunities(tenantId = "default_tenant"): Promise<ProductOpportunity[]> {
-  const res = await fetch(`${API_BASE}/product-os/opportunities?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/product-os/opportunities?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch product opportunities");
   return res.json();
 }
 
 export async function fetchRoadmapBoard(tenantId = "default_tenant"): Promise<RoadmapBoard> {
-  const res = await fetch(`${API_BASE}/product-os/roadmaps?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/product-os/roadmaps?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch roadmap board");
   return res.json();
 }
 
 export async function fetchTraceabilityMatrix(tenantId = "default_tenant"): Promise<TraceabilityEntry[]> {
-  const res = await fetch(`${API_BASE}/product-os/requirements/traceability?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/product-os/requirements/traceability?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch traceability matrix");
   return res.json();
 }
 
 export async function fetchHealthScorecards(tenantId = "default_tenant"): Promise<ProductHealthScorecard[]> {
-  const res = await fetch(`${API_BASE}/product-os/health?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/product-os/health?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch health scorecards");
   return res.json();
 }
 
 export async function queryProductCopilot(query: string, tenantId = "default_tenant"): Promise<ProductCopilotResponse> {
-  const res = await fetch(`${API_BASE}/product-os/copilot/query`, {
+  const res = await authFetch(`${API_BASE}/product-os/copilot/query`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, tenant_id: tenantId }),

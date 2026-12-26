@@ -2,6 +2,8 @@
  * TypeScript API Client for Phase 54 — Unified Autonomous Research, Intelligence & Continuous Discovery Engine.
  */
 
+import { authFetch, getApiBaseUrl } from "./client";
+
 export interface ResearchWorkspace {
   id: string;
   title: string;
@@ -155,25 +157,25 @@ export interface WorkspaceDetail {
   reports: ResearchReport[];
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
+const API_BASE = getApiBaseUrl();
 
 export const researchIntelligenceApi = {
   async getOverview(): Promise<ResearchOverview> {
-    const res = await fetch(`${API_BASE}/api/v1/research-intelligence/overview`);
+    const res = await authFetch(`${API_BASE}/research-intelligence/overview`);
     if (!res.ok) throw new Error("Failed to load research intelligence overview");
     const json = await res.json();
     return json.data;
   },
 
   async listWorkspaces(): Promise<ResearchWorkspace[]> {
-    const res = await fetch(`${API_BASE}/api/v1/research-intelligence/workspaces`);
+    const res = await authFetch(`${API_BASE}/research-intelligence/workspaces`);
     if (!res.ok) throw new Error("Failed to list research workspaces");
     const json = await res.json();
     return json.data;
   },
 
   async getWorkspace(id: string): Promise<WorkspaceDetail> {
-    const res = await fetch(`${API_BASE}/api/v1/research-intelligence/workspaces/${id}`);
+    const res = await authFetch(`${API_BASE}/research-intelligence/workspaces/${id}`);
     if (!res.ok) throw new Error(`Failed to load workspace ${id}`);
     const json = await res.json();
     return json.data;
@@ -186,7 +188,7 @@ export const researchIntelligenceApi = {
     research_type?: string;
     scope_parameters?: Record<string, any>;
   }): Promise<ResearchWorkspace> {
-    const res = await fetch(`${API_BASE}/api/v1/research-intelligence/workspaces`, {
+    const res = await authFetch(`${API_BASE}/research-intelligence/workspaces`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -204,7 +206,7 @@ export const researchIntelligenceApi = {
     source_type?: string;
     raw_content?: string;
   }): Promise<ResearchSource> {
-    const res = await fetch(`${API_BASE}/api/v1/research-intelligence/sources`, {
+    const res = await authFetch(`${API_BASE}/research-intelligence/sources`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -219,7 +221,7 @@ export const researchIntelligenceApi = {
     source_id?: string;
     raw_text: string;
   }): Promise<ResearchFact[]> {
-    const res = await fetch(`${API_BASE}/api/v1/research-intelligence/facts/extract`, {
+    const res = await authFetch(`${API_BASE}/research-intelligence/facts/extract`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -234,7 +236,7 @@ export const researchIntelligenceApi = {
     claim_text: string;
     candidate_source_ids?: string[];
   }): Promise<ResearchClaim> {
-    const res = await fetch(`${API_BASE}/api/v1/research-intelligence/claims/verify`, {
+    const res = await authFetch(`${API_BASE}/research-intelligence/claims/verify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -251,7 +253,7 @@ export const researchIntelligenceApi = {
     keywords?: string[];
     frequency?: string;
   }): Promise<ResearchMonitoringRule> {
-    const res = await fetch(`${API_BASE}/api/v1/research-intelligence/monitoring`, {
+    const res = await authFetch(`${API_BASE}/research-intelligence/monitoring`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -265,7 +267,7 @@ export const researchIntelligenceApi = {
     workspace_id: string;
     title?: string;
   }): Promise<ResearchReport> {
-    const res = await fetch(`${API_BASE}/api/v1/research-intelligence/reports/generate`, {
+    const res = await authFetch(`${API_BASE}/research-intelligence/reports/generate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -279,7 +281,7 @@ export const researchIntelligenceApi = {
     workspace_id?: string;
     query: string;
   }): Promise<any> {
-    const res = await fetch(`${API_BASE}/api/v1/research-intelligence/copilot`, {
+    const res = await authFetch(`${API_BASE}/research-intelligence/copilot`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

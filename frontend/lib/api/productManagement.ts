@@ -2,6 +2,8 @@
  * TypeScript API Client for Phase 56 — Unified Product Lifecycle, Product Management & Continuous Delivery Intelligence Platform.
  */
 
+import { authFetch, getApiBaseUrl } from "./client";
+
 export interface ProductItem {
   id: string;
   name: string;
@@ -201,19 +203,19 @@ export interface ProductDashboardData {
   health: ProductHealthDetail;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
+const API_BASE = getApiBaseUrl();
 
 export const productApi = {
   async getPortfolio(): Promise<{ total_products: number; active_products: number; products: ProductItem[] }> {
-    const res = await fetch(`${API_BASE}/api/v1/products/portfolio`);
+    const res = await authFetch(`${API_BASE}/products/portfolio`);
     if (!res.ok) throw new Error("Failed to load product portfolio");
     const json = await res.json();
     return json.data;
   },
 
   async listProducts(stage?: string): Promise<ProductItem[]> {
-    const url = stage ? `${API_BASE}/api/v1/products?stage=${stage}` : `${API_BASE}/api/v1/products`;
-    const res = await fetch(url);
+    const url = stage ? `${API_BASE}/products?stage=${stage}` : `${API_BASE}/products`;
+    const res = await authFetch(url);
     if (!res.ok) throw new Error("Failed to list products");
     const json = await res.json();
     return json.data;
@@ -227,7 +229,7 @@ export const productApi = {
     owner?: string;
     team?: string;
   }): Promise<ProductItem> {
-    const res = await fetch(`${API_BASE}/api/v1/products`, {
+    const res = await authFetch(`${API_BASE}/products`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -238,14 +240,14 @@ export const productApi = {
   },
 
   async getProductDashboard(id: string): Promise<ProductDashboardData> {
-    const res = await fetch(`${API_BASE}/api/v1/products/${id}`);
+    const res = await authFetch(`${API_BASE}/products/${id}`);
     if (!res.ok) throw new Error(`Failed to load product ${id}`);
     const json = await res.json();
     return json.data;
   },
 
   async transitionLifecycle(id: string, new_stage: string, rationale?: string): Promise<ProductItem> {
-    const res = await fetch(`${API_BASE}/api/v1/products/${id}/lifecycle`, {
+    const res = await authFetch(`${API_BASE}/products/${id}/lifecycle`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ new_stage, rationale }),
@@ -256,7 +258,7 @@ export const productApi = {
   },
 
   async setVision(id: string, payload: any): Promise<any> {
-    const res = await fetch(`${API_BASE}/api/v1/products/${id}/vision`, {
+    const res = await authFetch(`${API_BASE}/products/${id}/vision`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -267,14 +269,14 @@ export const productApi = {
   },
 
   async getTraceability(id: string): Promise<TraceabilityMatrix> {
-    const res = await fetch(`${API_BASE}/api/v1/products/${id}/traceability`);
+    const res = await authFetch(`${API_BASE}/products/${id}/traceability`);
     if (!res.ok) throw new Error("Failed to load traceability matrix");
     const json = await res.json();
     return json.data;
   },
 
   async createRequirement(id: string, payload: any): Promise<ProductRequirement> {
-    const res = await fetch(`${API_BASE}/api/v1/products/${id}/requirements`, {
+    const res = await authFetch(`${API_BASE}/products/${id}/requirements`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -285,14 +287,14 @@ export const productApi = {
   },
 
   async getBacklog(id: string): Promise<{ epics: ProductEpic[]; features: ProductFeature[]; items: ProductBacklogItem[] }> {
-    const res = await fetch(`${API_BASE}/api/v1/products/${id}/backlog`);
+    const res = await authFetch(`${API_BASE}/products/${id}/backlog`);
     if (!res.ok) throw new Error("Failed to load backlog");
     const json = await res.json();
     return json;
   },
 
   async scoreBacklogItem(productId: string, itemId: string, framework: string, inputs: Record<string, number>): Promise<any> {
-    const res = await fetch(`${API_BASE}/api/v1/products/${productId}/backlog/score/${itemId}`, {
+    const res = await authFetch(`${API_BASE}/products/${productId}/backlog/score/${itemId}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ framework, inputs }),
@@ -303,7 +305,7 @@ export const productApi = {
   },
 
   async evaluateReleaseReadiness(productId: string, releaseId: string, checks: any): Promise<any> {
-    const res = await fetch(`${API_BASE}/api/v1/products/${productId}/releases/${releaseId}/readiness`, {
+    const res = await authFetch(`${API_BASE}/products/${productId}/releases/${releaseId}/readiness`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(checks),
@@ -314,7 +316,7 @@ export const productApi = {
   },
 
   async queryCopilot(productId: string, query: string): Promise<any> {
-    const res = await fetch(`${API_BASE}/api/v1/products/${productId}/copilot`, {
+    const res = await authFetch(`${API_BASE}/products/${productId}/copilot`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query }),

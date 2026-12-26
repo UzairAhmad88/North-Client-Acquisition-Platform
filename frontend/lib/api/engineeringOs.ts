@@ -2,6 +2,8 @@
  * Phase 61: Unified Engineering, SDLC, DevOps, CI/CD & Technical Operations OS API Client
  */
 
+import { authFetch, getApiBaseUrl } from "./client";
+
 export interface EngineeringOverviewMetrics {
   tenant_id: string;
   organizations_count: number;
@@ -220,82 +222,82 @@ export interface DeveloperCopilotResponse {
   timestamp: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const API_BASE = getApiBaseUrl();
 
 export async function fetchEngineeringOverview(tenantId = "default_tenant"): Promise<EngineeringOverviewMetrics> {
-  const res = await fetch(`${API_BASE}/engineering-os/overview?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/overview?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch Engineering OS overview");
   return res.json();
 }
 
 export async function fetchRepositories(tenantId = "default_tenant"): Promise<EngineeringRepository[]> {
-  const res = await fetch(`${API_BASE}/engineering-os/repositories?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/repositories?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch repositories");
   return res.json();
 }
 
 export async function fetchPullRequests(tenantId = "default_tenant"): Promise<EngineeringPullRequest[]> {
-  const res = await fetch(`${API_BASE}/engineering-os/pull-requests?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/pull-requests?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch pull requests");
   return res.json();
 }
 
 export async function fetchServices(tenantId = "default_tenant"): Promise<ServiceCatalogItem[]> {
-  const res = await fetch(`${API_BASE}/engineering-os/services?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/services?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch services");
   return res.json();
 }
 
 export async function fetchPipelines(tenantId = "default_tenant"): Promise<CicdPipelineRecord[]> {
-  const res = await fetch(`${API_BASE}/engineering-os/pipelines?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/pipelines?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch CI/CD pipelines");
   return res.json();
 }
 
 export async function fetchDeployments(tenantId = "default_tenant"): Promise<DeploymentRecord[]> {
-  const res = await fetch(`${API_BASE}/engineering-os/deployments?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/deployments?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch deployments");
   return res.json();
 }
 
 export async function fetchReleaseReadiness(releaseId = "rel_v2_4_0", tenantId = "default_tenant"): Promise<ReleaseReadinessCheck> {
-  const res = await fetch(`${API_BASE}/engineering-os/releases/readiness?release_id=${releaseId}&tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/releases/readiness?release_id=${releaseId}&tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch release readiness");
   return res.json();
 }
 
 export async function fetchIncidents(tenantId = "default_tenant"): Promise<IncidentRecord[]> {
-  const res = await fetch(`${API_BASE}/engineering-os/incidents?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/incidents?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch incidents");
   return res.json();
 }
 
 export async function fetchChanges(tenantId = "default_tenant"): Promise<ChangeManagementRecord[]> {
-  const res = await fetch(`${API_BASE}/engineering-os/changes?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/changes?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch changes");
   return res.json();
 }
 
 export async function fetchVulnerabilities(tenantId = "default_tenant"): Promise<DependencyVulnerabilityItem[]> {
-  const res = await fetch(`${API_BASE}/engineering-os/vulnerabilities?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/vulnerabilities?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch vulnerabilities");
   return res.json();
 }
 
 export async function fetchTechnicalDebt(tenantId = "default_tenant"): Promise<TechnicalDebtItem[]> {
-  const res = await fetch(`${API_BASE}/engineering-os/technical-debt?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/technical-debt?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch technical debt");
   return res.json();
 }
 
 export async function fetchFinopsCosts(tenantId = "default_tenant"): Promise<FinOpsCostSummary> {
-  const res = await fetch(`${API_BASE}/engineering-os/finops/costs?tenant_id=${tenantId}`);
+  const res = await authFetch(`${API_BASE}/engineering-os/finops/costs?tenant_id=${tenantId}`);
   if (!res.ok) throw new Error("Failed to fetch FinOps costs");
   return res.json();
 }
 
 export async function queryDeveloperCopilot(query: string, tenantId = "default_tenant"): Promise<DeveloperCopilotResponse> {
-  const res = await fetch(`${API_BASE}/engineering-os/copilot/query`, {
+  const res = await authFetch(`${API_BASE}/engineering-os/copilot/query`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, tenant_id: tenantId }),

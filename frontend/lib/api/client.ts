@@ -30,6 +30,41 @@ function getCandidateApiUrls(): string[] {
   return Array.from(new Set(urls));
 }
 
+/**
+ * Resolves a single best API base URL using the same environment-aware
+ * priority order as the full candidate-fallback client below: an explicit
+ * NEXT_PUBLIC_API_URL first (when usable from the current origin), then
+ * same-origin "/api/v1", with the existing localhost dev fallbacks preserved
+ * only when actually running on localhost. No trailing slash.
+ *
+ * For modules that issue a single fetch() per call (rather than retrying
+ * across candidates), this is the one value to build request URLs from --
+ * it never hardcodes a production hostname and never silently falls back to
+ * http://localhost:8000 outside of an actual local-dev context.
+ */
+export function getApiBaseUrl(): string {
+  const [primary] = getCandidateApiUrls();
+  return (primary || "/api/v1").replace(/\/$/, "");
+}
+
+/**
+ * A drop-in replacement for the global fetch() that adds the existing
+ * Authorization: Bearer <token> header (same localStorage token key as the
+ * main api client) when one is present. Takes a full URL, same as fetch()
+ * itself -- build it with getApiBaseUrl() + the resource path.
+ */
+export async function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  const token = typeof window !== "undefined" ? localStorage.getItem("uzaii_token") : null;
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(init.headers as Record<string, string> ?? {}),
+  };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+  return fetch(input, { ...init, headers });
+}
+
 export interface ApiRequestOptions extends RequestInit {
   params?: Record<string, any>;
 }

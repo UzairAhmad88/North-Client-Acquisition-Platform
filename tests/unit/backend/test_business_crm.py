@@ -49,7 +49,7 @@ client = TestClient(app)
 def get_auth_token():
     reg_payload = {
         "email": "biz_operator@uzaii.com",
-        "password": "SecurePassword123!",
+        "password": "Test-Only-Passw0rd-Local!",
         "full_name": "Business Operator",
     }
     res = client.post("/api/v1/auth/register", json=reg_payload)

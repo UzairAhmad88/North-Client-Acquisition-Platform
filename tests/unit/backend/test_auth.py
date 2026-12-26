@@ -48,7 +48,7 @@ client = TestClient(app)
 
 
 def test_password_hashing_and_verification():
-    raw_password = "SecurePassword123!"
+    raw_password = "Test-Only-Passw0rd-Local!"
     hashed = hash_password(raw_password)
 
     assert hashed != raw_password

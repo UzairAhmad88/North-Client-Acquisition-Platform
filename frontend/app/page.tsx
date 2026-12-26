@@ -28,17 +28,11 @@ import {
 
 export default function Home() {
   const router = useRouter();
-  const { user, login } = useAuth();
+  const { user } = useAuth();
 
-  const handleLaunchDemo = async () => {
-    try {
-      if (!user) {
-        await login("imuzairahmad8@gmail.com", "SecurePassword123!").catch(() => {});
-      }
-      router.push("/dashboard");
-    } catch {
-      router.push("/dashboard");
-    }
+  // No credentials are embedded in the client: signed-out visitors go to the login page.
+  const handleLaunchConsole = () => {
+    router.push(user ? "/dashboard" : "/login");
   };
 
   const platformModules = [
@@ -149,7 +143,7 @@ export default function Home() {
             Sign In
           </Link>
           <button
-            onClick={handleLaunchDemo}
+            onClick={handleLaunchConsole}
             className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0f4c3a] hover:bg-[#0b382b] text-white transition-all shadow-sm shadow-[#0f4c3a]/20 flex items-center gap-1.5 cursor-pointer"
           >
             <span>Launch Operator Console</span>
@@ -196,7 +190,7 @@ export default function Home() {
           </Link>
 
           <button
-            onClick={handleLaunchDemo}
+            onClick={handleLaunchConsole}
             className="px-6 py-3.5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white transition-all shadow-md flex items-center gap-2 cursor-pointer"
           >
             <LayoutDashboard className="w-4 h-4 text-emerald-400" />

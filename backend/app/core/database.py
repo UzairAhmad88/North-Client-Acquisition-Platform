@@ -21,6 +21,17 @@ def normalize_database_url(url: str) -> str:
     return cleaned
 
 
+def _init_local_sqlite_schema(sqlite_engine) -> None:
+    """Create ORM tables on a non-production SQLite engine (dev/test convenience)."""
+    try:
+        from app.models.base import Base
+        import app.models  # noqa: F401
+        Base.metadata.create_all(bind=sqlite_engine, checkfirst=True)
+        logger.info("Local SQLite database initialized successfully.")
+    except Exception as init_err:
+        logger.error(f"SQLite table creation error: {init_err}")
+
+
 _resolved_db_url = normalize_database_url(settings.database_url)
 
 # Attempt primary DB connection; fail loudly in production if unreachable.
@@ -40,6 +51,8 @@ try:
         conn.execute(text("SELECT 1"))
     engine = test_engine
     logger.info("Connected to primary database backend.")
+    if _resolved_db_url.startswith("sqlite") and settings.app_env.lower() != "production":
+        _init_local_sqlite_schema(engine)
 except Exception as e:
     if settings.app_env.lower() == "production":
         logger.critical(f"Primary database connection failed in production: {e}")

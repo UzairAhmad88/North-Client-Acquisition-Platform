@@ -1,7 +1,18 @@
+import os
+from pathlib import Path
 from typing import List, Union
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+# Environment-file resolution (see docs/deployment/ENVIRONMENT_LOADING.md).
+# Anchored to this file, NOT the working directory, so behaviour is identical
+# whether the process starts from the repo root, backend/, or a test runner.
+# UZAII_ENV_FILE overrides the location; pointing it at a missing path disables
+# dotfile loading entirely (real environment variables still apply).
+_DEFAULT_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+ENV_FILE = os.environ.get("UZAII_ENV_FILE") or str(_DEFAULT_ENV_FILE)
 
 
 class Settings(BaseSettings):
@@ -22,6 +33,9 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8000",
     ]
 
+    # Informational mirror of the REAL_SEND env var for admin/diagnostic display.
+    # The enforced safety gate lives in integrations.email.service.EmailProviderService,
+    # which reads REAL_SEND directly -- this field does not itself control sending.
     real_send: bool = False
     ai_enabled: bool = True
     ai_provider: str = "gemini"
@@ -33,9 +47,6 @@ class Settings(BaseSettings):
     ai_api_key: str = ""
     gemini_api_key: str = ""
     mistral_api_key: str = ""
-    # Informational mirror of the REAL_SEND env var for admin/diagnostic display.
-    # The enforced safety gate lives in integrations.email.service.EmailProviderService,
-    # which reads REAL_SEND directly -- this field does not itself control sending.
     hf_token: str = ""
     serper_api_key: str = ""
     search_provider: str = ""
@@ -51,7 +62,7 @@ class Settings(BaseSettings):
             return v  # type: ignore[return-value]
         raise ValueError(v)
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
     def validate_production_safety(self) -> None:
         """Fail fast on insecure defaults when running in production."""

@@ -39,3 +39,16 @@ class ForbiddenError(AppError):
 class ConflictError(AppError):
     def __init__(self, message: str = "Resource conflict"):
         super().__init__(code="CONFLICT", message=message, status_code=409)
+
+
+class RegistrationDisabledError(AppError):
+    def __init__(self, message: str = "Registration is currently disabled."):
+        super().__init__(code="REGISTRATION_DISABLED", message=message, status_code=403)
+
+
+class RateLimitedError(AppError):
+    """HTTP 429. `retry_after` (seconds) is sent as a Retry-After header."""
+
+    def __init__(self, retry_after: int, message: str = "Too many requests. Please try again later."):
+        super().__init__(code="RATE_LIMITED", message=message, status_code=429)
+        self.retry_after = max(1, int(retry_after))

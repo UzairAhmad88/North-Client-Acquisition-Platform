@@ -49,6 +49,7 @@ app.add_middleware(RequestIdMiddleware)
 @app.exception_handler(AppError)
 async def app_error_handler(request: Request, exc: AppError):
     request_id = getattr(request.state, "request_id", None)
+    headers = {"Retry-After": str(exc.retry_after)} if hasattr(exc, "retry_after") else None
     return JSONResponse(
         status_code=exc.status_code,
         content={
@@ -58,6 +59,7 @@ async def app_error_handler(request: Request, exc: AppError):
                 "request_id": request_id,
             }
         },
+        headers=headers,
     )
 
 

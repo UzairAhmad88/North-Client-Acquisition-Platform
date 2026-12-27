@@ -36,6 +36,10 @@ if len(os.environ.get("SECRET_KEY", "")) < 32:
 
 os.environ["REAL_SEND"] = "false"
 
+# Auth rate limiting is exercised explicitly (and only) by tests that enable it; the rest of the
+# suite logs in / registers many times from the same test-client address.
+os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
+
 
 def _is_safe_test_db(url: str) -> bool:
     if not url:

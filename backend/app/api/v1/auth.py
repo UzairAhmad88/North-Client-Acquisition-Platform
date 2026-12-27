@@ -1,7 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db
+from app.core.config import settings
+from app.core.exceptions import AppError, RegistrationDisabledError
+from app.core.rate_limit import auth_rate_limiter
+from app.core.security import normalize_email
 from app.models.user import User
 from app.schemas.auth import (
     AuthResponse,
@@ -16,14 +20,27 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 @router.post("/register", response_model=AuthResponse, status_code=201)
-def register(data: RegisterRequest, db: Session = Depends(get_db)):
+def register(request: Request, data: RegisterRequest, db: Session = Depends(get_db)):
+    # Public registration is OFF by default in production (settings.registration_allowed).
+    # Self-registered users always get the lowest default role; roles are never taken from input.
+    if not settings.registration_allowed:
+        raise RegistrationDisabledError()
+    auth_rate_limiter.check_register(request)
     auth_data = AuthService.register_user(db, data)
     return {"data": auth_data}
 
 
 @router.post("/login", response_model=AuthResponse)
-def login(data: LoginRequest, db: Session = Depends(get_db)):
-    auth_data = AuthService.authenticate_user(db, data.email, data.password)
+def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
+    # Throttling happens before credentials are checked, so the outcome does not depend on
+    # whether the email exists. Counters expire by themselves (no permanent lockout).
+    _, acct_key = auth_rate_limiter.check_login(request, normalize_email(data.email))
+    try:
+        auth_data = AuthService.authenticate_user(db, data.email, data.password)
+    except AppError:
+        auth_rate_limiter.record_login_failure(acct_key)
+        raise
+    auth_rate_limiter.record_login_success(acct_key)
     return {"data": auth_data}
 
 

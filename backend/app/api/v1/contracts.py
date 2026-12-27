@@ -5,7 +5,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, get_db
+from app.api.deps import get_current_user, get_db, require_permission
 from app.models.user import User
 from app.schemas.contract import (
     ClientAcceptanceRequestSchema,
@@ -76,7 +76,11 @@ async def generate_contract(
         raise HTTPException(status_code=404, detail=str(e))
 
 
-@router.post("/{id}/approve", response_model=ContractResponseSchema)
+@router.post(
+    "/{id}/approve",
+    response_model=ContractResponseSchema,
+    dependencies=[Depends(require_permission("contract.approve"))],
+)
 def approve_contract_internally(
     id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -108,6 +112,9 @@ def client_accept_contract(
         raise HTTPException(status_code=404, detail=str(e))
 
 
+# NOT gated by "contract.sign": that is a CRITICAL permission and the engine demands MFA + step-up for it,
+# neither of which exists yet, so gating would make signing impossible for everyone. Owner decision pending
+# (docs/security/PHASE_15_1B_AUTHORIZATION_AUDIT.md, section 5).
 @router.post("/{id}/sign", response_model=ContractResponseSchema)
 async def complete_contract_signature(
     id: uuid.UUID,

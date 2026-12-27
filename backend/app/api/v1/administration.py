@@ -17,7 +17,7 @@ from app.administration.base import (
     RolloutType,
 )
 from app.administration.service import PlatformAdministrationService
-from app.api.deps import get_current_active_user
+from app.api.deps import get_current_active_user, require_role
 from app.models.user import User
 from app.schemas.administration import (
     AdminOverviewResponse,
@@ -34,7 +34,13 @@ from app.schemas.administration import (
     PolicyEvaluateRequest,
 )
 
-router = APIRouter(prefix="/administration", tags=["Platform Administration & Control Center"])
+# Platform administration (configuration, policies, feature flags, environment promotion, kill switches,
+# maintenance mode) is restricted to ADMIN; OWNER always passes ``require_role``.
+router = APIRouter(
+    prefix="/administration",
+    tags=["Platform Administration & Control Center"],
+    dependencies=[Depends(require_role("ADMIN"))],
+)
 _admin_service = PlatformAdministrationService()
 
 

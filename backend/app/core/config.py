@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import List, Union
+from typing import List, Optional, Union
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -53,6 +53,26 @@ class Settings(BaseSettings):
     search_api_key: str = ""
     admin_email: str = ""
 
+    # --- Authentication hardening (Phase 15.1) ---
+    # REGISTRATION_ENABLED: unset -> disabled in production, enabled elsewhere.
+    # Set explicitly to true/false to override in any environment.
+    registration_enabled: Optional[bool] = None
+
+    # Shared secret for inbound provider webhooks (X-Signature). In production the webhook endpoint
+    # rejects every request unless this is set AND the request carries a valid signature.
+    webhook_signing_secret: Optional[str] = None
+
+    # In-process rate limiting for /auth/login and /auth/register (see app.core.rate_limit).
+    rate_limit_enabled: bool = True
+    login_rate_limit_ip_attempts: int = 30        # all login attempts per client IP per window
+    login_rate_limit_account_failures: int = 5    # failed logins per (client IP, email) per window
+    login_rate_limit_window_seconds: int = 300
+    register_rate_limit_attempts: int = 5         # registration attempts per client IP per window
+    register_rate_limit_window_seconds: int = 3600
+    # Number of reverse proxies in front of the app that append to X-Forwarded-For.
+    # 0 (default): never trust forwarded headers, use the socket peer address.
+    trusted_proxy_hops: int = 0
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
@@ -63,6 +83,13 @@ class Settings(BaseSettings):
         raise ValueError(v)
 
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
+
+    @property
+    def registration_allowed(self) -> bool:
+        """Effective registration switch: explicit setting wins, otherwise off in production."""
+        if self.registration_enabled is not None:
+            return self.registration_enabled
+        return self.app_env.lower() != "production"
 
     def validate_production_safety(self) -> None:
         """Fail fast on insecure defaults when running in production."""
@@ -82,6 +109,22 @@ class Settings(BaseSettings):
                     "Production startup blocked: CORS_ORIGINS cannot contain '*' "
                     "when allow_credentials=True."
                 )
+            if self.debug:
+                raise RuntimeError(
+                    "Production startup blocked: DEBUG must be false in production "
+                    "(debug mode can expose stack traces)."
+                )
+            if self.trusted_proxy_hops < 0:
+                raise RuntimeError("Production startup blocked: TRUSTED_PROXY_HOPS must be >= 0.")
+            for _name in (
+                "login_rate_limit_ip_attempts",
+                "login_rate_limit_account_failures",
+                "login_rate_limit_window_seconds",
+                "register_rate_limit_attempts",
+                "register_rate_limit_window_seconds",
+            ):
+                if getattr(self, _name) < 1:
+                    raise RuntimeError(f"Production startup blocked: {_name.upper()} must be >= 1.")
             db_url = (self.database_url or "").strip()
             if not db_url:
                 raise RuntimeError(

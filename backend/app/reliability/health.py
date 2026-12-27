@@ -50,7 +50,9 @@ class DeepHealthEngine:
                 name="PostgreSQL Database",
                 status=ServiceHealthStatus.UNAVAILABLE,
                 latency_ms=round(latency, 2),
-                message=f"Database probe failed: {str(e)[:100]}",
+                # Never echo driver text: it can contain host names or connection details.
+                message="Database probe failed.",
+                details={"error_type": type(e).__name__},
             )
 
     def check_redis_cache(self) -> ComponentHealthCheck:
@@ -140,7 +142,8 @@ class DeepHealthEngine:
         unavailable = sum(1 for c in checks if c.status == ServiceHealthStatus.UNAVAILABLE)
 
         if unavailable > 0:
-            overall = ServiceHealthStatus.CRITICAL if components_map["PostgreSQL Database"].status == ServiceHealthStatus.UNAVAILABLE else ServiceHealthStatus.DEGRADED
+            # ServiceHealthStatus has no CRITICAL member; a database outage is the worst state, UNAVAILABLE.
+            overall = ServiceHealthStatus.UNAVAILABLE if components_map["PostgreSQL Database"].status == ServiceHealthStatus.UNAVAILABLE else ServiceHealthStatus.DEGRADED
             summary = f"{unavailable} critical component(s) unavailable, {degraded} degraded."
         elif degraded > 0:
             overall = ServiceHealthStatus.DEGRADED

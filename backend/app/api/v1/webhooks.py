@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
+from app.core.config import settings
 from app.schemas.common import DataResponse
 from app.schemas.response import InboundEventRequest
 from app.services.response import ResponseService
@@ -26,8 +27,12 @@ async def receive_inbound_webhook(
     Receive inbound webhook from email or messaging provider.
     Enforces signature verification, timestamp replay protection, idempotency, and opt-out processing.
     """
-    # Verify signature if secret configured
-    secret = "webhook_secret_key"
+    # Production fails closed: a configured secret and a valid signature are mandatory. Outside production the
+    # historical optional-signature behaviour (and the development default secret) is unchanged.
+    in_production = settings.app_env.lower() == "production"
+    secret = settings.webhook_signing_secret or (None if in_production else "webhook_secret_key")
+    if in_production and (not secret or not x_signature):
+        raise HTTPException(status_code=401, detail="A valid webhook signature is required")
     if x_signature:
         raw_body = payload.model_dump_json().encode("utf-8")
         sec_res = WebhookSecurityGuard.verify_signature(

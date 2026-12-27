@@ -2,9 +2,11 @@ from typing import Callable, Generator, List, Optional, Set
 
 import jwt
 from fastapi import Depends, Header, Request
+from starlette.requests import HTTPConnection
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.security import decode_access_token
@@ -30,14 +32,9 @@ def get_request_id(request: Request) -> str:
     return getattr(request.state, "request_id", "unknown")
 
 
-def get_current_user(
-    db: Session = Depends(get_db),
-    credentials: HTTPAuthorizationCredentials = Depends(security_scheme),
-) -> User:
-    if not credentials or not credentials.credentials:
+def _user_from_bearer_token(db: Session, token: Optional[str]) -> User:
+    if not token:
         raise UnauthorizedError("Authentication required")
-
-    token = credentials.credentials
     try:
         payload = decode_access_token(token)
     except jwt.ExpiredSignatureError:
@@ -46,6 +43,55 @@ def get_current_user(
         raise UnauthorizedError("Invalid authentication token")
 
     return AuthService.get_user_from_token(db, payload)
+
+
+def get_current_user(
+    db: Session = Depends(get_db),
+    credentials: HTTPAuthorizationCredentials = Depends(security_scheme),
+) -> User:
+    if not credentials or not credentials.credentials:
+        raise UnauthorizedError("Authentication required")
+    return _user_from_bearer_token(db, credentials.credentials)
+
+
+# Routes under the v1 prefix that are reachable WITHOUT a bearer token. Everything else is denied by
+# default (see ``require_authenticated_by_default``). Add to this list only with an explicit security
+# review; the unit tests pin its exact contents.
+#   - login / register / logout: obviously pre-authentication (register is further gated by
+#     REGISTRATION_ENABLED and rate limiting).
+#   - inbound provider webhooks: authenticated by a payload signature, not a user token.
+PUBLIC_API_ROUTES = frozenset(
+    {
+        ("POST", "/api/v1/auth/login"),
+        ("POST", "/api/v1/auth/register"),
+        ("POST", "/api/v1/auth/logout"),
+        ("POST", "/api/v1/webhooks/{provider}"),
+    }
+)
+
+
+def require_authenticated_by_default(
+    conn: HTTPConnection,
+    db: Session = Depends(get_db),
+) -> None:
+    """Deny-by-default authentication for every API v1 route (HTTP and WebSocket).
+
+    Routes only need to add their own role / permission checks on top. A new router can therefore never
+    be accidentally public: it must be listed in PUBLIC_API_ROUTES to be reachable without a token.
+    """
+    route = conn.scope.get("route")
+    template = getattr(route, "path", None) or conn.scope.get("path", "")
+    # ``route.path`` is relative to the router include prefix (e.g. "/auth/login"); the allowlist uses full paths.
+    prefix = settings.api_v1_prefix
+    if not template.startswith(prefix):
+        template = prefix + template
+    method = conn.scope.get("method", "WEBSOCKET")
+    if (method, template) in PUBLIC_API_ROUTES:
+        return
+    scheme, _, token = conn.headers.get("authorization", "").partition(" ")
+    if scheme.lower() != "bearer":
+        raise UnauthorizedError("Authentication required")
+    _user_from_bearer_token(db, token.strip())
 
 
 def get_current_active_user(

@@ -53,3 +53,26 @@ def _is_safe_test_db(url: str) -> bool:
 if not _is_safe_test_db(os.environ.get("DATABASE_URL", "")):
     _db_dir = Path(tempfile.mkdtemp(prefix="uzaii-pytest-"))
     os.environ["DATABASE_URL"] = f"sqlite:///{(_db_dir / 'test.db').as_posix()}"
+
+
+# --- Default-deny API authentication (Phase 15.1B) --------------------------------------------------
+# Every /api/v1 route now requires a bearer token (``require_authenticated_by_default``). The bulk of the
+# suite tests business logic of those routes, not authentication, so the gate is switched off for it.
+# A test module opts back in to the REAL gate by defining ``REAL_AUTH_GATE = True`` at module level
+# (see tests/unit/backend/test_api_default_deny_auth.py, which also walks every route anonymously).
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _default_auth_gate_bypass(request):
+    if getattr(request.module, "REAL_AUTH_GATE", False):
+        yield
+        return
+    from app.api.deps import require_authenticated_by_default
+    from app.main import app
+
+    app.dependency_overrides[require_authenticated_by_default] = lambda: None
+    try:
+        yield
+    finally:
+        app.dependency_overrides.pop(require_authenticated_by_default, None)

@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db
+from app.api.deps import get_db, require_authenticated_by_default, require_role
 from app.api.v1.router import router as api_v1_router
 from app.core.config import settings
 from app.core.database import check_db_health
@@ -158,12 +158,24 @@ def ready(db: Session = Depends(get_db)):
 
 
 @app.get("/health/deep")
-def deep_health():
+def deep_health(
+    db: Session = Depends(get_db),
+    _admin=Depends(require_role("ADMIN")),
+):
+    """Administrative deep health (ADMIN or OWNER only). Probes subsystems and reports per-component status.
+
+    Unauthenticated callers get a plain 401 with no infrastructure detail; use /health/live and
+    /health/ready for orchestrator probes.
+    """
     from app.reliability.health import DeepHealthEngine
-    engine = DeepHealthEngine()
-    result = engine.run_all_checks()
-    return {"data": result.to_dict()}
+
+    result = DeepHealthEngine(db).evaluate_deep_health()
+    return {"data": result.model_dump(mode="json")}
 
 
 # Mount API V1 Router
-app.include_router(api_v1_router, prefix=settings.api_v1_prefix)
+app.include_router(
+    api_v1_router,
+    prefix=settings.api_v1_prefix,
+    dependencies=[Depends(require_authenticated_by_default)],
+)

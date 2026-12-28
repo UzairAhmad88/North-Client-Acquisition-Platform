@@ -122,3 +122,12 @@ def test_administration_overview_authorization(auth_headers, role, expected, ext
 
 def test_administration_overview_requires_authentication():
     assert client.get(OVERVIEW).status_code == 401
+
+
+@pytest.mark.parametrize(
+    "column", ["roles.id", "user_roles.role_id", "security_events.id", "organizations.id"]
+)
+def test_identity_ids_match_the_migrated_postgresql_type(column):
+    table, name = column.split(".")
+    compiled = Base.metadata.tables[table].c[name].type.compile(postgresql.dialect())
+    assert compiled == "VARCHAR(36)"

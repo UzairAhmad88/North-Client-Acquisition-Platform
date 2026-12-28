@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { UserPlus, UserCheck, UserX, Shield, Mail, Calendar, Search, RefreshCw } from 'lucide-react';
 import { securityApi, UserProfile } from '@/lib/api/security';
+import { describeApiError } from '@/lib/api/errors';
+import SecurityNotice from './SecurityNotice';
 
 export default function UserManagement() {
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -13,6 +15,10 @@ export default function UserManagement() {
   const [inviteName, setInviteName] = useState<string>('');
   const [inviteRole, setInviteRole] = useState<string>('MEMBER');
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
 
   const fetchUsers = async () => {
     try {
@@ -21,8 +27,9 @@ export default function UserManagement() {
       if (res) {
         setUsers(res);
       }
+      setLoadError(null);
     } catch (err) {
-      console.error('Failed to load users', err);
+      setLoadError(describeApiError(err, 'load users'));
     } finally {
       setLoading(false);
     }
@@ -37,6 +44,7 @@ export default function UserManagement() {
     if (!inviteEmail || !inviteName) return;
     try {
       setSubmitting(true);
+      setInviteError(null);
       await securityApi.inviteUser({
         email: inviteEmail,
         full_name: inviteName,
@@ -47,7 +55,7 @@ export default function UserManagement() {
       setInviteName('');
       fetchUsers();
     } catch (err) {
-      console.error('Failed to invite user', err);
+      setInviteError(describeApiError(err, 'invite the user'));
     } finally {
       setSubmitting(false);
     }
@@ -55,6 +63,8 @@ export default function UserManagement() {
 
   const handleToggleSuspend = async (user: UserProfile) => {
     try {
+      setPendingId(user.id);
+      setActionError(null);
       if (user.is_active) {
         await securityApi.suspendUser(user.id);
       } else {
@@ -62,7 +72,9 @@ export default function UserManagement() {
       }
       fetchUsers();
     } catch (err) {
-      console.error('Failed to toggle user status', err);
+      setActionError(describeApiError(err, `${user.is_active ? 'suspend' : 'activate'} ${user.email}`));
+    } finally {
+      setPendingId(null);
     }
   };
 
@@ -90,14 +102,22 @@ export default function UserManagement() {
 
         <div className="flex items-center space-x-3">
           <button
-            onClick={fetchUsers}
+            onClick={() => {
+              setActionError(null);
+              fetchUsers();
+            }}
+            aria-label="Refresh users"
             className="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl text-slate-400 hover:text-slate-200 transition-colors"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-emerald-400' : ''}`} />
           </button>
 
           <button
-            onClick={() => setIsInviteOpen(true)}
+            onClick={() => {
+              setInviteError(null);
+              setActionError(null);
+              setIsInviteOpen(true);
+            }}
             className="flex items-center space-x-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-medium transition-colors shadow-lg shadow-emerald-900/20"
           >
             <UserPlus className="w-4 h-4" />
@@ -106,45 +126,58 @@ export default function UserManagement() {
         </div>
       </div>
 
-      {/* Users Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <SecurityNotice message={loadError} />
+      <SecurityNotice message={actionError} />
+
+      {/* Users Table: narrower screens fold role and status under the name so the action stays visible */}
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
         <table className="w-full text-left text-sm text-slate-300">
           <thead className="bg-slate-950/60 text-slate-400 text-xs uppercase font-semibold border-b border-slate-800">
             <tr>
-              <th className="px-6 py-4">User</th>
-              <th className="px-6 py-4">Assigned Role</th>
-              <th className="px-6 py-4">Status</th>
-              <th className="px-6 py-4">Joined Date</th>
-              <th className="px-6 py-4 text-right">Actions</th>
+              <th className="px-4 lg:px-6 py-4">User</th>
+              <th className="hidden lg:table-cell px-4 lg:px-6 py-4">Assigned Role</th>
+              <th className="hidden lg:table-cell px-4 lg:px-6 py-4">Status</th>
+              <th className="hidden xl:table-cell px-4 lg:px-6 py-4">Joined Date</th>
+              <th className="px-4 lg:px-6 py-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/60">
             {filteredUsers.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-6 py-8 text-center text-slate-500">
-                  {loading ? 'Loading users...' : 'No users match the search criteria.'}
+                  {loading
+                    ? 'Loading users...'
+                    : loadError
+                      ? 'Users could not be loaded.'
+                      : 'No users match the search criteria.'}
                 </td>
               </tr>
             ) : (
               filteredUsers.map((u) => (
                 <tr key={u.id} className="hover:bg-slate-800/30 transition-colors">
-                  <td className="px-6 py-4">
+                  <td className="px-4 lg:px-6 py-4">
                     <div className="flex items-center space-x-3">
-                      <div className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-slate-200 uppercase">
+                      <div className="w-9 h-9 shrink-0 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-slate-200 uppercase">
                         {u.full_name.charAt(0)}
                       </div>
-                      <div>
-                        <div className="font-medium text-white">{u.full_name}</div>
-                        <div className="text-xs text-slate-400">{u.email}</div>
+                      <div className="min-w-0">
+                        <div className="font-medium text-white break-words">{u.full_name}</div>
+                        <div className="text-xs text-slate-400 break-all">{u.email}</div>
+                        <div className="lg:hidden text-xs mt-1 text-indigo-400 font-semibold">
+                          {u.role}
+                          <span className={u.is_active ? 'text-emerald-400' : 'text-rose-400'}>
+                            {u.is_active ? ' · Active' : ' · Suspended'}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="hidden lg:table-cell px-4 lg:px-6 py-4">
                     <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
                       {u.role}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="hidden lg:table-cell px-4 lg:px-6 py-4">
                     {u.is_active ? (
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400">
                         Active
@@ -155,13 +188,14 @@ export default function UserManagement() {
                       </span>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-xs text-slate-400">
+                  <td className="hidden xl:table-cell px-4 lg:px-6 py-4 text-xs text-slate-400">
                     {new Date(u.created_at).toLocaleDateString()}
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-4 lg:px-6 py-4 text-right">
                     <button
                       onClick={() => handleToggleSuspend(u)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                      disabled={pendingId === u.id}
+                      className={`px-3 py-1.5 disabled:opacity-50 rounded-lg text-xs font-medium transition-colors ${
                         u.is_active
                           ? 'bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/20'
                           : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20'
@@ -182,6 +216,8 @@ export default function UserManagement() {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
             <h3 className="text-lg font-bold text-white">Invite Team Member</h3>
+
+            <SecurityNotice message={inviteError} />
 
             <form onSubmit={handleInvite} className="space-y-4">
               <div>

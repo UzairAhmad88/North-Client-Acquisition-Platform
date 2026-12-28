@@ -9,18 +9,19 @@ export default function APIKeyManager() {
   const [loading, setLoading] = useState<boolean>(true);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [keyName, setKeyName] = useState<string>('');
-  const [selectedScopes, setSelectedScopes] = useState<string[]>(['leads.read', 'projects.read']);
+  const [selectedScopes, setSelectedScopes] = useState<string[]>(['lead.read', 'project.read']);
   const [createdSecret, setCreatedSecret] = useState<APIKeyCreatedResponse | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const availableScopes = [
-    'leads.read',
-    'leads.write',
-    'projects.read',
-    'projects.write',
+    'lead.read',
+    'lead.create',
+    'lead.update',
+    'project.read',
+    'project.create',
+    'project.update',
     'analytics.read',
-    'webhooks.write',
     'research.run',
   ];
 

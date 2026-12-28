@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user, get_db, require_default_tenant, require_permission
+from app.api.deps import get_current_user, get_db, require_default_tenant, require_platform_owner
 from app.models.user import User
 from app.schemas.client import (
     ClientActionItemCreateSchema,
@@ -32,7 +32,7 @@ router = APIRouter(prefix="/client", tags=["Client Collaboration"])
 @router.post(
     "/invitations",
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_permission("user.manage")), Depends(require_default_tenant)],
+    dependencies=[Depends(require_platform_owner)],
 )
 async def create_invitation(
     payload: InvitationCreateSchema,

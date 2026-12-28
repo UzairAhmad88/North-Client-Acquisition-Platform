@@ -66,6 +66,9 @@ class ClientService:
         self, client_account_id: uuid.UUID, email: str, role: str, created_by_id: uuid.UUID
     ) -> Tuple[ClientInvitation, str]:
         """Generate secure single-use invitation token with 48-hour expiration."""
+        creator = await self.db.get(User, created_by_id)
+        if creator is None or creator.role != "OWNER":
+            raise ForbiddenError("Only the platform owner can create invitations.")
         if role not in CLIENT_ACCOUNT_ROLES:
             raise ForbiddenError("This role cannot be assigned by invitation.")
 

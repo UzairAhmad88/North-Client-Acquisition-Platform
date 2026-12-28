@@ -173,6 +173,16 @@ def require_default_tenant(
     return security_ctx
 
 
+def require_platform_owner(
+    current_user: User = Depends(get_current_active_user),
+    security_ctx: SecurityContext = Depends(require_default_tenant),
+) -> SecurityContext:
+    """For actions reserved to the platform OWNER, which ``users.role`` alone decides."""
+    if current_user.role != "OWNER":
+        raise ForbiddenError("Operation is limited to the platform owner.")
+    return security_ctx
+
+
 def require_permission(permission: str) -> Callable:
     """FastAPI dependency enforcing a granular permission check."""
     def _dependency(

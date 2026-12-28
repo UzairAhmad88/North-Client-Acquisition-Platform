@@ -26,7 +26,7 @@ from app.security.mfa import MFAService
 from app.security.password import hash_password, validate_password_policy, verify_password
 from app.security.permissions import PERMISSION_REGISTRY, SystemPermissions, list_permissions
 from app.security.principals import Principal, PrincipalStatus, PrincipalType, SecurityContext
-from app.security.roles import ROLE_PERMISSIONS_MAP, SystemRole, can_assign_role, get_role_permissions
+from app.security.roles import ROLE_PERMISSIONS_MAP, TENANT_ROLES, SystemRole, get_role_permissions
 from app.security.sessions import SessionManager
 
 
@@ -37,22 +37,46 @@ class SecurityService:
         self.db = db
         self.repo = SecurityRepository(db)
 
+    def _deny(self, actor: SecurityContext, action: str, reason_code: str, message: str, **event: Any) -> None:
+        self.repo.record_security_event(
+            event_type=SecurityEventType.AUTHORIZATION_DENIED.value,
+            severity=SecuritySeverity.HIGH.value,
+            principal_id=actor.principal.id,
+            tenant_id=actor.tenant_id,
+            action=action,
+            result="DENY",
+            reason_code=reason_code,
+            **event,
+        )
+        raise ForbiddenError(message)
+
+    def _is_owner(self, user_id: Any) -> bool:
+        """Whether this account is the platform OWNER, read from the database."""
+        user = self.db.get(User, uuid.UUID(str(user_id))) if user_id else None
+        return user is not None and user.role == SystemRole.OWNER.value
+
+    def _protect_owner(self, target_id: Any, actor: SecurityContext, action: str) -> None:
+        """Only an OWNER may change an OWNER account."""
+        if self._is_owner(target_id) and not self._is_owner(actor.principal.id):
+            self._deny(
+                actor, action, "OWNER_PROTECTED", "Only the platform owner can change an owner account.",
+                resource="user", resource_id=str(target_id),
+            )
+
     # 1. User & Identity Management
     def invite_user(self, req: UserInviteRequest, inviter: SecurityContext) -> UserProfileResponse:
         inviter_id = inviter.principal.id
-        if not can_assign_role(inviter.roles, req.role):
-            self.repo.record_security_event(
-                event_type=SecurityEventType.AUTHORIZATION_DENIED.value,
-                severity=SecuritySeverity.HIGH.value,
-                principal_id=inviter_id,
-                tenant_id=inviter.tenant_id,
-                action="user.invite",
-                resource="user",
-                result="DENY",
-                reason_code="ROLE_NOT_ASSIGNABLE",
-                details={"requested_role": req.role[:50]},
+        requested = {"resource": "user", "details": {"requested_role": req.role[:50]}}
+        if not self._is_owner(inviter_id):
+            self._deny(
+                inviter, "user.invite", "NOT_PLATFORM_OWNER",
+                "Only the platform owner can create invitations.", **requested,
             )
-            raise ForbiddenError("This role cannot be assigned by invitation.")
+        if req.role not in TENANT_ROLES:
+            self._deny(
+                inviter, "user.invite", "ROLE_NOT_ASSIGNABLE",
+                "This role cannot be assigned by invitation.", **requested,
+            )
 
         existing = self.db.query(User).filter(User.email == req.email.lower()).first()
         if existing:
@@ -137,10 +161,14 @@ class SecurityService:
             )
         return results
 
-    def suspend_user(self, user_id: uuid.UUID, actor_id: str, reason: str = "ADMIN_SUSPENSION") -> UserProfileResponse:
+    def suspend_user(
+        self, user_id: uuid.UUID, actor: SecurityContext, reason: str = "ADMIN_SUSPENSION"
+    ) -> UserProfileResponse:
+        actor_id = actor.principal.id
         user = self.db.get(User, user_id)
         if not user:
             raise NotFoundError("User not found")
+        self._protect_owner(user_id, actor, "user.suspend")
 
         user.is_active = False
         self.db.commit()
@@ -171,10 +199,12 @@ class SecurityService:
             last_login_at=user.last_login_at,
         )
 
-    def activate_user(self, user_id: uuid.UUID, actor_id: str) -> UserProfileResponse:
+    def activate_user(self, user_id: uuid.UUID, actor: SecurityContext) -> UserProfileResponse:
+        actor_id = actor.principal.id
         user = self.db.get(User, user_id)
         if not user:
             raise NotFoundError("User not found")
+        self._protect_owner(user_id, actor, "user.activate")
 
         user.is_active = True
         self.db.commit()
@@ -207,6 +237,10 @@ class SecurityService:
         return self.repo.list_user_sessions(user_id)
 
     def revoke_session(self, session_id: uuid.UUID, actor_id: str) -> bool:
+        """Users revoke their own sessions, the OWNER anyone's. Otherwise it looks like an unknown id."""
+        target = self.db.get(UserSession, session_id)
+        if not target or (str(target.user_id) != actor_id and not self._is_owner(actor_id)):
+            return False
         session = self.repo.revoke_session(session_id, reason=f"REVOKED_BY_{actor_id}")
         if session:
             self.repo.record_security_event(
@@ -265,7 +299,19 @@ class SecurityService:
         return StepUpAuthResponse(step_up_token=token)
 
     # 4. API Keys
-    def create_api_key(self, user_id: uuid.UUID, req: APIKeyCreateRequest) -> APIKeyCreatedResponse:
+    def create_api_key(self, creator: SecurityContext, req: APIKeyCreateRequest) -> APIKeyCreatedResponse:
+        user_id = uuid.UUID(creator.principal.id)
+        unknown = [scope for scope in req.scopes if scope not in PERMISSION_REGISTRY]
+        if unknown:
+            raise ValidationError("API key scopes must be registered permission names.")
+        excess = sorted(set(req.scopes) - creator.permissions)
+        if excess:
+            self._deny(
+                creator, "api_key.create", "SCOPE_EXCEEDS_CREATOR",
+                "An API key cannot have permissions its creator lacks.",
+                resource="api_key", details={"scopes": excess},
+            )
+
         default_tenant = self.repo.get_or_create_default_tenant()
         prefix = f"uz_{secrets.token_hex(4)}"
         secret_part = secrets.token_urlsafe(32)
@@ -310,7 +356,11 @@ class SecurityService:
         default_tenant = self.repo.get_or_create_default_tenant()
         return self.repo.list_api_keys(default_tenant.id)
 
-    def revoke_api_key(self, key_id: uuid.UUID, actor_id: str) -> bool:
+    def revoke_api_key(self, key_id: uuid.UUID, actor: SecurityContext) -> bool:
+        actor_id = actor.principal.id
+        target = self.db.get(APIKey, key_id)
+        if target:
+            self._protect_owner(target.user_id, actor, "api_key.revoke")
         key = self.repo.revoke_api_key(key_id)
         if key:
             self.repo.record_security_event(

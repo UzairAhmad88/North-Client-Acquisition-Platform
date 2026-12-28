@@ -70,7 +70,7 @@ def suspend_user(
 ):
     """Suspend user account and revoke all active sessions immediately."""
     service = SecurityService(db)
-    user = service.suspend_user(user_id, actor_id=security_ctx.principal.id)
+    user = service.suspend_user(user_id, actor=security_ctx)
     return DataResponse(data=user)
 
 
@@ -82,7 +82,7 @@ def activate_user(
 ):
     """Reactivate suspended user account."""
     service = SecurityService(db)
-    user = service.activate_user(user_id, actor_id=security_ctx.principal.id)
+    user = service.activate_user(user_id, actor=security_ctx)
     return DataResponse(data=user)
 
 
@@ -207,7 +207,7 @@ def create_api_key(
 ):
     """Generate a scoped API key."""
     service = SecurityService(db)
-    created = service.create_api_key(uuid.UUID(security_ctx.principal.id), req)
+    created = service.create_api_key(security_ctx, req)
     return DataResponse(data=created)
 
 
@@ -219,7 +219,7 @@ def revoke_api_key(
 ):
     """Revoke an active API key."""
     service = SecurityService(db)
-    success = service.revoke_api_key(key_id, actor_id=security_ctx.principal.id)
+    success = service.revoke_api_key(key_id, actor=security_ctx)
     return DataResponse(data={"revoked": success})
 
 

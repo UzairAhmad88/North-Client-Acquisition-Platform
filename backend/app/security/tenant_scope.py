@@ -81,6 +81,8 @@ def tenant_roles(db: Session, user: User) -> Dict[str, List[str]]:
         rows = [(default.id, default.status, user.role)]
     roles: Dict[str, List[str]] = {}
     for tenant_id, status, role_name in rows:
+        if role_name == "OWNER" and user.role != "OWNER":
+            continue  # OWNER is a platform role: a membership row cannot grant it
         if status == "ACTIVE":
             roles.setdefault(str(tenant_id), []).append(role_name)
     return roles

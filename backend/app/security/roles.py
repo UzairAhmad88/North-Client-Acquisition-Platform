@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Dict, Iterable, List, Set
+from typing import Dict, List, Set
 
 from app.security.permissions import SystemPermissions
 
@@ -188,24 +188,8 @@ def get_role_permissions(role_name: str) -> Set[str]:
     return ROLE_PERMISSIONS_MAP.get(role_name, set()).copy()
 
 
-# The approved tenant roles. OWNER is the platform role: only the bootstrap script creates it.
+# The approved tenant roles, and the only ones an invitation can carry. OWNER is the platform role: only the bootstrap script creates it.
 TENANT_ROLES = frozenset({"ADMIN", "MEMBER", "FINANCE"})
 
 # Roles inside a client account. They carry no platform or tenant authority.
 CLIENT_ACCOUNT_ROLES = frozenset(r.value for r in SystemRole if r.value.startswith("CLIENT_"))
-
-
-def can_assign_role(inviter_roles: Iterable[str], role: str) -> bool:
-    """Whether someone holding ``inviter_roles`` may give ``role`` to another user.
-
-    Only exact tenant role names qualify, and nobody hands out more than they hold. FINANCE has no
-    permission set yet, so it cannot be compared: only OWNER assigns it.
-    """
-    if role not in TENANT_ROLES:
-        return False
-    if SystemRole.OWNER.value in inviter_roles:
-        return True
-    if role == "FINANCE":
-        return False
-    held = set().union(*(get_role_permissions(r) for r in inviter_roles))
-    return get_role_permissions(role) <= held

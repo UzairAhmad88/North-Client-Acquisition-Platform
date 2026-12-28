@@ -1,4 +1,4 @@
-"""No invitation or registration path may grant the platform OWNER role or more than the inviter holds.
+"""Only the platform OWNER invites (decision D9), and no invitation or registration creates an OWNER.
 
 Real tokens, membership rows and database. The client-portal acceptance runs on a real async session
 at service level: its HTTP route awaits the synchronous session and fails before writing anything.
@@ -77,6 +77,19 @@ def _member(tenant_id, role, email=None):
         return user.id, {"Authorization": f"Bearer {create_access_token({'sub': str(user.id)})}"}
 
 
+def _owner():
+    """The platform OWNER as bootstrap creates it: ``users.role``, no membership row."""
+    with SessionLocal() as db:
+        user = User(email=_email(), password_hash="x", full_name="Owner", role="OWNER", is_active=True)
+        db.add(user)
+        db.commit()
+        return user.id, {"Authorization": f"Bearer {create_access_token({'sub': str(user.id)})}"}
+
+
+def _inviter(tenant_id, role):
+    return _owner() if role == "OWNER" else _member(tenant_id, role)
+
+
 def _user(email):
     with SessionLocal() as db:
         return db.scalar(select(User).where(User.email == email))
@@ -91,7 +104,7 @@ def _invite(headers, role, **extra):
 # ------------------------------------------------------------------ /security/users/invite
 @pytest.mark.parametrize("inviter", ["OWNER", "ADMIN", "SECURITY"])
 def test_nobody_can_invite_an_owner(tenants, inviter):
-    actor, headers = _member(tenants["default"], inviter)
+    actor, headers = _inviter(tenants["default"], inviter)
     response, email = _invite(headers, "OWNER")
     assert response.status_code == 403, response.text
     assert _user(email) is None
@@ -106,22 +119,16 @@ def test_nobody_can_invite_an_owner(tenants, inviter):
 
 @pytest.mark.parametrize(
     ("inviter", "role", "expected"),
-    [
-        ("OWNER", "ADMIN", 201),
-        ("OWNER", "MEMBER", 201),
-        ("OWNER", "FINANCE", 201),
-        ("ADMIN", "MEMBER", 201),
-        ("ADMIN", "ADMIN", 201),
-        ("ADMIN", "FINANCE", 403),  # ADMIN holds no financial authority
-        ("ADMIN", "SECURITY", 403),  # SECURITY holds permissions ADMIN lacks
-        ("SECURITY", "MEMBER", 201),
-        ("SECURITY", "ADMIN", 403),  # ADMIN holds permissions SECURITY lacks
-        ("MEMBER", "MEMBER", 403),
-        ("FINANCE", "MEMBER", 403),
+    [("OWNER", role, 201) for role in ("ADMIN", "MEMBER", "FINANCE")]
+    + [("OWNER", role, 403) for role in ("SECURITY", "DEVELOPER", "SALES")]
+    + [
+        (inviter, role, 403)
+        for inviter in ("ADMIN", "SECURITY", "MEMBER", "FINANCE")
+        for role in ("ADMIN", "MEMBER", "FINANCE")
     ],
 )
-def test_who_may_assign_which_role(tenants, inviter, role, expected):
-    _, headers = _member(tenants["default"], inviter)
+def test_only_the_owner_invites_and_only_tenant_roles(tenants, inviter, role, expected):
+    _, headers = _inviter(tenants["default"], inviter)
     response, email = _invite(headers, role)
     assert response.status_code == expected, response.text
     created = _user(email)
@@ -139,15 +146,15 @@ def test_who_may_assign_which_role(tenants, inviter, role, expected):
 @pytest.mark.parametrize(
     "role", ["owner", " OWNER", "OWNER ", "Owner", "ОWNER", "SUPERUSER", "", "CLIENT_OWNER", "OWNER,MEMBER"]
 )
-def test_forged_role_strings_are_refused(tenants, role):
-    _, headers = _member(tenants["default"], "ADMIN")
+def test_forged_role_strings_are_refused(role):
+    _, headers = _owner()
     response, email = _invite(headers, role)
     assert response.status_code == 403, response.text
     assert _user(email) is None
 
 
-def test_omitted_role_gets_the_least_privilege(tenants):
-    _, headers = _member(tenants["default"], "ADMIN")
+def test_omitted_role_gets_the_least_privilege():
+    _, headers = _owner()
     email = _email()
     response = client.post(INVITE, headers=headers, json={"email": email, "full_name": "Invited"})
     assert response.status_code == 201, response.text
@@ -155,7 +162,7 @@ def test_omitted_role_gets_the_least_privilege(tenants):
 
 
 def test_invitation_is_bound_to_the_inviters_tenant(tenants):
-    _, headers = _member(tenants["default"], "ADMIN")
+    _, headers = _owner()
     other = str(tenants["other"])
     in_body, email = _invite(headers, "MEMBER", tenant_id=other)
     assert in_body.status_code == 403 and _user(email) is None
@@ -165,6 +172,13 @@ def test_invitation_is_bound_to_the_inviters_tenant(tenants):
     _, foreign_admin = _member(tenants["other"], "ADMIN")
     response, email = _invite(foreign_admin, "MEMBER")
     assert response.status_code == 403 and _user(email) is None
+
+
+def test_an_owner_membership_row_is_not_platform_ownership(tenants):
+    _, headers = _member(tenants["default"], "OWNER")
+    response, email = _invite(headers, "MEMBER")
+    assert response.status_code == 403 and _user(email) is None
+    assert client.get(f"{API}/administration/overview", headers=headers).status_code == 403
 
 
 def test_creating_invitations_needs_authentication():
@@ -228,15 +242,9 @@ def _with_service(*steps):
 
 
 def _issue(account_id, email, role="CLIENT_MEMBER"):
-    creator, _ = _member_of_default()
+    creator, _ = _owner()
     (result,) = _with_service(lambda s: s.generate_invitation(account_id, email, role, creator))
     return result
-
-
-def _member_of_default():
-    with SessionLocal() as db:
-        default = SecurityRepository(db).get_or_create_default_tenant().id
-    return _member(default, "ADMIN")
 
 
 def _accept(token, *user_ids):
@@ -306,6 +314,13 @@ def test_expired_client_invitation_is_refused(tenants):
     assert _members(account) == []
 
 
+def test_client_invitation_service_refuses_other_creators(tenants):
+    account = _account()
+    creator, _ = _member(tenants["default"], "ADMIN")
+    (result,) = _with_service(lambda s: s.generate_invitation(account, _email(), "CLIENT_MEMBER", creator))
+    assert getattr(result, "status_code", None) == 403, result
+
+
 @pytest.mark.parametrize("role", ["OWNER", "ADMIN", "client_owner", "SUPERUSER", ""])
 def test_client_invitation_only_carries_client_roles(role):
     account = _account()
@@ -334,10 +349,9 @@ def test_client_invitation_routes_check_permission_and_tenant(tenants):
     _, member = _member(tenants["default"], "MEMBER")
     _, foreign_admin = _member(tenants["other"], "ADMIN")
     _, admin = _member(tenants["default"], "ADMIN")
-    assert client.post(CLIENT_INVITE, headers=member, json=body).status_code == 403
-    assert client.post(CLIENT_INVITE, headers=foreign_admin, json=body).status_code == 403
-    owner_role = client.post(CLIENT_INVITE, headers=admin, json={**body, "role": "OWNER"})
-    assert owner_role.status_code == 403
+    _, security = _member(tenants["default"], "SECURITY")
+    for headers in (member, foreign_admin, admin, security):
+        assert client.post(CLIENT_INVITE, headers=headers, json=body).status_code == 403
 
     foreign = client.post(ACCEPT, headers=foreign_admin, json={"raw_token": "x"})
     assert foreign.status_code == 403

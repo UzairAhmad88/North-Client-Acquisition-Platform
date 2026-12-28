@@ -223,7 +223,7 @@ export default function UserManagement() {
                 >
                   <option value="MEMBER">Member</option>
                   <option value="ADMIN">Admin</option>
-                  <option value="FINANCE">Finance (owner only)</option>
+                  <option value="FINANCE">Finance</option>
                 </select>
               </div>
 

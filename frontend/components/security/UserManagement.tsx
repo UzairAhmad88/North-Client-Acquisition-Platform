@@ -11,7 +11,7 @@ export default function UserManagement() {
   const [isInviteOpen, setIsInviteOpen] = useState<boolean>(false);
   const [inviteEmail, setInviteEmail] = useState<string>('');
   const [inviteName, setInviteName] = useState<string>('');
-  const [inviteRole, setInviteRole] = useState<string>('DEVELOPER');
+  const [inviteRole, setInviteRole] = useState<string>('MEMBER');
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const fetchUsers = async () => {
@@ -221,14 +221,9 @@ export default function UserManagement() {
                   onChange={(e) => setInviteRole(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500"
                 >
-                  <option value="DEVELOPER">Developer</option>
+                  <option value="MEMBER">Member</option>
                   <option value="ADMIN">Admin</option>
-                  <option value="SALES">Sales</option>
-                  <option value="QA">QA Engineer</option>
-                  <option value="AI_ENGINEER">AI Engineer</option>
-                  <option value="ANALYST">Analyst</option>
-                  <option value="CLIENT_ADMIN">Client Admin</option>
-                  <option value="CLIENT_MEMBER">Client Member</option>
+                  <option value="FINANCE">Finance (owner only)</option>
                 </select>
               </div>
 

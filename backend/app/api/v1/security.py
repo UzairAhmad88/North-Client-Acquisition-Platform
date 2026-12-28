@@ -58,7 +58,7 @@ def invite_user(
 ):
     """Invite a new internal team or client user."""
     service = SecurityService(db)
-    user = service.invite_user(req, inviter_id=security_ctx.principal.id)
+    user = service.invite_user(req, inviter=security_ctx)
     return DataResponse(data=user)
 
 

@@ -26,7 +26,7 @@ from app.security.mfa import MFAService
 from app.security.password import hash_password, validate_password_policy, verify_password
 from app.security.permissions import PERMISSION_REGISTRY, SystemPermissions, list_permissions
 from app.security.principals import Principal, PrincipalStatus, PrincipalType, SecurityContext
-from app.security.roles import ROLE_PERMISSIONS_MAP, SystemRole, get_role_permissions
+from app.security.roles import ROLE_PERMISSIONS_MAP, SystemRole, can_assign_role, get_role_permissions
 from app.security.sessions import SessionManager
 
 
@@ -38,7 +38,22 @@ class SecurityService:
         self.repo = SecurityRepository(db)
 
     # 1. User & Identity Management
-    def invite_user(self, req: UserInviteRequest, inviter_id: str) -> UserProfileResponse:
+    def invite_user(self, req: UserInviteRequest, inviter: SecurityContext) -> UserProfileResponse:
+        inviter_id = inviter.principal.id
+        if not can_assign_role(inviter.roles, req.role):
+            self.repo.record_security_event(
+                event_type=SecurityEventType.AUTHORIZATION_DENIED.value,
+                severity=SecuritySeverity.HIGH.value,
+                principal_id=inviter_id,
+                tenant_id=inviter.tenant_id,
+                action="user.invite",
+                resource="user",
+                result="DENY",
+                reason_code="ROLE_NOT_ASSIGNABLE",
+                details={"requested_role": req.role[:50]},
+            )
+            raise ForbiddenError("This role cannot be assigned by invitation.")
+
         existing = self.db.query(User).filter(User.email == req.email.lower()).first()
         if existing:
             raise ValidationError(f"User with email '{req.email}' already exists.")
@@ -74,7 +89,7 @@ class SecurityService:
             role_id=role_obj.id,
             tenant_id=default_tenant.id,
             scope_type="GLOBAL",
-            assigned_by=uuid.UUID(inviter_id) if inviter_id != "system" else None,
+            assigned_by=uuid.UUID(inviter_id),
         )
 
         self.repo.record_security_event(

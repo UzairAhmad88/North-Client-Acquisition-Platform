@@ -1,11 +1,15 @@
 """Service layer for Client Collaboration, Communication & Delivery Workspace."""
 
 import hashlib
+import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import ForbiddenError
+from app.core.security import normalize_email
 from app.models.client import (
     ClientAccount,
     ClientActionItem,
@@ -27,6 +31,7 @@ from app.models.project import Project, ProjectDeliverable
 from app.models.user import User
 from app.repositories.client import ClientRepository
 from app.repositories.project import ProjectRepository
+from app.security.roles import CLIENT_ACCOUNT_ROLES
 
 
 ALLOWED_MIME_TYPES = {
@@ -61,13 +66,16 @@ class ClientService:
         self, client_account_id: uuid.UUID, email: str, role: str, created_by_id: uuid.UUID
     ) -> Tuple[ClientInvitation, str]:
         """Generate secure single-use invitation token with 48-hour expiration."""
-        raw_token = f"inv-{uuid.uuid4().hex}"
+        if role not in CLIENT_ACCOUNT_ROLES:
+            raise ForbiddenError("This role cannot be assigned by invitation.")
+
+        raw_token = f"inv-{secrets.token_urlsafe(32)}"
         token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
         expires_at = datetime.now(timezone.utc) + timedelta(hours=48)
 
         invitation = ClientInvitation(
             client_account_id=client_account_id,
-            email=email.lower().strip(),
+            email=normalize_email(email),
             role=role,
             token_hash=token_hash,
             expires_at=expires_at,
@@ -79,18 +87,28 @@ class ClientService:
         return invitation, raw_token
 
     async def accept_invitation(self, raw_token: str, user: User) -> ClientMember:
-        """Accept single-use invitation token and link user as ClientMember."""
+        """Accept single-use invitation token and link user as ClientMember.
+
+        The account and role come from the stored invitation. One conditional UPDATE checks and
+        consumes it, so concurrent attempts cannot both succeed.
+        """
         token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        consumed = await self.db.execute(
+            update(ClientInvitation)
+            .where(
+                ClientInvitation.token_hash == token_hash,
+                ClientInvitation.email == normalize_email(user.email),
+                ClientInvitation.role.in_(CLIENT_ACCOUNT_ROLES),
+                ClientInvitation.is_used.is_(False),
+                ClientInvitation.expires_at > datetime.now(timezone.utc),
+            )
+            .values(is_used=True)
+            .execution_options(synchronize_session=False)
+        )
+        if consumed.rowcount != 1:
+            raise ValueError("Invitation token is invalid, expired or has already been used.")
+
         invitation = await self.repo.get_invitation_by_token_hash(token_hash)
-
-        if not invitation or invitation.is_used:
-            raise ValueError("Invitation token is invalid or has already been used.")
-
-        if invitation.expires_at < datetime.now(timezone.utc):
-            raise ValueError("Invitation token has expired.")
-
-        invitation.is_used = True
-        await self.db.flush()
 
         member = ClientMember(
             client_account_id=invitation.client_account_id,

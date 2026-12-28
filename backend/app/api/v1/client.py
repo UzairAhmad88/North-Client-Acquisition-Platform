@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user, get_db
+from app.api.deps import get_current_user, get_db, require_default_tenant, require_permission
 from app.models.user import User
 from app.schemas.client import (
     ClientActionItemCreateSchema,
@@ -28,7 +28,12 @@ from agents.core.context import AgentContext
 router = APIRouter(prefix="/client", tags=["Client Collaboration"])
 
 
-@router.post("/invitations", status_code=status.HTTP_201_CREATED)
+# Client accounts have no tenant column yet, so invitations are limited to the default tenant.
+@router.post(
+    "/invitations",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_permission("user.manage")), Depends(require_default_tenant)],
+)
 async def create_invitation(
     payload: InvitationCreateSchema,
     db: AsyncSession = Depends(get_db),
@@ -45,7 +50,7 @@ async def create_invitation(
     return {"status": "SUCCESS", "invitation_id": invitation.id, "raw_token": raw_token, "expires_at": invitation.expires_at}
 
 
-@router.post("/invitations/accept")
+@router.post("/invitations/accept", dependencies=[Depends(require_default_tenant)])
 async def accept_invitation(
     payload: InvitationAcceptSchema,
     db: AsyncSession = Depends(get_db),

@@ -1,15 +1,112 @@
 """Solution Service layer managing solution design creation, analysis, and approval."""
 
 import uuid
+from functools import partial
 from datetime import datetime
 from typing import List, Optional
 from sqlalchemy.orm import Session
 
 from agents.core.context import AgentContext
 from agents.solution.agent import solution_agent
+from app.core.database import load_detached, run_external_step, run_unit_of_work
 from app.models.requirements import ClientRequirement, DiscoverySession
 from app.models.solution import SolutionDesign
 from app.repositories.solution import SolutionRepository
+
+
+def _analyze_solution_design_inputs(db: Session, solution_id: uuid.UUID) -> dict:
+    sol_obj = SolutionRepository.get_solution(db, solution_id)
+    if not sol_obj:
+        raise ValueError(f"SolutionDesign {solution_id} not found")
+    reqs = (
+        db.query(ClientRequirement)
+        .filter(ClientRequirement.discovery_session_id == sol_obj.discovery_session_id)
+        .all()
+    )
+    return {
+        "business_id": sol_obj.business_id,
+        "version": sol_obj.version,
+        "status": sol_obj.status,
+        "requirements": [
+            {
+                "id": str(r.id),
+                "title": r.title,
+                "category": r.category,
+                "explicit": r.explicit,
+                "priority": r.priority,
+                "status": r.status,
+            }
+            for r in reqs
+        ],
+    }
+
+def _store_design(db: Session, solution_id: uuid.UUID, res_data: dict) -> None:
+    sol_obj = SolutionRepository.get_solution(db, solution_id)
+
+
+    # Update solution overview and architecture summary
+    sol_obj.overview = res_data.get("overview", sol_obj.overview)
+    sol_obj.architecture_summary = res_data.get("architecture_summary", sol_obj.architecture_summary)
+    sol_obj.complexity_tier = res_data.get("complexity_tier", "MEDIUM")
+    sol_obj.status = "GENERATED"
+    sol_obj.version += 1
+
+    # Create features
+    feature_map = {}
+    for feat_dict in res_data.get("features", []):
+        feat_obj = SolutionRepository.create_feature(
+            db,
+            {
+                "solution_id": sol_obj.id,
+                "title": feat_dict["title"],
+                "description": feat_dict["description"],
+                "category": feat_dict["category"],
+                "status": feat_dict.get("status", "RECOMMENDED"),
+                "priority": feat_dict.get("priority", "MEDIUM"),
+            },
+        )
+        feature_map[feat_dict["title"]] = feat_obj.id
+
+    # Create deliverables
+    for deliv_dict in res_data.get("deliverables", []):
+        SolutionRepository.create_deliverable(
+            db,
+            {
+                "solution_id": sol_obj.id,
+                "name": deliv_dict["name"],
+                "description": deliv_dict["description"],
+                "status": deliv_dict.get("status", "PROPOSED"),
+                "priority": deliv_dict.get("priority", "HIGH"),
+            },
+        )
+
+    # Create integrations
+    for integ_dict in res_data.get("integrations", []):
+        SolutionRepository.create_integration(
+            db,
+            {
+                "solution_id": sol_obj.id,
+                "purpose": integ_dict["purpose"],
+                "provider": integ_dict["provider"],
+                "data_flow": integ_dict["data_flow"],
+                "status": integ_dict.get("status", "PROPOSED"),
+            },
+        )
+
+    # Create assumptions
+    for assump_dict in res_data.get("assumptions", []):
+        SolutionRepository.create_assumption(
+            db,
+            {
+                "solution_id": sol_obj.id,
+                "assumption_text": assump_dict["assumption_text"],
+                "status": assump_dict.get("status", "UNCONFIRMED"),
+                "risk_level": assump_dict.get("risk_level", "MEDIUM"),
+            },
+        )
+
+    db.commit()
+    db.refresh(sol_obj)
 
 
 class SolutionService:
@@ -45,103 +142,31 @@ class SolutionService:
 
     @staticmethod
     async def analyze_solution_design(db: Session, solution_id: uuid.UUID) -> SolutionDesign:
-        sol_obj = SolutionRepository.get_solution(db, solution_id)
-        if not sol_obj:
-            raise ValueError(f"SolutionDesign {solution_id} not found")
+        """Nothing may be uncommitted on ``db``; its transaction is ended first.
 
-        # Fetch confirmed or proposed requirements for this discovery session
-        reqs = (
-            db.query(ClientRequirement)
-            .filter(ClientRequirement.discovery_session_id == sol_obj.discovery_session_id)
-            .all()
+        No transaction or connection is held while the agent is awaited. A
+        concurrent change raises ConcurrentModificationError and writes nothing.
+        The result is returned detached.
+        """
+
+        async def call(data: dict) -> dict:
+            context = AgentContext(
+                workflow_id=f"wf-sol-{str(solution_id)[:8]}",
+                task_id=f"task-sol-{str(solution_id)[:8]}",
+                agent_run_id=str(uuid.uuid4()),
+                business_profile={"id": str(data["business_id"])},
+                metadata={"requirements": data["requirements"]},
+            )
+            return (await solution_agent.run(context)).result
+
+        bind, res_data = await run_external_step(
+            db,
+            read=partial(_analyze_solution_design_inputs, solution_id=solution_id),
+            call=call,
+            lock=(SolutionDesign, solution_id),
+            write=lambda session, data: _store_design(session, solution_id, data),
         )
-        reqs_data = [
-            {
-                "id": str(r.id),
-                "title": r.title,
-                "category": r.category,
-                "explicit": r.explicit,
-                "priority": r.priority,
-                "status": r.status,
-            }
-            for r in reqs
-        ]
-
-        context = AgentContext(
-            workflow_id=f"wf-sol-{str(solution_id)[:8]}",
-            task_id=f"task-sol-{str(solution_id)[:8]}",
-            agent_run_id=str(uuid.uuid4()),
-            business_profile={"id": str(sol_obj.business_id)},
-            metadata={"requirements": reqs_data},
-        )
-
-        agent_result = await solution_agent.run(context)
-        res_data = agent_result.result
-
-        # Update solution overview and architecture summary
-        sol_obj.overview = res_data.get("overview", sol_obj.overview)
-        sol_obj.architecture_summary = res_data.get("architecture_summary", sol_obj.architecture_summary)
-        sol_obj.complexity_tier = res_data.get("complexity_tier", "MEDIUM")
-        sol_obj.status = "GENERATED"
-        sol_obj.version += 1
-
-        # Create features
-        feature_map = {}
-        for feat_dict in res_data.get("features", []):
-            feat_obj = SolutionRepository.create_feature(
-                db,
-                {
-                    "solution_id": sol_obj.id,
-                    "title": feat_dict["title"],
-                    "description": feat_dict["description"],
-                    "category": feat_dict["category"],
-                    "status": feat_dict.get("status", "RECOMMENDED"),
-                    "priority": feat_dict.get("priority", "MEDIUM"),
-                },
-            )
-            feature_map[feat_dict["title"]] = feat_obj.id
-
-        # Create deliverables
-        for deliv_dict in res_data.get("deliverables", []):
-            SolutionRepository.create_deliverable(
-                db,
-                {
-                    "solution_id": sol_obj.id,
-                    "name": deliv_dict["name"],
-                    "description": deliv_dict["description"],
-                    "status": deliv_dict.get("status", "PROPOSED"),
-                    "priority": deliv_dict.get("priority", "HIGH"),
-                },
-            )
-
-        # Create integrations
-        for integ_dict in res_data.get("integrations", []):
-            SolutionRepository.create_integration(
-                db,
-                {
-                    "solution_id": sol_obj.id,
-                    "purpose": integ_dict["purpose"],
-                    "provider": integ_dict["provider"],
-                    "data_flow": integ_dict["data_flow"],
-                    "status": integ_dict.get("status", "PROPOSED"),
-                },
-            )
-
-        # Create assumptions
-        for assump_dict in res_data.get("assumptions", []):
-            SolutionRepository.create_assumption(
-                db,
-                {
-                    "solution_id": sol_obj.id,
-                    "assumption_text": assump_dict["assumption_text"],
-                    "status": assump_dict.get("status", "UNCONFIRMED"),
-                    "risk_level": assump_dict.get("risk_level", "MEDIUM"),
-                },
-            )
-
-        db.commit()
-        db.refresh(sol_obj)
-        return sol_obj
+        return await run_unit_of_work(bind, load_detached, SolutionDesign, solution_id)
 
     @staticmethod
     def approve_solution_design(db: Session, solution_id: uuid.UUID, user_id: uuid.UUID) -> SolutionDesign:

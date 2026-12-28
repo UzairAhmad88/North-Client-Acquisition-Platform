@@ -3,9 +3,10 @@
 import uuid
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db
+from app.core.database import release_session, run_unit_of_work
 from app.models.user import User
 from app.repositories.contract import ContractRepository
 from app.schemas.project import (
@@ -32,23 +33,23 @@ router = APIRouter(prefix="/projects", tags=["Projects"])
 
 
 @router.post("", response_model=ProjectResponseSchema, status_code=status.HTTP_201_CREATED)
-async def create_project(
+def create_project(
     payload: ProjectCreateSchema,
-    db: AsyncSession = Depends(get_db),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Initialize a new delivery project from contract baseline."""
     contract_repo = ContractRepository(db)
-    contract = await contract_repo.get_contract_by_id(payload.contract_id)
+    contract = contract_repo.get_contract_by_id(payload.contract_id)
     if not contract:
         raise HTTPException(status_code=404, detail="Contract not found.")
 
-    baselines = await contract_repo.list_contract_baselines(payload.contract_id)
+    baselines = contract_repo.list_contract_baselines(payload.contract_id)
     if not baselines:
         raise HTTPException(status_code=400, detail="Contract has no locked baseline. Sign contract first.")
 
     service = ProjectService(db)
-    project = await service.initialize_project_from_contract(
+    project = service.initialize_project_from_contract(
         contract=contract,
         baseline=baselines[0],
         owner_id=payload.owner_id or current_user.id,
@@ -57,18 +58,18 @@ async def create_project(
 
 
 @router.get("", response_model=Dict[str, Any])
-async def list_projects(
+def list_projects(
     status_filter: Optional[str] = Query(None, alias="status"),
     health_filter: Optional[str] = Query(None, alias="health"),
     business_id: Optional[uuid.UUID] = None,
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
-    db: AsyncSession = Depends(get_db),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List delivery projects with filtering and pagination."""
     service = ProjectService(db)
-    items, total = await service.repo.list_projects(
+    items, total = service.repo.list_projects(
         status=status_filter, health=health_filter, business_id=business_id, skip=skip, limit=limit
     )
     return {
@@ -80,46 +81,46 @@ async def list_projects(
 
 
 @router.get("/{project_id}", response_model=ProjectDetailResponseSchema)
-async def get_project(
+def get_project(
     project_id: uuid.UUID,
-    db: AsyncSession = Depends(get_db),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get detailed project workspace."""
     service = ProjectService(db)
-    project = await service.repo.get_project_by_id(project_id)
+    project = service.repo.get_project_by_id(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found.")
     return project
 
 
 @router.patch("/{project_id}/status", response_model=ProjectResponseSchema)
-async def update_project_status(
+def update_project_status(
     project_id: uuid.UUID,
     payload: ProjectStatusUpdateSchema,
-    db: AsyncSession = Depends(get_db),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Transition project lifecycle state."""
     service = ProjectService(db)
     try:
-        project = await service.transition_project_status(project_id, payload.status)
+        project = service.transition_project_status(project_id, payload.status)
         return project
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.post("/{project_id}/tasks", response_model=TaskResponseSchema, status_code=status.HTTP_201_CREATED)
-async def create_task(
+def create_task(
     project_id: uuid.UUID,
     payload: TaskCreateSchema,
-    db: AsyncSession = Depends(get_db),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Add a new task or subtask to project WBS."""
     service = ProjectService(db)
     try:
-        task = await service.add_task(
+        task = service.add_task(
             project_id=project_id,
             name=payload.name,
             description=payload.description,
@@ -137,16 +138,16 @@ async def create_task(
 
 
 @router.patch("/tasks/{task_id}", response_model=TaskResponseSchema)
-async def update_task_status(
+def update_task_status(
     task_id: uuid.UUID,
     payload: TaskStatusUpdateSchema,
-    db: AsyncSession = Depends(get_db),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Update task execution status and progress."""
     service = ProjectService(db)
     try:
-        task = await service.update_task_status(
+        task = service.update_task_status(
             task_id=task_id,
             new_status=payload.status,
             progress_percent=payload.progress_percent,
@@ -158,16 +159,16 @@ async def update_task_status(
 
 
 @router.post("/{project_id}/tasks/dependencies", status_code=status.HTTP_201_CREATED)
-async def add_task_dependency(
+def add_task_dependency(
     project_id: uuid.UUID,
     payload: TaskDependencyCreateSchema,
-    db: AsyncSession = Depends(get_db),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Add task predecessor-successor dependency link."""
     service = ProjectService(db)
     try:
-        dep = await service.add_task_dependency(
+        dep = service.add_task_dependency(
             project_id=project_id,
             predecessor_id=payload.predecessor_id,
             successor_id=payload.successor_id,
@@ -178,10 +179,10 @@ async def add_task_dependency(
 
 
 @router.post("/{project_id}/milestones", response_model=MilestoneResponseSchema, status_code=status.HTTP_201_CREATED)
-async def create_milestone(
+def create_milestone(
     project_id: uuid.UUID,
     payload: MilestoneCreateSchema,
-    db: AsyncSession = Depends(get_db),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Add delivery milestone target."""
@@ -197,21 +198,21 @@ async def create_milestone(
         status="UPCOMING",
         progress_percent=0.0,
     )
-    milestone = await service.repo.create_milestone(milestone)
+    milestone = service.repo.create_milestone(milestone)
     return milestone
 
 
 @router.post("/{project_id}/effort", status_code=status.HTTP_201_CREATED)
-async def log_effort(
+def log_effort(
     project_id: uuid.UUID,
     payload: EffortEntryCreateSchema,
-    db: AsyncSession = Depends(get_db),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Log actual effort hours against a task."""
     service = ProjectService(db)
     try:
-        entry = await service.log_effort(
+        entry = service.log_effort(
             project_id=project_id,
             task_id=payload.task_id,
             user_id=current_user.id,
@@ -224,15 +225,15 @@ async def log_effort(
 
 
 @router.get("/{project_id}/health")
-async def get_project_health(
+def get_project_health(
     project_id: uuid.UUID,
-    db: AsyncSession = Depends(get_db),
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Evaluate and fetch deterministic project health."""
     service = ProjectService(db)
     try:
-        snapshot = await service.evaluate_project_health(project_id)
+        snapshot = service.evaluate_project_health(project_id)
         return {
             "health": snapshot.health,
             "reasons": snapshot.reasons,
@@ -246,20 +247,13 @@ async def get_project_health(
         raise HTTPException(status_code=404, detail=str(e))
 
 
-@router.post("/{project_id}/run-agent")
-async def run_project_agent(
-    project_id: uuid.UUID,
-    action: str = Query("SUMMARIZE", description="Action: PLAN_WBS, SUMMARIZE, ANALYZE_RISKS_AND_SCOPE"),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Trigger Project AI Assistant analysis or WBS plan suggestion."""
+def _build_project_agent_context(db: Session, project_id: uuid.UUID, action: str) -> AgentContext:
+    """Read the agent context as plain values. One unit of work; no await here."""
     service = ProjectService(db)
-    project = await service.repo.get_project_by_id(project_id)
+    project = service.repo.get_project_by_id(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found.")
 
-    agent = ProjectAgent()
     context = AgentContext(
         workflow_id="wf_project_execution",
         task_id="t_project_execution",
@@ -281,7 +275,25 @@ async def run_project_agent(
             "client_dependencies": [{"title": c.title, "status": c.status} for c in project.client_dependencies],
         },
     )
+    return context
 
 
+@router.post("/{project_id}/run-agent")
+async def run_project_agent(
+    project_id: uuid.UUID,
+    action: str = Query("SUMMARIZE", description="Action: PLAN_WBS, SUMMARIZE, ANALYZE_RISKS_AND_SCOPE"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Trigger Project AI Assistant analysis or WBS plan suggestion.
+
+    The request transaction is ended first, and the read is a unit of work with its own
+    session in one worker thread, so no connection is held while the agent is awaited.
+    """
+    bind = release_session(db)
+    context = await run_unit_of_work(
+        bind, _build_project_agent_context, project_id, action
+    )
+    agent = ProjectAgent()
     res = await agent.execute(context)
     return res

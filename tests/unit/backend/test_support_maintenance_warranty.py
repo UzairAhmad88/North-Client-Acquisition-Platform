@@ -185,10 +185,9 @@ async def test_monitoring_mock_provider():
 
 
 
-@pytest.mark.asyncio
-async def test_support_service_lifecycle():
+def test_support_service_lifecycle():
     """Test full SupportService ticket creation, SLA pause state, human warranty approval, and change routing."""
-    mock_session = AsyncMock()
+    mock_session = MagicMock()
     service = SupportService(mock_session)
 
     # Mock repository
@@ -207,11 +206,11 @@ async def test_support_service_lifecycle():
         created_at=datetime.now(timezone.utc),
         updated_at=datetime.now(timezone.utc),
     )
-    service.repo.get_support_request = AsyncMock(return_value=mock_ticket)
-    service.repo.update_support_request = AsyncMock(side_effect=lambda x: x)
-    service.repo.add_support_request_version = AsyncMock()
-    service.repo.add_support_request_event = AsyncMock()
-    service.repo.get_warranty_by_project = AsyncMock(return_value=Warranty(
+    service.repo.get_support_request = MagicMock(return_value=mock_ticket)
+    service.repo.update_support_request = MagicMock(side_effect=lambda x: x)
+    service.repo.add_support_request_version = MagicMock()
+    service.repo.add_support_request_event = MagicMock()
+    service.repo.get_warranty_by_project = MagicMock(return_value=Warranty(
         id="war-1",
         project_id="proj-100",
         title="Standard Warranty",
@@ -221,7 +220,7 @@ async def test_support_service_lifecycle():
     ))
 
     # 1. Update status to WAITING_FOR_CLIENT (verifying SLA status pause)
-    updated = await service.update_support_request_status(
+    updated = service.update_support_request_status(
         req_id=mock_ticket.id,
         new_status="WAITING_FOR_CLIENT",
         actor_id="SUPPORT_ENG_1",
@@ -230,7 +229,7 @@ async def test_support_service_lifecycle():
     assert updated.sla_status == "PAUSED"
 
     # 2. Evaluate warranty with human supervisor approval
-    w_eval = await service.evaluate_warranty_for_request(
+    w_eval = service.evaluate_warranty_for_request(
         req_id=mock_ticket.id,
         human_evaluator_id="SUPERVISOR_ALICE",
         approve_warranty=True,
@@ -239,7 +238,7 @@ async def test_support_service_lifecycle():
     assert w_eval["evaluated_by"] == "SUPERVISOR_ALICE"
 
     # 3. Route out-of-scope ticket to Change Request
-    routed = await service.route_to_change_request(
+    routed = service.route_to_change_request(
         req_id=mock_ticket.id,
         actor_id="SUPPORT_ENG_1",
         change_request_id="cr-500",
@@ -248,10 +247,9 @@ async def test_support_service_lifecycle():
     assert "cr-500" in routed.resolution_summary
 
 
-@pytest.mark.asyncio
-async def test_support_service_incident_management():
+def test_support_service_incident_management():
     """Test incident declaration, timeline event logging, and status transitions."""
-    mock_session = AsyncMock()
+    mock_session = MagicMock()
     service = SupportService(mock_session)
 
     mock_incident = Incident(
@@ -267,12 +265,12 @@ async def test_support_service_incident_management():
         detected_at=datetime.now(timezone.utc),
         created_at=datetime.now(timezone.utc),
     )
-    service.repo.get_incident = AsyncMock(return_value=mock_incident)
-    service.repo.update_incident = AsyncMock(side_effect=lambda x: x)
-    service.repo.add_incident_timeline = AsyncMock()
+    service.repo.get_incident = MagicMock(return_value=mock_incident)
+    service.repo.update_incident = MagicMock(side_effect=lambda x: x)
+    service.repo.add_incident_timeline = MagicMock()
 
     # Advance status to CONTAINMENT
-    updated = await service.update_incident_status(
+    updated = service.update_incident_status(
         incident_id="inc-100",
         status="MITIGATING",
         actor_id="COMMANDER_BOB",
@@ -282,7 +280,7 @@ async def test_support_service_incident_management():
     assert updated.mitigated_at is not None
 
     # Complete Postmortem
-    postmortem = await service.update_incident_status(
+    postmortem = service.update_incident_status(
         incident_id="inc-100",
         status="CLOSED",
         actor_id="COMMANDER_BOB",
@@ -293,10 +291,9 @@ async def test_support_service_incident_management():
     assert postmortem.root_cause == "Unbounded cache retention in report generation service."
 
 
-@pytest.mark.asyncio
-async def test_support_service_maintenance_and_health():
+def test_support_service_maintenance_and_health():
     """Test maintenance work order completion and client health scoring."""
-    mock_session = AsyncMock()
+    mock_session = MagicMock()
     service = SupportService(mock_session)
 
     mock_order = MaintenanceWorkOrder(
@@ -310,12 +307,12 @@ async def test_support_service_maintenance_and_health():
         scheduled_at=datetime.now(timezone.utc),
         created_at=datetime.now(timezone.utc),
     )
-    service.repo.get_work_order = AsyncMock(return_value=mock_order)
-    service.repo.update_work_order = AsyncMock(side_effect=lambda x: x)
-    service.repo.create_health_snapshot = AsyncMock(side_effect=lambda x: x)
+    service.repo.get_work_order = MagicMock(return_value=mock_order)
+    service.repo.update_work_order = MagicMock(side_effect=lambda x: x)
+    service.repo.create_health_snapshot = MagicMock(side_effect=lambda x: x)
 
     # Complete work order
-    completed = await service.complete_work_order(
+    completed = service.complete_work_order(
         order_id="wo-100",
         actor_id="MAINT_ENG_1",
         result_summary="All CVE patches applied and reboot verified.",
@@ -324,7 +321,7 @@ async def test_support_service_maintenance_and_health():
     assert completed.executed_by == "MAINT_ENG_1"
 
     # Calculate client health score
-    health = await service.calculate_client_health(
+    health = service.calculate_client_health(
         project_id="proj-100",
         open_tickets_count=1,
         incident_count=0,

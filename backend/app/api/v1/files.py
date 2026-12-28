@@ -17,7 +17,7 @@ _doc_service = DocumentPlatformService()
 
 
 @router.post("/upload", response_model=FileUploadResponseSchema, summary="Upload a binary file")
-async def upload_file(
+def upload_file(
     file: UploadFile = File(...),
     workspace_id: str = Form("default_workspace"),
     classification: str = Form("GENERAL"),
@@ -28,7 +28,8 @@ async def upload_file(
     current_user: User = Depends(get_current_active_user),
 ):
     """Upload a file through validation, malware scan, storage, preview, and extraction pipeline."""
-    content = await file.read()
+    # Synchronous read from the spooled upload (threadpool execution; no event-loop blocking).
+    content = file.file.read()
     tenant_id = str(current_user.tenant_id)
     user_id = str(current_user.id)
 

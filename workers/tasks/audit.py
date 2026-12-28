@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 import agents.audit  # Ensures AuditAgent is registered
 from agents.core.registry import global_registry
+from app.core.database import release_session
 from app.repositories.audit import AuditRepository
 from app.services.agents import AgentRunRepository, AgentRuntimeService
 from app.services.audit import AuditService
@@ -31,6 +32,8 @@ async def execute_audit_task(
         input_data={"job_id": str(job.id), "target_url": job.target_url},
     )
 
+    run_id = run.id
+
     try:
         # Build least-privilege agent context
         context = runtime_service.build_context(
@@ -43,6 +46,7 @@ async def execute_audit_task(
 
         # Run Audit Agent
         agent = global_registry.get("audit_agent")
+        release_session(db)  # no transaction during the agent call
         result = await agent.run(context)
 
         # Also run Phase 11 audit runner for persistence compatibility
@@ -51,21 +55,21 @@ async def execute_audit_task(
         # Update Agent Run completion status
         AgentRunRepository.update_run_status(
             db,
-            run.id,
+            run_id,
             status=result.status,
             output_summary=result.result,
             confidence=result.confidence,
         )
         AgentRunRepository.record_event(
-            db, run.id, "AGENT_COMPLETED", f"Audit Agent finished with status {result.status}."
+            db, run_id, "AGENT_COMPLETED", f"Audit Agent finished with status {result.status}."
         )
 
     except Exception as e:
         AgentRunRepository.update_run_status(
-            db, run.id, status="FAILED", error_message=str(e)
+            db, run_id, status="FAILED", error_message=str(e)
         )
         AgentRunRepository.record_event(
-            db, run.id, "AGENT_FAILED", f"Audit Agent failed: {str(e)}"
+            db, run_id, "AGENT_FAILED", f"Audit Agent failed: {str(e)}"
         )
         raise e
 

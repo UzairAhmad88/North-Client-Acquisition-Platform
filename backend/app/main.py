@@ -23,6 +23,9 @@ logger = logging.getLogger("app.main")
 async def lifespan(app: FastAPI):
     logger.info(f"Starting {settings.app_name} v{settings.app_version} ({settings.app_env})")
     yield
+    # Return pooled connections on shutdown (no in-flight requests remain at this point).
+    from app.core.database import engine
+    engine.dispose()
     logger.info(f"Shutting down {settings.app_name}")
 
 

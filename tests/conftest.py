@@ -55,6 +55,14 @@ if not _is_safe_test_db(os.environ.get("DATABASE_URL", "")):
     os.environ["DATABASE_URL"] = f"sqlite:///{(_db_dir / 'test.db').as_posix()}"
 
 
+# CI only: send tests' own SQLite engines to a disposable PostgreSQL (see pg_redirect.py).
+if os.environ.get("UZAII_PG_REDIRECT_URL"):
+    if not _is_safe_test_db(os.environ["UZAII_PG_REDIRECT_URL"]):
+        raise RuntimeError("UZAII_PG_REDIRECT_URL must point at a loopback database")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import pg_redirect  # noqa: F401
+
+
 # --- Default-deny API authentication (Phase 15.1B) --------------------------------------------------
 # Every /api/v1 route now requires a bearer token (``require_authenticated_by_default``). The bulk of the
 # suite tests business logic of those routes, not authentication, so the gate is switched off for it.

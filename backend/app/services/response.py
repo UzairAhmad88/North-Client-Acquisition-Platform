@@ -173,7 +173,7 @@ class ResponseService:
         analysis_data = {
             "conversation_id": conv.id,
             "latest_message_id": latest_msg_id,
-            "agent_run_id": uuid.UUID(agent_ctx.agent_run_id),
+            "agent_run_id": None,  # no AgentRun row is recorded for this analysis
             "primary_intent": payload.get("primary_intent", "AMBIGUOUS"),
             "all_intents": payload.get("all_intents", []),
             "intent_confidence": payload.get("intent_confidence", "HIGH"),

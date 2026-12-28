@@ -8,6 +8,7 @@ import inspect
 import tempfile
 import threading
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -24,6 +25,7 @@ from app.models.base import Base
 from app.models.business import Business
 from app.models.contract import (
     Contract,
+    ContractBaseline,
     ContractDiscrepancy,
     ContractSection,
     ContractVersion,
@@ -58,6 +60,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import QueuePool
 
 from agents.core.registry import global_registry
+from test_db_generation_paths import _chain
 from workers.tasks import audit as audit_task
 from workers.tasks import research as research_task
 
@@ -538,13 +541,29 @@ def test_release_session_refuses_to_discard_pending_changes(db):
 
 def test_project_agent_runs_with_no_connection_held(db, monkeypatch):
     tag = uuid.uuid4().hex[:8]
+    # Real parent rows: PostgreSQL enforces the project's foreign keys.
+    contract_id = asyncio.run(_chain(db, "signature"))
+    baseline = ContractBaseline(
+        contract_id=contract_id,
+        contract_version=1,
+        requirements_version=1,
+        solution_version=1,
+        estimate_version=1,
+        proposal_version=1,
+        scope_hash="scope",
+        commercial_hash="commercial",
+        contract_hash="contract",
+        locked_at=datetime.now(timezone.utc),
+    )
+    db.add(baseline)
+    db.commit()
     project = Project(
         name=f"Project {tag}",
         project_number=f"PRJ-{tag}",
         description="Agent route test",
-        business_id=uuid.uuid4(),
-        contract_id=uuid.uuid4(),
-        baseline_id=uuid.uuid4(),
+        business_id=db.get(Contract, contract_id).business_id,
+        contract_id=contract_id,
+        baseline_id=baseline.id,
     )
     db.add(project)
     db.commit()

@@ -114,6 +114,8 @@ def test_unknown_or_invalid_tenant_id_finds_nothing(tenant_id):
     [("MEMBER", 403), ("VIEWER", 403), ("ADMIN", 200), ("OWNER", 200)],
 )
 def test_administration_overview_authorization(auth_headers, role, expected, extra):
+    if extra:
+        expected = 403  # a tenant header outside the user's membership is refused for every role
     response = client.get(OVERVIEW, headers={**auth_headers(role), **extra})
     assert response.status_code == expected, response.text
 

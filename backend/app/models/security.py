@@ -7,10 +7,11 @@ import uuid
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, JSON, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import BaseModel
+from app.models.base import BaseModel, StringIdModel
+from app.models.types import StringUUID
 
 
-class Tenant(BaseModel):
+class Tenant(StringIdModel):
     """Multi-tenant isolation boundary entity."""
 
     __tablename__ = "tenants"
@@ -22,26 +23,26 @@ class Tenant(BaseModel):
     config: Mapped[Dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
 
 
-class Organization(BaseModel):
+class Organization(StringIdModel):
     """Team or client company organization within a tenant."""
 
     __tablename__ = "organizations"
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     org_type: Mapped[str] = mapped_column(String(50), default="INTERNAL", nullable=False)  # INTERNAL, CLIENT
     status: Mapped[str] = mapped_column(String(50), default="ACTIVE", nullable=False)
 
 
-class OrganizationMember(BaseModel):
+class OrganizationMember(StringIdModel):
     """User membership in an organization."""
 
     __tablename__ = "organization_members"
 
     organization_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
@@ -50,7 +51,7 @@ class OrganizationMember(BaseModel):
     status: Mapped[str] = mapped_column(String(50), default="ACTIVE", nullable=False)
 
 
-class UserCredential(BaseModel):
+class UserCredential(StringIdModel):
     """Encrypted/hashed credentials and password history."""
 
     __tablename__ = "user_credentials"
@@ -64,7 +65,7 @@ class UserCredential(BaseModel):
     locked_until: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
-class UserSession(BaseModel):
+class UserSession(StringIdModel):
     """Durable active user session with revocation support."""
 
     __tablename__ = "user_sessions"
@@ -73,7 +74,7 @@ class UserSession(BaseModel):
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
     ip_address: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
@@ -86,7 +87,7 @@ class UserSession(BaseModel):
     revocation_reason: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
 
 
-class UserMFAMethod(BaseModel):
+class UserMFAMethod(StringIdModel):
     """Configured MFA factor for a user."""
 
     __tablename__ = "user_mfa_methods"
@@ -100,7 +101,7 @@ class UserMFAMethod(BaseModel):
     last_used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
-class Role(BaseModel):
+class Role(StringIdModel):
     """Role definition entity."""
 
     __tablename__ = "roles"
@@ -111,7 +112,7 @@ class Role(BaseModel):
     is_internal: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
 
-class Permission(BaseModel):
+class Permission(StringIdModel):
     """Granular permission descriptor."""
 
     __tablename__ = "permissions"
@@ -123,20 +124,20 @@ class Permission(BaseModel):
     risk_level: Mapped[str] = mapped_column(String(50), default="LOW", nullable=False)
 
 
-class RolePermission(BaseModel):
+class RolePermission(StringIdModel):
     """Association between roles and permissions."""
 
     __tablename__ = "role_permissions"
 
     role_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("roles.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("roles.id", ondelete="CASCADE"), nullable=False, index=True
     )
     permission_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("permissions.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("permissions.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
 
-class UserRole(BaseModel):
+class UserRole(StringIdModel):
     """Assignment of a role to a user with optional scoping."""
 
     __tablename__ = "user_roles"
@@ -145,17 +146,17 @@ class UserRole(BaseModel):
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     role_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("roles.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("roles.id", ondelete="CASCADE"), nullable=False, index=True
     )
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     scope_type: Mapped[str] = mapped_column(String(50), default="GLOBAL", nullable=False)  # GLOBAL, PROJECT, ORG
     scope_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    assigned_by: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    assigned_by: Mapped[Optional[uuid.UUID]] = mapped_column(StringUUID(), nullable=True)
 
 
-class ProjectMembership(BaseModel):
+class ProjectMembership(StringIdModel):
     """Project-level access membership and role override."""
 
     __tablename__ = "project_memberships"
@@ -170,13 +171,13 @@ class ProjectMembership(BaseModel):
     status: Mapped[str] = mapped_column(String(50), default="ACTIVE", nullable=False)
 
 
-class ServiceAccount(BaseModel):
+class ServiceAccount(StringIdModel):
     """Non-human identity for workers and background infrastructure."""
 
     __tablename__ = "service_accounts"
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     name: Mapped[str] = mapped_column(String(150), unique=True, index=True, nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
@@ -189,14 +190,14 @@ class ServiceAccountPermission(BaseModel):
     __tablename__ = "service_account_permissions"
 
     service_account_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("service_accounts.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("service_accounts.id", ondelete="CASCADE"), nullable=False, index=True
     )
     permission_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("permissions.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("permissions.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
 
-class AgentIdentity(BaseModel):
+class AgentIdentity(StringIdModel):
     """Explicit identity record for an AI agent."""
 
     __tablename__ = "agent_identities"
@@ -207,39 +208,39 @@ class AgentIdentity(BaseModel):
     status: Mapped[str] = mapped_column(String(50), default="ACTIVE", nullable=False)
 
 
-class AgentPermissionAssignment(BaseModel):
+class AgentPermissionAssignment(StringIdModel):
     """Permissions explicitly bound to an AI agent identity."""
 
     __tablename__ = "agent_permission_assignments"
 
     agent_identity_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("agent_identities.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("agent_identities.id", ondelete="CASCADE"), nullable=False, index=True
     )
     permission: Mapped[str] = mapped_column(String(150), nullable=False)
 
 
-class APIClient(BaseModel):
+class APIClient(StringIdModel):
     """Registered external API integration client."""
 
     __tablename__ = "api_clients"
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     status: Mapped[str] = mapped_column(String(50), default="ACTIVE", nullable=False)
 
 
-class APIKey(BaseModel):
+class APIKey(StringIdModel):
     """Scoped API key with hashed secret for machine access."""
 
     __tablename__ = "api_keys"
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     api_client_id: Mapped[Optional[uuid.UUID]] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("api_clients.id", ondelete="CASCADE"), nullable=True, index=True
+        StringUUID(), ForeignKey("api_clients.id", ondelete="CASCADE"), nullable=True, index=True
     )
     user_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
@@ -265,7 +266,7 @@ class AuthorizationPolicy(BaseModel):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
 
-class SecurityEvent(BaseModel):
+class SecurityEvent(StringIdModel):
     """Immutable audit trail for all security, authentication, and authorization events."""
 
     __tablename__ = "security_events"

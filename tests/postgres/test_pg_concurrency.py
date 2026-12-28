@@ -26,6 +26,7 @@ from workers.tasks import qualification as qualification_task
 import app.models  # noqa: F401
 from app.core.database import lock_row, run_unit_of_work
 from app.core.exceptions import AppError
+from app.models.agent import AgentEvent, AgentRun
 from app.models.contract import Contract, ContractSection, ContractSignature, ContractVersion
 from app.models.estimate import ProjectEstimate
 from app.models.lead import Lead
@@ -79,6 +80,12 @@ def _idle_in_transaction(engine):
                 "AND pid <> pg_backend_pid() AND state LIKE 'idle in transaction%'"
             )
         )
+
+
+def _assert_unlocked(factory, model, key):
+    with factory() as db:
+        db.execute(select(model.id).where(model.id == key).with_for_update(nowait=True))
+        db.rollback()
 
 
 def _wait_until_blocked(engine, pid):
@@ -154,7 +161,7 @@ def test_server_is_postgresql_16(pg):
     engine, _ = pg
     with engine.connect() as connection:
         assert connection.scalar(text("SHOW server_version")).startswith("16")
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "071"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "072"
 
 
 def test_row_lock_makes_a_second_transaction_wait(pg):
@@ -291,6 +298,36 @@ def test_concurrent_qualification_writes_once(pg, monkeypatch):
     _one_winner(outcomes)
     assert idle == [0]
     assert _count(factory, LeadQualification) == 1
+    with factory() as db:
+        statuses = db.scalars(select(AgentRun.status)).all()
+        events = db.scalars(select(AgentEvent.event_type)).all()
+    assert len(statuses) == 2 and statuses.count("FAILED") == 1, statuses
+    assert events.count("AGENT_FAILED") == 1 and events.count("AGENT_COMPLETED") == 1, events
+    _assert_unlocked(factory, Lead, lead_id)
+    assert _idle_in_transaction(engine) == 0
+
+
+def test_qualification_failure_leaves_nothing_and_unlocks(pg, monkeypatch):
+    engine, factory = pg
+    with factory() as db:
+        _, lead_id, user_id = _base(db)
+    original = qualification_task.QualificationRepository.create_qualification
+
+    def fail_after_insert(session, data):
+        original(session, data)
+        raise RuntimeError("write failed")
+
+    monkeypatch.setattr(
+        qualification_task.QualificationRepository, "create_qualification", fail_after_insert
+    )
+
+    with factory() as db:
+        with pytest.raises(RuntimeError, match="write failed"):
+            asyncio.run(qualification_task.execute_qualification_task(db, lead_id, user_id))
+
+    assert _count(factory, LeadQualification) == 0
+    _assert_unlocked(factory, Lead, lead_id)
+    assert _idle_in_transaction(engine) == 0
 
 
 def test_concurrent_signature_is_refused(pg, monkeypatch):

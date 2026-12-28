@@ -248,11 +248,14 @@ jobs:
           PGOPTIONS: -c lock_timeout=20s
         run: pytest ../tests --ignore=../tests/postgres -q --tb=short --timeout=180 --junitxml=../pg-suite.xml
 
-      - name: Summarize results
+      # Separate steps: GitHub keeps only ten error annotations per step.
+      - name: Summarize concurrency results
         if: always()
-        run: |
-          python tests/postgres/summarize.py "PostgreSQL concurrency" pg-concurrency.xml
-          python tests/postgres/summarize.py "Full suite on PostgreSQL" pg-suite.xml
+        run: python tests/postgres/summarize.py "PostgreSQL concurrency" pg-concurrency.xml
+
+      - name: Summarize full suite results
+        if: always()
+        run: python tests/postgres/summarize.py "Full suite on PostgreSQL" pg-suite.xml
 
       - name: Remove PostgreSQL
         if: always()

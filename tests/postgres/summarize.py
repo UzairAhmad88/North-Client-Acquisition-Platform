@@ -32,7 +32,7 @@ totals = ", ".join(
 )
 ordered = sorted(groups.items(), key=lambda item: -len(item[1]))
 print(f"::notice title={label}::{totals}")
-for message, names in ordered[:8]:
+for message, names in ordered[:9]:
     text = f"{len(names)}x {message} | first: {names[0]}".replace("%", "%25")
     print(f"::error title={label}::{text}")
 

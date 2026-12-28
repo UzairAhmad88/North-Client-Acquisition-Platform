@@ -72,9 +72,11 @@ engine = create_engine(
 Session = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
-@event.listens_for(engine, "connect")
-def _fast_sqlite(connection, record):
-    connection.execute("PRAGMA synchronous=OFF")
+if engine.dialect.name == "sqlite":
+
+    @event.listens_for(engine, "connect")
+    def _fast_sqlite(connection, record):
+        connection.execute("PRAGMA synchronous=OFF")
 
 
 @pytest.fixture(scope="module", autouse=True)

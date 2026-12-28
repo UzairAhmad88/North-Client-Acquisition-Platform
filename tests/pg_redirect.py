@@ -15,6 +15,9 @@ import itertools
 import os
 
 import sqlalchemy
+from sqlalchemy.dialects import postgresql
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.schema import ForeignKeyConstraint
 
 _URL = os.environ["UZAII_PG_REDIRECT_URL"]
 _real_create_engine = sqlalchemy.create_engine
@@ -47,3 +50,19 @@ def create_engine(url, *args, **kwargs):
 
 
 sqlalchemy.create_engine = create_engine
+
+
+def _family(column) -> str:
+    return column.type.compile(postgresql.dialect()).split("(")[0]
+
+
+@compiles(ForeignKeyConstraint, "postgresql")
+def _skip_impossible_foreign_keys(constraint, compiler, **kwargs):
+    """Leave out foreign keys that PostgreSQL cannot create (column types differ).
+
+    These are model defects: ``verify_schema.py`` reports every one and fails the
+    job. Without this, ``create_all`` stops at the first and no test can run.
+    """
+    if any(_family(e.parent) != _family(e.column) for e in constraint.elements):
+        return None
+    return compiler.visit_foreign_key_constraint(constraint, **kwargs)

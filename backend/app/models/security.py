@@ -7,10 +7,11 @@ import uuid
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, JSON, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import BaseModel
+from app.models.base import BaseModel, StringIdModel
+from app.models.types import StringUUID
 
 
-class Tenant(BaseModel):
+class Tenant(StringIdModel):
     """Multi-tenant isolation boundary entity."""
 
     __tablename__ = "tenants"
@@ -28,7 +29,7 @@ class Organization(BaseModel):
     __tablename__ = "organizations"
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     org_type: Mapped[str] = mapped_column(String(50), default="INTERNAL", nullable=False)  # INTERNAL, CLIENT
@@ -73,7 +74,7 @@ class UserSession(BaseModel):
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
     ip_address: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
@@ -148,7 +149,7 @@ class UserRole(BaseModel):
         Uuid(as_uuid=True), ForeignKey("roles.id", ondelete="CASCADE"), nullable=False, index=True
     )
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     scope_type: Mapped[str] = mapped_column(String(50), default="GLOBAL", nullable=False)  # GLOBAL, PROJECT, ORG
     scope_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
@@ -176,7 +177,7 @@ class ServiceAccount(BaseModel):
     __tablename__ = "service_accounts"
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     name: Mapped[str] = mapped_column(String(150), unique=True, index=True, nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
@@ -224,7 +225,7 @@ class APIClient(BaseModel):
     __tablename__ = "api_clients"
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     status: Mapped[str] = mapped_column(String(50), default="ACTIVE", nullable=False)
@@ -236,7 +237,7 @@ class APIKey(BaseModel):
     __tablename__ = "api_keys"
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
+        StringUUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
     )
     api_client_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("api_clients.id", ondelete="CASCADE"), nullable=True, index=True

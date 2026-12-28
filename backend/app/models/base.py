@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 from sqlalchemy import DateTime, MetaData, Uuid
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from app.models.types import StringUUID
+
 naming_convention: dict[str, str] = {
     "ix": "ix_%(column_0_label)s",
     "uq": "uq_%(table_name)s_%(column_0_name)s",
@@ -44,3 +46,16 @@ class TimestampMixin:
 
 class BaseModel(Base, UUIDMixin, TimestampMixin):
     __abstract__ = True
+
+
+class StringIdModel(BaseModel):
+    """A ``BaseModel`` whose table has a text id (see ``StringUUID``)."""
+
+    __abstract__ = True
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        StringUUID(),
+        primary_key=True,
+        default=uuid.uuid4,
+        sort_order=-100,
+    )

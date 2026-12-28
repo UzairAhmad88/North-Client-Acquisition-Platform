@@ -43,13 +43,16 @@ def test_072_fills_existing_rows_and_is_reversible(pg):  # noqa: F811
     with factory() as db:
         run = AgentRun(workflow_id="w", task_id="t", agent_run_id="r", agent_name="a")
         db.add(run)
-        db.commit()
+        # Flush, not commit: re-reading the run would load its events, which at 071
+        # lack the columns the model selects.
+        db.flush()
+        run_id = run.id
         db.execute(
             text(
                 "INSERT INTO agent_events (id, agent_run_id, event_type, message, payload, "
                 "timestamp) VALUES (:id, :run, 'OLD', 'kept', '{}', :at)"
             ),
-            {"id": uuid.uuid4(), "run": run.id, "at": happened},
+            {"id": uuid.uuid4(), "run": run_id, "at": happened},
         )
         db.execute(
             text(

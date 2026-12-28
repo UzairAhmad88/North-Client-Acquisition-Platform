@@ -102,7 +102,7 @@ def test_tenant_round_trips_by_uuid():
             db.commit()
 
 
-@pytest.mark.parametrize("tenant_id", ["not-a-uuid", "", str(uuid.uuid4())])
+@pytest.mark.parametrize("tenant_id", ["not-a-uuid", "", "00000000-0000-4000-8000-000000000000"])
 def test_unknown_or_invalid_tenant_id_finds_nothing(tenant_id):
     with SessionLocal() as db:
         assert SecurityRepository(db).get_tenant_by_id(tenant_id) is None

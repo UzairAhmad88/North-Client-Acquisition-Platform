@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 class UserInviteRequest(BaseModel):
     email: EmailStr
     full_name: str
-    role: str = "DEVELOPER"
+    role: str = "MEMBER"
     tenant_id: Optional[str] = None
 
 

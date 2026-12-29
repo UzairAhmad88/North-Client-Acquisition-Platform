@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { Lock, Shield, Check, Search, Filter, AlertCircle } from 'lucide-react';
 import { securityApi, SystemRoleItem, SystemPermissionItem } from '@/lib/api/security';
+import { describeApiError } from '@/lib/api/errors';
+import SecurityNotice from './SecurityNotice';
 
 export default function RoleManagement() {
   const [roles, setRoles] = useState<SystemRoleItem[]>([]);
@@ -10,6 +12,7 @@ export default function RoleManagement() {
   const [selectedRole, setSelectedRole] = useState<string>('DEVELOPER');
   const [loading, setLoading] = useState<boolean>(true);
   const [searchFilter, setSearchFilter] = useState<string>('');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -22,7 +25,7 @@ export default function RoleManagement() {
         if (rolesRes) setRoles(rolesRes);
         if (permsRes) setPermissions(permsRes);
       } catch (err) {
-        console.error('Failed to load roles and permissions', err);
+        setLoadError(describeApiError(err, 'load roles and permissions'));
       } finally {
         setLoading(false);
       }
@@ -39,6 +42,9 @@ export default function RoleManagement() {
       p.resource.toLowerCase().includes(searchFilter.toLowerCase()) ||
       p.description.toLowerCase().includes(searchFilter.toLowerCase())
   );
+
+  // Without the data the panel would claim a role and boundary it does not know.
+  if (loadError) return <SecurityNotice message={loadError} />;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

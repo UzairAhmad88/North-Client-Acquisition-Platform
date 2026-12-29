@@ -6,7 +6,7 @@ import uuid
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_active_user, get_db, get_security_context, require_permission, require_role
+from app.api.deps import get_current_active_user, get_db, get_security_context, require_default_tenant, require_permission, require_role
 from app.models.user import User
 from app.schemas.common import DataResponse
 from app.schemas.security import (
@@ -35,8 +35,11 @@ from app.services.security import SecurityService
 router = APIRouter(prefix="/security", tags=["Security & Identity"])
 
 
+# Users, API keys, metrics and audit events are platform-wide data: default tenant only.
+PLATFORM_ONLY = [Depends(require_default_tenant)]
+
 # 1. User Directory & Identity Management
-@router.get("/users", response_model=DataResponse[List[UserProfileResponse]])
+@router.get("/users", response_model=DataResponse[List[UserProfileResponse]], dependencies=PLATFORM_ONLY)
 def list_users(
     db: Session = Depends(get_db),
     security_ctx: SecurityContext = Depends(require_permission("user.read")),
@@ -47,7 +50,7 @@ def list_users(
     return DataResponse(data=users)
 
 
-@router.post("/users/invite", response_model=DataResponse[UserProfileResponse], status_code=status.HTTP_201_CREATED)
+@router.post("/users/invite", response_model=DataResponse[UserProfileResponse], status_code=status.HTTP_201_CREATED, dependencies=PLATFORM_ONLY)
 def invite_user(
     req: UserInviteRequest,
     db: Session = Depends(get_db),
@@ -55,11 +58,11 @@ def invite_user(
 ):
     """Invite a new internal team or client user."""
     service = SecurityService(db)
-    user = service.invite_user(req, inviter_id=security_ctx.principal.id)
+    user = service.invite_user(req, inviter=security_ctx)
     return DataResponse(data=user)
 
 
-@router.post("/users/{user_id}/suspend", response_model=DataResponse[UserProfileResponse])
+@router.post("/users/{user_id}/suspend", response_model=DataResponse[UserProfileResponse], dependencies=PLATFORM_ONLY)
 def suspend_user(
     user_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -67,11 +70,11 @@ def suspend_user(
 ):
     """Suspend user account and revoke all active sessions immediately."""
     service = SecurityService(db)
-    user = service.suspend_user(user_id, actor_id=security_ctx.principal.id)
+    user = service.suspend_user(user_id, actor=security_ctx)
     return DataResponse(data=user)
 
 
-@router.post("/users/{user_id}/activate", response_model=DataResponse[UserProfileResponse])
+@router.post("/users/{user_id}/activate", response_model=DataResponse[UserProfileResponse], dependencies=PLATFORM_ONLY)
 def activate_user(
     user_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -79,7 +82,7 @@ def activate_user(
 ):
     """Reactivate suspended user account."""
     service = SecurityService(db)
-    user = service.activate_user(user_id, actor_id=security_ctx.principal.id)
+    user = service.activate_user(user_id, actor=security_ctx)
     return DataResponse(data=user)
 
 
@@ -185,7 +188,7 @@ def verify_step_up(
 
 
 # 5. API Keys
-@router.get("/api-keys", response_model=DataResponse[List[APIKeyResponse]])
+@router.get("/api-keys", response_model=DataResponse[List[APIKeyResponse]], dependencies=PLATFORM_ONLY)
 def list_api_keys(
     db: Session = Depends(get_db),
     security_ctx: SecurityContext = Depends(require_permission("api_key.manage")),
@@ -196,7 +199,7 @@ def list_api_keys(
     return DataResponse(data=keys)
 
 
-@router.post("/api-keys", response_model=DataResponse[APIKeyCreatedResponse], status_code=status.HTTP_201_CREATED)
+@router.post("/api-keys", response_model=DataResponse[APIKeyCreatedResponse], status_code=status.HTTP_201_CREATED, dependencies=PLATFORM_ONLY)
 def create_api_key(
     req: APIKeyCreateRequest,
     db: Session = Depends(get_db),
@@ -204,11 +207,11 @@ def create_api_key(
 ):
     """Generate a scoped API key."""
     service = SecurityService(db)
-    created = service.create_api_key(uuid.UUID(security_ctx.principal.id), req)
+    created = service.create_api_key(security_ctx, req)
     return DataResponse(data=created)
 
 
-@router.delete("/api-keys/{key_id}", response_model=DataResponse[dict])
+@router.delete("/api-keys/{key_id}", response_model=DataResponse[dict], dependencies=PLATFORM_ONLY)
 def revoke_api_key(
     key_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -216,12 +219,12 @@ def revoke_api_key(
 ):
     """Revoke an active API key."""
     service = SecurityService(db)
-    success = service.revoke_api_key(key_id, actor_id=security_ctx.principal.id)
+    success = service.revoke_api_key(key_id, actor=security_ctx)
     return DataResponse(data={"revoked": success})
 
 
 # 6. Security Metrics & Audit Logs
-@router.get("/metrics", response_model=DataResponse[SecurityMetricsResponse])
+@router.get("/metrics", response_model=DataResponse[SecurityMetricsResponse], dependencies=PLATFORM_ONLY)
 def get_security_metrics(
     db: Session = Depends(get_db),
     security_ctx: SecurityContext = Depends(require_permission("security.audit_read")),
@@ -232,7 +235,7 @@ def get_security_metrics(
     return DataResponse(data=metrics)
 
 
-@router.get("/events", response_model=DataResponse[List[SecurityEventResponse]])
+@router.get("/events", response_model=DataResponse[List[SecurityEventResponse]], dependencies=PLATFORM_ONLY)
 def list_security_events(
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db),

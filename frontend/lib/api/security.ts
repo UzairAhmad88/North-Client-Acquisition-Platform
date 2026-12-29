@@ -1,4 +1,4 @@
-import { api } from './client';
+import { api, type ApiRequestOptions } from './client';
 
 export interface UserProfile {
   id: string;
@@ -92,54 +92,58 @@ export interface MFASetupData {
   qr_code_uri: string;
 }
 
+/** The base URL already ends in /api/v1, and the backend wraps every result in { data }. */
+const call = async <T>(path: string, options?: ApiRequestOptions): Promise<T> =>
+  (await api<{ data: T }>(`/security${path}`, options)).data;
+
 export const securityApi = {
   // Users
-  listUsers: () => api<UserProfile[]>('/api/v1/security/users'),
+  listUsers: () => call<UserProfile[]>('/users'),
   inviteUser: (data: { email: string; full_name: string; role: string }) =>
-    api<UserProfile>('/api/v1/security/users/invite', {
+    call<UserProfile>('/users/invite', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
   suspendUser: (userId: string) =>
-    api<UserProfile>(`/api/v1/security/users/${userId}/suspend`, { method: 'POST' }),
+    call<UserProfile>(`/users/${userId}/suspend`, { method: 'POST' }),
   activateUser: (userId: string) =>
-    api<UserProfile>(`/api/v1/security/users/${userId}/activate`, { method: 'POST' }),
+    call<UserProfile>(`/users/${userId}/activate`, { method: 'POST' }),
 
   // Sessions
-  listSessions: () => api<UserSession[]>('/api/v1/security/sessions'),
+  listSessions: () => call<UserSession[]>('/sessions'),
   revokeSession: (sessionId: string) =>
-    api<{ revoked: boolean }>('/api/v1/security/sessions/revoke', {
+    call<{ revoked: boolean }>('/sessions/revoke', {
       method: 'POST',
       body: JSON.stringify({ session_id: sessionId }),
     }),
   revokeAllSessions: () =>
-    api<{ revoked_count: number }>('/api/v1/security/sessions/revoke-all', { method: 'POST' }),
+    call<{ revoked_count: number }>('/sessions/revoke-all', { method: 'POST' }),
 
   // Roles & Permissions
-  listRoles: () => api<SystemRoleItem[]>('/api/v1/security/roles'),
-  listPermissions: () => api<SystemPermissionItem[]>('/api/v1/security/permissions'),
+  listRoles: () => call<SystemRoleItem[]>('/roles'),
+  listPermissions: () => call<SystemPermissionItem[]>('/permissions'),
 
   // MFA
-  setupMFA: () => api<MFASetupData>('/api/v1/security/mfa/setup', { method: 'POST' }),
+  setupMFA: () => call<MFASetupData>('/mfa/setup', { method: 'POST' }),
   stepUpAuth: (data: { password: string }) =>
-    api<{ step_up_token: string; expires_in_minutes: number }>('/api/v1/security/step-up', {
+    call<{ step_up_token: string; expires_in_minutes: number }>('/step-up', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
 
   // API Keys
-  listAPIKeys: () => api<APIKeyItem[]>('/api/v1/security/api-keys'),
+  listAPIKeys: () => call<APIKeyItem[]>('/api-keys'),
   createAPIKey: (data: { name: string; scopes: string[]; expires_in_days?: number }) =>
-    api<APIKeyCreatedResponse>('/api/v1/security/api-keys', {
+    call<APIKeyCreatedResponse>('/api-keys', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
   revokeAPIKey: (keyId: string) =>
-    api<{ revoked: boolean }>(`/api/v1/security/api-keys/${keyId}`, { method: 'DELETE' }),
+    call<{ revoked: boolean }>(`/api-keys/${keyId}`, { method: 'DELETE' }),
 
   // Security Metrics & Audit
-  getMetrics: () => api<SecurityMetrics>('/api/v1/security/metrics'),
+  getMetrics: () => call<SecurityMetrics>('/metrics'),
   listEvents: (limit: number = 50) =>
-    api<SecurityEventItem[]>(`/api/v1/security/events?limit=${limit}`),
+    call<SecurityEventItem[]>(`/events?limit=${limit}`),
 };
 

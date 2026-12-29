@@ -17,7 +17,7 @@ from app.administration.base import (
     RolloutType,
 )
 from app.administration.service import PlatformAdministrationService
-from app.api.deps import get_current_active_user, require_role
+from app.api.deps import get_current_active_user, require_default_tenant, require_role
 from app.models.user import User
 from app.schemas.administration import (
     AdminOverviewResponse,
@@ -39,7 +39,7 @@ from app.schemas.administration import (
 router = APIRouter(
     prefix="/administration",
     tags=["Platform Administration & Control Center"],
-    dependencies=[Depends(require_role("ADMIN"))],
+    dependencies=[Depends(require_role("ADMIN")), Depends(require_default_tenant)],
 )
 _admin_service = PlatformAdministrationService()
 

@@ -186,3 +186,10 @@ ROLE_PERMISSIONS_MAP: Dict[str, Set[str]] = {
 def get_role_permissions(role_name: str) -> Set[str]:
     """Retrieve the set of permissions granted to a role."""
     return ROLE_PERMISSIONS_MAP.get(role_name, set()).copy()
+
+
+# The approved tenant roles, and the only ones an invitation can carry. OWNER is the platform role: only the bootstrap script creates it.
+TENANT_ROLES = frozenset({"ADMIN", "MEMBER", "FINANCE"})
+
+# Roles inside a client account. They carry no platform or tenant authority.
+CLIENT_ACCOUNT_ROLES = frozenset(r.value for r in SystemRole if r.value.startswith("CLIENT_"))

@@ -3,24 +3,30 @@
 import React, { useState, useEffect } from 'react';
 import { Key, Plus, Copy, Check, Trash2, RefreshCw, AlertTriangle } from 'lucide-react';
 import { securityApi, APIKeyItem, APIKeyCreatedResponse } from '@/lib/api/security';
+import { describeApiError } from '@/lib/api/errors';
+import SecurityNotice from './SecurityNotice';
 
 export default function APIKeyManager() {
   const [keys, setKeys] = useState<APIKeyItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [keyName, setKeyName] = useState<string>('');
-  const [selectedScopes, setSelectedScopes] = useState<string[]>(['leads.read', 'projects.read']);
+  const [selectedScopes, setSelectedScopes] = useState<string[]>(['lead.read', 'project.read']);
   const [createdSecret, setCreatedSecret] = useState<APIKeyCreatedResponse | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [revokeError, setRevokeError] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   const availableScopes = [
-    'leads.read',
-    'leads.write',
-    'projects.read',
-    'projects.write',
+    'lead.read',
+    'lead.create',
+    'lead.update',
+    'project.read',
+    'project.create',
+    'project.update',
     'analytics.read',
-    'webhooks.write',
     'research.run',
   ];
 
@@ -31,8 +37,9 @@ export default function APIKeyManager() {
       if (res) {
         setKeys(res);
       }
+      setLoadError(null);
     } catch (err) {
-      console.error('Failed to load API keys', err);
+      setLoadError(describeApiError(err, 'load API keys'));
     } finally {
       setLoading(false);
     }
@@ -47,6 +54,7 @@ export default function APIKeyManager() {
     if (!keyName) return;
     try {
       setSubmitting(true);
+      setCreateError(null);
       const res = await securityApi.createAPIKey({
         name: keyName,
         scopes: selectedScopes,
@@ -56,7 +64,7 @@ export default function APIKeyManager() {
       }
       fetchKeys();
     } catch (err) {
-      console.error('Failed to create API key', err);
+      setCreateError(describeApiError(err, 'create the API key'));
     } finally {
       setSubmitting(false);
     }
@@ -64,10 +72,12 @@ export default function APIKeyManager() {
 
   const handleRevoke = async (keyId: string) => {
     try {
-      await securityApi.revokeAPIKey(keyId);
+      setRevokeError(null);
+      const { revoked } = await securityApi.revokeAPIKey(keyId);
+      if (!revoked) throw { status: 404 }; // the backend answers 200 for a key it does not have
       fetchKeys();
     } catch (err) {
-      console.error('Failed to revoke API key', err);
+      setRevokeError(describeApiError(err, 'revoke the API key'));
     }
   };
 
@@ -79,10 +89,10 @@ export default function APIKeyManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-lg font-bold text-white">Machine-to-Machine API Keys</h3>
-          <p className="text-xs text-slate-400">
+          <h3 className="text-lg font-bold text-slate-900">Machine-to-Machine API Keys</h3>
+          <p className="text-xs text-slate-500">
             Scoped access credentials for background workers, integrations, and automated pipelines.
           </p>
         </div>
@@ -91,42 +101,50 @@ export default function APIKeyManager() {
           onClick={() => {
             setCreatedSecret(null);
             setKeyName('');
+            setCreateError(null);
             setIsModalOpen(true);
           }}
-          className="flex items-center space-x-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-medium transition-colors shadow-lg shadow-emerald-900/20"
+          className="flex items-center space-x-2 self-start px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-medium transition-colors shadow-lg shadow-emerald-900/20"
         >
           <Plus className="w-4 h-4" />
           <span>Generate API Key</span>
         </button>
       </div>
 
+      <SecurityNotice message={loadError} />
+      <SecurityNotice message={revokeError} />
+
       {/* Keys List */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
         <table className="w-full text-left text-sm text-slate-300">
           <thead className="bg-slate-950/60 text-slate-400 text-xs uppercase font-semibold border-b border-slate-800">
             <tr>
-              <th className="px-6 py-4">Key Name & Prefix</th>
-              <th className="px-6 py-4">Granted Scopes</th>
-              <th className="px-6 py-4">Status</th>
-              <th className="px-6 py-4">Created Date</th>
-              <th className="px-6 py-4 text-right">Actions</th>
+              <th className="px-4 lg:px-6 py-4">Key Name & Prefix</th>
+              <th className="hidden lg:table-cell px-4 lg:px-6 py-4">Granted Scopes</th>
+              <th className="px-4 lg:px-6 py-4">Status</th>
+              <th className="hidden xl:table-cell px-4 lg:px-6 py-4">Created Date</th>
+              <th className="px-4 lg:px-6 py-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/60">
             {keys.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-6 py-8 text-center text-slate-500">
-                  {loading ? 'Loading API keys...' : 'No API keys configured yet.'}
+                  {loading
+                    ? 'Loading API keys...'
+                    : loadError
+                      ? 'API keys could not be loaded.'
+                      : 'No API keys configured yet.'}
                 </td>
               </tr>
             ) : (
               keys.map((k) => (
                 <tr key={k.id} className="hover:bg-slate-800/30 transition-colors">
-                  <td className="px-6 py-4">
-                    <div className="font-medium text-white">{k.name}</div>
+                  <td className="px-4 lg:px-6 py-4">
+                    <div className="font-medium text-white break-words">{k.name}</div>
                     <div className="text-xs font-mono text-slate-400 mt-0.5">{k.key_prefix}...</div>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="hidden lg:table-cell px-4 lg:px-6 py-4">
                     <div className="flex flex-wrap gap-1">
                       {k.scopes.map((s) => (
                         <span
@@ -138,7 +156,7 @@ export default function APIKeyManager() {
                       ))}
                     </div>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-4 lg:px-6 py-4">
                     {!k.is_revoked ? (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400">
                         Active
@@ -149,10 +167,10 @@ export default function APIKeyManager() {
                       </span>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-xs text-slate-400">
+                  <td className="hidden xl:table-cell px-4 lg:px-6 py-4 text-xs text-slate-400">
                     {new Date(k.created_at).toLocaleDateString()}
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-4 lg:px-6 py-4 text-right">
                     {!k.is_revoked && (
                       <button
                         onClick={() => handleRevoke(k.id)}
@@ -177,6 +195,7 @@ export default function APIKeyManager() {
             {!createdSecret ? (
               <>
                 <h3 className="text-lg font-bold text-white">Create New API Key</h3>
+                <SecurityNotice message={createError} />
                 <form onSubmit={handleCreate} className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">

@@ -14,7 +14,7 @@ from app.schemas.contract import (
     ContractDetailSchema,
     ContractResponseSchema,
 )
-from app.services.contract import ContractService
+from app.services.contract import ConcurrentModificationError, ContractService
 
 router = APIRouter(prefix="/contracts", tags=["Contracts & Scope Commitment"])
 
@@ -72,6 +72,8 @@ async def generate_contract(
     """Trigger ContractAgent section composition, completeness scoring, and discrepancy detection."""
     try:
         return await ContractService.generate_contract(db, id)
+    except ConcurrentModificationError as e:
+        raise HTTPException(status_code=409, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 

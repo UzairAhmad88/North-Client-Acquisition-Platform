@@ -26,7 +26,9 @@ async def check_risk(
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid artifact_id format")
 
-    assessment = await RiskService.evaluate_outreach_draft(db, draft_id)
+    assessment = await RiskService.evaluate_outreach_draft(
+        db, draft_id, isolated=True
+    )
     return DataResponse(data=RiskAssessmentResponse.model_validate(assessment))
 
 

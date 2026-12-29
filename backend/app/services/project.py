@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 
 from app.models.contract import Contract, ContractBaseline
 from app.models.project import (
@@ -28,12 +28,12 @@ from agents.core.risk.evaluator import SemanticRiskEvaluator
 class ProjectService:
     """Service layer enforcing execution boundaries, health rules, and lifecycle transitions."""
 
-    def __init__(self, db: AsyncSession):
+    def __init__(self, db: Session):
         self.db = db
         self.repo = ProjectRepository(db)
         self.risk_evaluator = SemanticRiskEvaluator()
 
-    async def initialize_project_from_contract(
+    def initialize_project_from_contract(
         self,
         contract: Contract,
         baseline: ContractBaseline,
@@ -59,7 +59,7 @@ class ProjectService:
             total_actual_hours=0.0,
         )
 
-        project = await self.repo.create_project(project)
+        project = self.repo.create_project(project)
 
         # Automatically assign owner as member
         if owner_id:
@@ -70,13 +70,13 @@ class ProjectService:
                 is_active=True,
             )
             self.db.add(member)
-            await self.db.flush()
+            self.db.flush()
 
         return project
 
-    async def transition_project_status(self, project_id: uuid.UUID, new_status: str) -> Project:
+    def transition_project_status(self, project_id: uuid.UUID, new_status: str) -> Project:
         """Enforce valid project lifecycle state machine transitions."""
-        project = await self.repo.get_project_by_id(project_id)
+        project = self.repo.get_project_by_id(project_id)
         if not project:
             raise ValueError(f"Project with ID '{project_id}' not found.")
 
@@ -106,10 +106,10 @@ class ProjectService:
             project.progress_percent = 100.0
 
         project.version += 1
-        await self.db.flush()
+        self.db.flush()
         return project
 
-    async def add_task(
+    def add_task(
         self,
         project_id: uuid.UUID,
         name: str,
@@ -123,7 +123,7 @@ class ProjectService:
         created_by_id: Optional[uuid.UUID] = None,
     ) -> ProjectTask:
         """Create a new WBS task or subtask."""
-        project = await self.repo.get_project_by_id(project_id)
+        project = self.repo.get_project_by_id(project_id)
         if not project:
             raise ValueError(f"Project with ID '{project_id}' not found.")
 
@@ -147,15 +147,15 @@ class ProjectService:
             progress_percent=0.0,
         )
 
-        task = await self.repo.create_task(task)
-        await self._recalculate_project_metrics(project_id)
+        task = self.repo.create_task(task)
+        self._recalculate_project_metrics(project_id)
         return task
 
-    async def update_task_status(
+    def update_task_status(
         self, task_id: uuid.UUID, new_status: str, progress_percent: Optional[float] = None, blocked_reason: Optional[str] = None
     ) -> ProjectTask:
         """Update task status and trigger progress rollup."""
-        task = await self.repo.get_task_by_id(task_id)
+        task = self.repo.get_task_by_id(task_id)
         if not task:
             raise ValueError(f"Task with ID '{task_id}' not found.")
 
@@ -178,21 +178,21 @@ class ProjectService:
             task.blocked_reason = None
 
         task.version += 1
-        await self.db.flush()
+        self.db.flush()
 
         # Recalculate parent task progress if subtask
         if task.parent_task_id:
-            await self._recalculate_parent_task(task.parent_task_id)
+            self._recalculate_parent_task(task.parent_task_id)
 
-        await self._recalculate_project_metrics(task.project_id)
-        await self.evaluate_project_health(task.project_id)
+        self._recalculate_project_metrics(task.project_id)
+        self.evaluate_project_health(task.project_id)
         return task
 
-    async def add_task_dependency(
+    def add_task_dependency(
         self, project_id: uuid.UUID, predecessor_id: uuid.UUID, successor_id: uuid.UUID
     ) -> TaskDependency:
         """Add task dependency with circular graph check."""
-        is_circular = await self.repo.check_circular_dependency(project_id, predecessor_id, successor_id)
+        is_circular = self.repo.check_circular_dependency(project_id, predecessor_id, successor_id)
         if is_circular:
             raise ValueError("Circular dependency graph detected. Cannot link task dependency.")
 
@@ -202,18 +202,18 @@ class ProjectService:
             successor_task_id=successor_id,
             dependency_type="FINISH_TO_START",
         )
-        dep = await self.repo.create_task_dependency(dep)
+        dep = self.repo.create_task_dependency(dep)
 
         # Update successor dependency status if predecessor is not completed
-        pred_task = await self.repo.get_task_by_id(predecessor_id)
-        succ_task = await self.repo.get_task_by_id(successor_id)
+        pred_task = self.repo.get_task_by_id(predecessor_id)
+        succ_task = self.repo.get_task_by_id(successor_id)
         if pred_task and succ_task and pred_task.status != "COMPLETED":
             succ_task.dependency_status = "BLOCKED_BY_PREDECESSOR"
-            await self.db.flush()
+            self.db.flush()
 
         return dep
 
-    async def log_effort(
+    def log_effort(
         self,
         project_id: uuid.UUID,
         task_id: uuid.UUID,
@@ -225,7 +225,7 @@ class ProjectService:
         if hours <= 0:
             raise ValueError("Effort hours must be greater than zero.")
 
-        task = await self.repo.get_task_by_id(task_id)
+        task = self.repo.get_task_by_id(task_id)
         if not task:
             raise ValueError(f"Task with ID '{task_id}' not found.")
 
@@ -239,17 +239,17 @@ class ProjectService:
             source="MANUAL",
         )
 
-        entry = await self.repo.create_effort_entry(entry)
+        entry = self.repo.create_effort_entry(entry)
         task.actual_hours += hours
-        await self.db.flush()
+        self.db.flush()
 
-        await self._recalculate_project_metrics(project_id)
-        await self.evaluate_project_health(project_id)
+        self._recalculate_project_metrics(project_id)
+        self.evaluate_project_health(project_id)
         return entry
 
-    async def evaluate_project_health(self, project_id: uuid.UUID) -> ProjectHealthSnapshot:
+    def evaluate_project_health(self, project_id: uuid.UUID) -> ProjectHealthSnapshot:
         """Evaluate deterministic health rules engine."""
-        project = await self.repo.get_project_by_id(project_id)
+        project = self.repo.get_project_by_id(project_id)
         if not project:
             raise ValueError(f"Project with ID '{project_id}' not found.")
 
@@ -296,7 +296,7 @@ class ProjectService:
             reasons.append("All delivery milestones, tasks, and client dependencies are on schedule.")
 
         project.health = health
-        await self.db.flush()
+        self.db.flush()
 
         snapshot = ProjectHealthSnapshot(
             project_id=project.id,
@@ -309,11 +309,11 @@ class ProjectService:
             unresolved_blocker_count=len(blockers),
         )
 
-        return await self.repo.create_health_snapshot(snapshot)
+        return self.repo.create_health_snapshot(snapshot)
 
-    async def _recalculate_parent_task(self, parent_id: uuid.UUID) -> None:
+    def _recalculate_parent_task(self, parent_id: uuid.UUID) -> None:
         """Recalculate parent task progress based on subtasks."""
-        parent = await self.repo.get_task_by_id(parent_id)
+        parent = self.repo.get_task_by_id(parent_id)
         if not parent or not parent.subtasks:
             return
 
@@ -322,11 +322,11 @@ class ProjectService:
         parent.progress_percent = round(subtask_progress_sum / total_subtasks, 2)
         if parent.progress_percent >= 100.0:
             parent.status = "COMPLETED"
-        await self.db.flush()
+        self.db.flush()
 
-    async def _recalculate_project_metrics(self, project_id: uuid.UUID) -> None:
+    def _recalculate_project_metrics(self, project_id: uuid.UUID) -> None:
         """Recalculate overall project progress, total estimated hours, and total actual hours."""
-        project = await self.repo.get_project_by_id(project_id)
+        project = self.repo.get_project_by_id(project_id)
         if not project or not project.tasks:
             return
 
@@ -344,4 +344,4 @@ class ProjectService:
         project.total_estimated_hours = total_est
         project.total_actual_hours = total_act
         project.progress_percent = round(overall_pct, 2)
-        await self.db.flush()
+        self.db.flush()

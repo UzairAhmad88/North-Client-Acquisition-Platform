@@ -1,13 +1,28 @@
 import asyncio
 import uuid
+from functools import partial
 from typing import Optional
 from sqlalchemy.orm import Session
 
 import agents.qualification  # Ensures QualificationAgent is registered
 from agents.core.registry import global_registry
+from app.core.database import run_external_step
+from app.core.exceptions import AppError
 from app.models.lead import Lead
 from app.repositories.qualification import QualificationRepository
 from app.services.agents import AgentRunRepository, AgentRuntimeService
+
+
+def _lead_state(db: Session, lead_id: uuid.UUID) -> dict:
+    """What a qualification decision is based on, for revalidation."""
+    lead = db.query(Lead).filter(Lead.id == lead_id).first()
+    if not lead:
+        raise AppError(code="LEAD_NOT_FOUND", message="Lead not found", status_code=404)
+    return {
+        "lead": str(lead.updated_at),
+        "business": str(lead.business.updated_at) if lead.business else None,
+        "status": lead.qualification_status,
+    }
 
 
 async def execute_qualification_task(
@@ -31,6 +46,7 @@ async def execute_qualification_task(
         input_data={"lead_id": str(lead.id), "business_id": str(lead.business_id)},
     )
 
+    run_id = run.id
     try:
         # Build least-privilege agent context
         context = runtime_service.build_context(
@@ -42,55 +58,69 @@ async def execute_qualification_task(
             lead_id=lead.id,
         )
 
-        # Run Qualification Agent
+        # Run Qualification Agent with no transaction open, then revalidate and write
         agent = global_registry.get("qualification_agent")
-        result = await agent.run(context)
 
-        # 2. Persist LeadQualification record
-        qual_res = result.result
-        qual_data = {
-            "lead_id": lead.id,
-            "business_id": lead.business_id,
-            "user_id": user_id,
-            "agent_run_id": run.id,
-            "decision": qual_res.get("decision", "INSUFFICIENT_DATA"),
-            "confidence": qual_res.get("confidence", "MEDIUM"),
-            "summary": qual_res.get("summary", ""),
-            "factors": qual_res.get("factors", []),
-            "reasons": qual_res.get("reasons", []),
-            "evidence": qual_res.get("evidence", []),
-            "risks": qual_res.get("risks", []),
-            "missing_information": qual_res.get("missing_information", []),
-            "limitations": qual_res.get("limitations", []),
-            "outreach_readiness": qual_res.get("outreach_readiness", "NOT_READY"),
-            "recommended_internal_action": qual_res.get("recommended_internal_action"),
-            "qualification_version": "1.0",
-        }
+        async def call(_data: dict):
+            return await agent.run(context)
 
-        qual = QualificationRepository.create_qualification(db, qual_data)
+        decisions: list = []
 
-        # Update lead qualification_status field
-        lead.qualification_status = qual.decision
-        db.commit()
+        def write(session: Session, result) -> None:
+            lead = session.query(Lead).filter(Lead.id == lead_id).first()
+            qual_res = result.result
+            qual_data = {
+                "lead_id": lead_id,
+                "business_id": lead.business_id,
+                "user_id": user_id,
+                "agent_run_id": run_id,
+                "decision": qual_res.get("decision", "INSUFFICIENT_DATA"),
+                "confidence": qual_res.get("confidence", "MEDIUM"),
+                "summary": qual_res.get("summary", ""),
+                "factors": qual_res.get("factors", []),
+                "reasons": qual_res.get("reasons", []),
+                "evidence": qual_res.get("evidence", []),
+                "risks": qual_res.get("risks", []),
+                "missing_information": qual_res.get("missing_information", []),
+                "limitations": qual_res.get("limitations", []),
+                "outreach_readiness": qual_res.get("outreach_readiness", "NOT_READY"),
+                "recommended_internal_action": qual_res.get("recommended_internal_action"),
+                "qualification_version": "1.0",
+            }
+
+            qual = QualificationRepository.create_qualification(session, qual_data)
+
+            # Update lead qualification_status field
+            lead.qualification_status = qual.decision
+            session.commit()
+            decisions.append(qual.decision)
+
+        _, result = await run_external_step(
+            db,
+            read=partial(_lead_state, lead_id=lead_id),
+            call=call,
+            lock=(Lead, lead_id),
+            write=write,
+        )
 
         # Update Agent Run completion status
         AgentRunRepository.update_run_status(
             db,
-            run.id,
+            run_id,
             status=result.status,
             output_summary=result.result,
             confidence=result.confidence,
         )
         AgentRunRepository.record_event(
-            db, run.id, "AGENT_COMPLETED", f"Qualification Agent finished with decision {qual.decision}."
+            db, run_id, "AGENT_COMPLETED", f"Qualification Agent finished with decision {decisions[0]}."
         )
 
     except Exception as e:
         AgentRunRepository.update_run_status(
-            db, run.id, status="FAILED", error_message=str(e)
+            db, run_id, status="FAILED", error_message=str(e)
         )
         AgentRunRepository.record_event(
-            db, run.id, "AGENT_FAILED", f"Qualification Agent failed: {str(e)}"
+            db, run_id, "AGENT_FAILED", f"Qualification Agent failed: {str(e)}"
         )
         raise e
 

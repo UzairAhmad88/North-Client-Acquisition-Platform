@@ -4,7 +4,7 @@ import hashlib
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 
 from app.models.project import Project
 from app.models.support import (
@@ -34,7 +34,7 @@ from agents.support.warranty_evaluator import WarrantyEvaluatorEngine
 class SupportService:
     """Business logic for Support Requests, Warranty Governance, Incident Response, Maintenance, SLAs, and Client Success."""
 
-    def __init__(self, session: AsyncSession):
+    def __init__(self, session: Session):
         self.session = session
         self.repo = SupportRepository(session)
         self.project_repo = ProjectRepository(session)
@@ -46,7 +46,7 @@ class SupportService:
         self.opportunity_detector = OpportunityDetectorEngine()
 
     # --- Support Requests ---
-    async def create_support_request(
+    def create_support_request(
         self,
         project_id: str,
         title: str,
@@ -92,7 +92,7 @@ class SupportService:
             updated_at=now,
         )
 
-        created_req = await self.repo.create_support_request(req)
+        created_req = self.repo.create_support_request(req)
 
         # Version 1 record
         content_hash = hashlib.sha256(description.encode("utf-8")).hexdigest()
@@ -105,7 +105,7 @@ class SupportService:
             created_by=actor_id,
             created_at=now,
         )
-        await self.repo.add_support_request_version(ver)
+        self.repo.add_support_request_version(ver)
 
         # Audit Event
         ev = SupportRequestEvent(
@@ -121,14 +121,14 @@ class SupportService:
             },
             created_at=now,
         )
-        await self.repo.add_support_request_event(ev)
+        self.repo.add_support_request_event(ev)
 
         return created_req
 
-    async def get_support_request(self, req_id: str) -> Optional[SupportRequest]:
-        return await self.repo.get_support_request(req_id)
+    def get_support_request(self, req_id: str) -> Optional[SupportRequest]:
+        return self.repo.get_support_request(req_id)
 
-    async def list_support_requests(
+    def list_support_requests(
         self,
         project_id: Optional[str] = None,
         client_account_id: Optional[str] = None,
@@ -138,7 +138,7 @@ class SupportService:
         limit: int = 50,
         offset: int = 0,
     ) -> List[SupportRequest]:
-        return await self.repo.list_support_requests(
+        return self.repo.list_support_requests(
             project_id=project_id,
             client_account_id=client_account_id,
             business_id=business_id,
@@ -148,7 +148,7 @@ class SupportService:
             offset=offset,
         )
 
-    async def update_support_request_status(
+    def update_support_request_status(
         self,
         req_id: str,
         new_status: str,
@@ -156,7 +156,7 @@ class SupportService:
         actor_type: str = "ENGINEER",
         notes: Optional[str] = None,
     ) -> SupportRequest:
-        req = await self.repo.get_support_request(req_id)
+        req = self.repo.get_support_request(req_id)
         if not req:
             raise ValueError(f"Support Request '{req_id}' not found.")
 
@@ -189,7 +189,7 @@ class SupportService:
             created_by=actor_id,
             created_at=now,
         )
-        await self.repo.add_support_request_version(ver)
+        self.repo.add_support_request_version(ver)
 
         # Log Event
         ev = SupportRequestEvent(
@@ -205,11 +205,11 @@ class SupportService:
             },
             created_at=now,
         )
-        await self.repo.add_support_request_event(ev)
+        self.repo.add_support_request_event(ev)
 
-        return await self.repo.update_support_request(req)
+        return self.repo.update_support_request(req)
 
-    async def add_evidence_to_request(
+    def add_evidence_to_request(
         self,
         req_id: str,
         file_name: str,
@@ -219,7 +219,7 @@ class SupportService:
         uploaded_by: str = "ENGINEER",
         data_payload: Optional[str] = None,
     ) -> SupportRequestEvidence:
-        req = await self.repo.get_support_request(req_id)
+        req = self.repo.get_support_request(req_id)
         if not req:
             raise ValueError(f"Support Request '{req_id}' not found.")
 
@@ -237,14 +237,14 @@ class SupportService:
             uploaded_by=uploaded_by,
             created_at=datetime.now(timezone.utc),
         )
-        return await self.repo.add_support_request_evidence(evidence)
+        return self.repo.add_support_request_evidence(evidence)
 
     # --- AI Troubleshooting & Warranty ---
-    async def run_ai_troubleshooting(
+    def run_ai_troubleshooting(
         self,
         req_id: str,
     ) -> Dict[str, Any]:
-        req = await self.repo.get_support_request(req_id)
+        req = self.repo.get_support_request(req_id)
         if not req:
             raise ValueError(f"Support Request '{req_id}' not found.")
 
@@ -272,23 +272,23 @@ class SupportService:
             event_data=analysis,
             created_at=datetime.now(timezone.utc),
         )
-        await self.repo.add_support_request_event(ev)
+        self.repo.add_support_request_event(ev)
 
         return analysis
 
-    async def evaluate_warranty_for_request(
+    def evaluate_warranty_for_request(
         self,
         req_id: str,
         human_evaluator_id: Optional[str] = None,
         approve_warranty: Optional[bool] = None,
     ) -> Dict[str, Any]:
-        req = await self.repo.get_support_request(req_id)
+        req = self.repo.get_support_request(req_id)
         if not req:
             raise ValueError(f"Support Request '{req_id}' not found.")
 
         warranty = None
         if req.project_id:
-            warranty = await self.repo.get_warranty_by_project(req.project_id)
+            warranty = self.repo.get_warranty_by_project(req.project_id)
 
         warranty_data = {
             "status": warranty.status if warranty else "NOT_STARTED",
@@ -313,7 +313,7 @@ class SupportService:
         if approve_warranty is not None and human_evaluator_id:
             req.warranty_status = "COVERED" if approve_warranty else "NOT_COVERED"
             req.updated_at = datetime.now(timezone.utc)
-            await self.repo.update_support_request(req)
+            self.repo.update_support_request(req)
 
             ev = SupportRequestEvent(
                 id=str(uuid.uuid4()),
@@ -327,7 +327,7 @@ class SupportService:
                 },
                 created_at=datetime.now(timezone.utc),
             )
-            await self.repo.add_support_request_event(ev)
+            self.repo.add_support_request_event(ev)
 
         return {
             "ai_assessment": ai_assessment,
@@ -336,14 +336,14 @@ class SupportService:
         }
 
     # --- Change Request Handoff ---
-    async def route_to_change_request(
+    def route_to_change_request(
         self,
         req_id: str,
         actor_id: str,
         change_request_id: Optional[str] = None,
         notes: Optional[str] = None,
     ) -> SupportRequest:
-        req = await self.repo.get_support_request(req_id)
+        req = self.repo.get_support_request(req_id)
         if not req:
             raise ValueError(f"Support Request '{req_id}' not found.")
 
@@ -364,12 +364,12 @@ class SupportService:
             },
             created_at=now,
         )
-        await self.repo.add_support_request_event(ev)
+        self.repo.add_support_request_event(ev)
 
-        return await self.repo.update_support_request(req)
+        return self.repo.update_support_request(req)
 
     # --- Incidents ---
-    async def create_incident(
+    def create_incident(
         self,
         project_id: str,
         title: str,
@@ -396,7 +396,7 @@ class SupportService:
             detected_at=now,
             created_at=now,
         )
-        created_incident = await self.repo.create_incident(incident)
+        created_incident = self.repo.create_incident(incident)
 
         timeline = IncidentTimeline(
             id=str(uuid.uuid4()),
@@ -406,14 +406,14 @@ class SupportService:
             recorded_by=actor_id,
             recorded_at=now,
         )
-        await self.repo.add_incident_timeline(timeline)
+        self.repo.add_incident_timeline(timeline)
 
         return created_incident
 
-    async def get_incident(self, incident_id: str) -> Optional[Incident]:
-        return await self.repo.get_incident(incident_id)
+    def get_incident(self, incident_id: str) -> Optional[Incident]:
+        return self.repo.get_incident(incident_id)
 
-    async def list_incidents(
+    def list_incidents(
         self,
         project_id: Optional[str] = None,
         severity: Optional[str] = None,
@@ -421,7 +421,7 @@ class SupportService:
         limit: int = 50,
         offset: int = 0,
     ) -> List[Incident]:
-        return await self.repo.list_incidents(
+        return self.repo.list_incidents(
             project_id=project_id,
             severity=severity,
             status=status,
@@ -429,7 +429,7 @@ class SupportService:
             offset=offset,
         )
 
-    async def update_incident_status(
+    def update_incident_status(
         self,
         incident_id: str,
         status: str,
@@ -439,7 +439,7 @@ class SupportService:
         mitigation_steps: Optional[str] = None,
         postmortem: Optional[str] = None,
     ) -> Incident:
-        incident = await self.repo.get_incident(incident_id)
+        incident = self.repo.get_incident(incident_id)
         if not incident:
             raise ValueError(f"Incident '{incident_id}' not found.")
 
@@ -469,12 +469,12 @@ class SupportService:
             recorded_by=actor_id,
             recorded_at=now,
         )
-        await self.repo.add_incident_timeline(timeline)
+        self.repo.add_incident_timeline(timeline)
 
-        return await self.repo.update_incident(incident)
+        return self.repo.update_incident(incident)
 
     # --- Warranties ---
-    async def create_warranty(
+    def create_warranty(
         self,
         project_id: str,
         contract_id: Optional[str] = None,
@@ -497,16 +497,16 @@ class SupportService:
             status="ACTIVE",
             created_at=now,
         )
-        return await self.repo.create_warranty(warranty)
+        return self.repo.create_warranty(warranty)
 
-    async def get_warranty_by_project(self, project_id: str) -> Optional[Warranty]:
-        return await self.repo.get_warranty_by_project(project_id)
+    def get_warranty_by_project(self, project_id: str) -> Optional[Warranty]:
+        return self.repo.get_warranty_by_project(project_id)
 
-    async def list_warranties(self, status: Optional[str] = None) -> List[Warranty]:
-        return await self.repo.list_warranties(status=status)
+    def list_warranties(self, status: Optional[str] = None) -> List[Warranty]:
+        return self.repo.list_warranties(status=status)
 
     # --- Maintenance Plans & Work Orders ---
-    async def create_maintenance_plan(
+    def create_maintenance_plan(
         self,
         project_id: str,
         title: str,
@@ -527,19 +527,19 @@ class SupportService:
             start_date=start_date or now,
             created_at=now,
         )
-        return await self.repo.create_maintenance_plan(plan)
+        return self.repo.create_maintenance_plan(plan)
 
-    async def get_maintenance_plan(self, plan_id: str) -> Optional[MaintenancePlan]:
-        return await self.repo.get_maintenance_plan(plan_id)
+    def get_maintenance_plan(self, plan_id: str) -> Optional[MaintenancePlan]:
+        return self.repo.get_maintenance_plan(plan_id)
 
-    async def list_maintenance_plans(
+    def list_maintenance_plans(
         self,
         project_id: Optional[str] = None,
         status: Optional[str] = None,
     ) -> List[MaintenancePlan]:
-        return await self.repo.list_maintenance_plans(project_id=project_id, status=status)
+        return self.repo.list_maintenance_plans(project_id=project_id, status=status)
 
-    async def schedule_work_order(
+    def schedule_work_order(
         self,
         maintenance_plan_id: str,
         project_id: str,
@@ -560,15 +560,15 @@ class SupportService:
             scheduled_at=scheduled_at,
             created_at=now,
         )
-        return await self.repo.create_work_order(work_order)
+        return self.repo.create_work_order(work_order)
 
-    async def complete_work_order(
+    def complete_work_order(
         self,
         order_id: str,
         actor_id: str,
         result_summary: str,
     ) -> MaintenanceWorkOrder:
-        order = await self.repo.get_work_order(order_id)
+        order = self.repo.get_work_order(order_id)
         if not order:
             raise ValueError(f"Work Order '{order_id}' not found.")
 
@@ -578,22 +578,22 @@ class SupportService:
         order.executed_by = actor_id
         order.result_summary = result_summary
 
-        return await self.repo.update_work_order(order)
+        return self.repo.update_work_order(order)
 
-    async def list_work_orders(
+    def list_work_orders(
         self,
         maintenance_plan_id: Optional[str] = None,
         project_id: Optional[str] = None,
         status: Optional[str] = None,
     ) -> List[MaintenanceWorkOrder]:
-        return await self.repo.list_work_orders(
+        return self.repo.list_work_orders(
             maintenance_plan_id=maintenance_plan_id,
             project_id=project_id,
             status=status,
         )
 
     # --- Knowledge Articles ---
-    async def create_knowledge_article(
+    def create_knowledge_article(
         self,
         title: str,
         content: str,
@@ -616,10 +616,10 @@ class SupportService:
             created_at=now,
             updated_at=now,
         )
-        return await self.repo.create_knowledge_article(article)
+        return self.repo.create_knowledge_article(article)
 
     # --- Client Health & Opportunities ---
-    async def calculate_client_health(
+    def calculate_client_health(
         self,
         project_id: str,
         business_id: Optional[str] = None,
@@ -650,9 +650,9 @@ class SupportService:
             satisfaction_score=satisfaction_score,
             evaluated_at=now,
         )
-        return await self.repo.create_health_snapshot(snapshot)
+        return self.repo.create_health_snapshot(snapshot)
 
-    async def detect_support_opportunities(
+    def detect_support_opportunities(
         self,
         project_id: str,
         business_id: Optional[str] = None,
@@ -680,17 +680,17 @@ class SupportService:
                     status="OPPORTUNITY_DRAFT",
                     created_at=now,
                 )
-                saved = await self.repo.create_opportunity(opp)
+                saved = self.repo.create_opportunity(opp)
                 created_opps.append(saved)
 
         return created_opps
 
-    async def list_opportunities(
+    def list_opportunities(
         self,
         project_id: Optional[str] = None,
         status: Optional[str] = None,
     ) -> List[SupportOpportunity]:
-        return await self.repo.list_opportunities(
+        return self.repo.list_opportunities(
             project_id=project_id,
             status=status,
         )

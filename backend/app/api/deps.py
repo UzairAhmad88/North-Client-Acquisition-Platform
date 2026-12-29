@@ -1,4 +1,4 @@
-from typing import Callable, Generator, List, Optional, Set
+from typing import Callable, List, Optional, Set
 
 import jwt
 from fastapi import Depends, Header, Request
@@ -7,7 +7,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.database import SessionLocal
+from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.security import decode_access_token
 from app.models.user import User
@@ -20,12 +20,8 @@ from app.services.auth import AuthService
 security_scheme = HTTPBearer(auto_error=False)
 
 
-def get_db() -> Generator[Session, None, None]:
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+# ``get_db`` is defined once, in app.core.database, and re-exported here so that existing imports
+# (``from app.api.deps import get_db``) and dependency overrides keyed on this object keep working.
 
 
 def get_request_id(request: Request) -> str:

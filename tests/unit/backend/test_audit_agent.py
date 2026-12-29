@@ -172,7 +172,12 @@ def test_ssrf_security_guard():
 
 # 6. Prompt Injection Defense Test Fixture
 @pytest.mark.asyncio
-async def test_prompt_injection_defense():
+async def test_prompt_injection_defense(monkeypatch):
+    # The SSRF guard's DNS lookup is the tool's only network access; answer it locally.
+    monkeypatch.setattr(
+        "integrations.web.security.socket.getaddrinfo",
+        lambda host, port, *args, **kwargs: [(2, 1, 6, "", ("93.184.216.34", 0))],
+    )
     tool = FetchAuditPageTool(db=None)
     ctx = AgentContext(workflow_id="wf-inj", task_id="t-inj", agent_run_id="r-inj")
 

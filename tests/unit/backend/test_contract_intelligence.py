@@ -178,4 +178,5 @@ async def test_full_contract_commitment_workflow(db_session: Session):
     # 7. Lock Committed Project Baseline
     baseline = ContractService.lock_contract_baseline(db_session, contract_obj.id)
     assert baseline.is_locked is True
-    assert signed_contract.status == "ACTIVE"
+    activated = db_session.get(type(signed_contract), signed_contract.id)
+    assert activated.status == "ACTIVE"

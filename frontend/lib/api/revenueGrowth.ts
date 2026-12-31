@@ -1,3 +1,5 @@
+import { authFetch, getApiBaseUrl } from "./client";
+
 /**
  * TypeScript API Client for Phase 58: Unified Revenue Growth, Go-to-Market Intelligence & Optimization Platform.
  */
@@ -166,94 +168,95 @@ export interface RevenueOverviewMetrics {
   last_calculated_at: string;
 }
 
-const API_BASE = "/api/v1/revenue";
+const apiBase = () => getApiBaseUrl() + '/revenue';
 
 export const revenueGrowthApi = {
   getOverview: async (): Promise<RevenueOverviewMetrics> => {
-    const res = await fetch(`${API_BASE}/overview`);
+    const res = await authFetch(`${apiBase()}/overview`);
     if (!res.ok) throw new Error("Failed to fetch revenue overview");
     return res.json();
   },
 
   listGtmStrategies: async (): Promise<GtmStrategyItem[]> => {
-    const res = await fetch(`${API_BASE}/gtm`);
+    const res = await authFetch(`${apiBase()}/gtm`);
     if (!res.ok) throw new Error("Failed to list GTM strategies");
     return res.json();
   },
 
   listTargetAccounts: async (): Promise<TargetAccountItem[]> => {
-    const res = await fetch(`${API_BASE}/accounts`);
+    const res = await authFetch(`${apiBase()}/accounts`);
     if (!res.ok) throw new Error("Failed to list target accounts");
     return res.json();
   },
 
   listOpportunities: async (stage?: string): Promise<SalesOpportunityItem[]> => {
-    const url = stage ? `${API_BASE}/opportunities?stage=${stage}` : `${API_BASE}/opportunities`;
-    const res = await fetch(url);
+    const url = stage ? `${apiBase()}/opportunities?stage=${stage}` : `${apiBase()}/opportunities`;
+    const res = await authFetch(url);
     if (!res.ok) throw new Error("Failed to list opportunities");
     return res.json();
   },
 
   getForecasts: async (): Promise<SalesForecastItem[]> => {
-    const res = await fetch(`${API_BASE}/forecasts`);
+    const res = await authFetch(`${apiBase()}/forecasts`);
     if (!res.ok) throw new Error("Failed to fetch forecasts");
     return res.json();
   },
 
   getForecastScenarios: async (period: string = "Q4-2026"): Promise<SalesForecastItem[]> => {
-    const res = await fetch(`${API_BASE}/forecasts/scenarios?period=${period}`);
+    const res = await authFetch(`${apiBase()}/forecasts/scenarios?period=${period}`);
     if (!res.ok) throw new Error("Failed to fetch forecast scenarios");
     return res.json();
   },
 
   getWaterfalls: async (): Promise<RevenueWaterfallItem[]> => {
-    const res = await fetch(`${API_BASE}/waterfall`);
+    const res = await authFetch(`${apiBase()}/waterfall`);
     if (!res.ok) throw new Error("Failed to fetch revenue waterfall");
     return res.json();
   },
 
   getUnitEconomics: async (period: string = "Q3-2026"): Promise<UnitEconomicsItem> => {
-    const res = await fetch(`${API_BASE}/economics?period=${period}`);
+    const res = await authFetch(`${apiBase()}/economics?period=${period}`);
     if (!res.ok) throw new Error("Failed to fetch unit economics");
     return res.json();
   },
 
   listPricingTiers: async (): Promise<PricingTierItem[]> => {
-    const res = await fetch(`${API_BASE}/pricing`);
+    const res = await authFetch(`${apiBase()}/pricing`);
     if (!res.ok) throw new Error("Failed to fetch pricing tiers");
     return res.json();
   },
 
   listDiscounts: async (): Promise<DiscountRequestItem[]> => {
-    const res = await fetch(`${API_BASE}/discounts`);
+    const res = await authFetch(`${apiBase()}/discounts`);
     if (!res.ok) throw new Error("Failed to fetch discount requests");
     return res.json();
   },
 
   listDealRisks: async (): Promise<DealRiskItem[]> => {
-    const res = await fetch(`${API_BASE}/risks`);
+    const res = await authFetch(`${apiBase()}/risks`);
     if (!res.ok) throw new Error("Failed to fetch deal risks");
     return res.json();
   },
 
   listGrowthOpportunities: async (): Promise<GrowthOpportunityItem[]> => {
-    const res = await fetch(`${API_BASE}/growth-opportunities`);
+    const res = await authFetch(`${apiBase()}/growth-opportunities`);
     if (!res.ok) throw new Error("Failed to fetch growth opportunities");
     return res.json();
   },
 
   getMarketCoverage: async (): Promise<MarketCoverageItem[]> => {
-    const res = await fetch(`${API_BASE}/coverage`);
+    const res = await authFetch(`${apiBase()}/coverage`);
     if (!res.ok) throw new Error("Failed to fetch market coverage");
     return res.json();
   },
 
   askCopilot: async (query: string): Promise<any> => {
-    const res = await fetch(`${API_BASE}/copilot`, {
+    const res = await authFetch(`${apiBase()}/copilot`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query }),
     });
+    if (res.status === 503) throw new Error("AI is unavailable in this environment.");
     if (!res.ok) throw new Error("Failed to query Revenue Intelligence Copilot");
     return res.json();
   },

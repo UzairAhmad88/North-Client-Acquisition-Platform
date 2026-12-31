@@ -2,7 +2,7 @@
 
 A tenant id sent by a client (header, path, query or body) is never authority: it has to match a
 tenant the server already knows the user belongs to. Membership is a ``user_roles`` row in an
-ACTIVE tenant. A user with no such row at all belongs to the default tenant only. There is no
+ACTIVE tenant. Preview requires an explicit membership. Other profiles retain the legacy default. There is no
 platform act-as yet, so OWNER gets no cross-tenant access either.
 
 This is containment, not full tenant isolation: routes that are sent no tenant id still apply
@@ -16,6 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.requests import HTTPConnection, Request
 
+from app.core.config import settings
 from app.core.exceptions import ForbiddenError
 from app.models.security import Role, Tenant, UserRole
 from app.models.user import User
@@ -76,7 +77,13 @@ def tenant_roles(db: Session, user: User) -> Dict[str, List[str]]:
         .join(Role, Role.id == UserRole.role_id)
         .where(UserRole.user_id == user.id)
     ).all()
-    if not rows:
+    if settings.north_preview:
+        # Some V1 tables have no tenant column. Refuse the entire profile if it stops
+        # being a dedicated, single-tenant database, even for a platform owner.
+        if db.scalars(select(Tenant.id).limit(2)).all() != [settings.north_tenant_id]:
+            return {}
+        rows = [row for row in rows if row[0] == settings.north_tenant_id]
+    elif not rows:
         default = SecurityRepository(db).get_or_create_default_tenant()
         rows = [(default.id, default.status, user.role)]
     roles: Dict[str, List[str]] = {}

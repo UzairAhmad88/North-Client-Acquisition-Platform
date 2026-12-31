@@ -6,6 +6,8 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { Lock, Mail, Eye, EyeOff, ShieldCheck, Sparkles, ArrowRight, AlertCircle, Award } from "lucide-react";
 
 export default function LoginPage() {
+  const preview = process.env.NEXT_PUBLIC_NORTH_PREVIEW === "true";
+  const [otp, setOtp] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -25,12 +27,14 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      await login(email, password);
+      if (preview) await login(email, password, otp);
+      else await login(email, password);
       router.push("/dashboard");
     } catch (err: any) {
       const msg = err?.message || "Unable to connect to the authentication server. Please check your credentials.";
       setError(msg);
     } finally {
+      setOtp("");
       setSubmitting(false);
     }
   };
@@ -113,6 +117,16 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
+
+            {preview && (
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Authenticator code
+                <input type="text" autoComplete="one-time-code" inputMode="numeric"
+                  pattern="[0-9]{6}" maxLength={6} value={otp} required
+                  onChange={(event) => setOtp(event.target.value)}
+                  className="mt-2 w-full rounded-xl border border-slate-300 bg-[#faf9f6] px-4 py-2.5 text-sm tracking-widest" />
+              </label>
+            )}
 
             <button
               type="submit"

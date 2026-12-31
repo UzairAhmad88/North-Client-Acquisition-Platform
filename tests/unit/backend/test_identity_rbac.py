@@ -99,10 +99,11 @@ def test_mfa_and_step_up_tokens():
     backup_codes = MFAService.generate_backup_codes(count=8)
     assert len(backup_codes) == 8
 
-    # Mock code verification
-    assert MFAService.verify_totp_code(secret, "123456") is True
-    assert MFAService.verify_totp_code(secret, "000000") is False
-    assert MFAService.verify_totp_code(secret, "abc") is False
+    import pyotp
+    code = pyotp.TOTP(secret).now()
+    assert MFAService.verify_totp_code(secret, code)
+    assert not MFAService.verify_totp_code(secret, str((int(code)+1) % 1000000).zfill(6))
+    assert not MFAService.verify_totp_code(secret, "abc")
 
     # Step-up token
     user_id = str(uuid.uuid4())

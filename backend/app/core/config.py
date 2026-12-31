@@ -1,9 +1,12 @@
 import os
+import re
 from pathlib import Path
 from typing import List, Optional, Union
+from uuid import UUID
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 
 # Environment-file resolution (see docs/deployment/ENVIRONMENT_LOADING.md).
@@ -20,6 +23,12 @@ class Settings(BaseSettings):
     app_env: str = "development"
     app_version: str = "0.1.0"
     debug: bool = False
+    north_preview: bool = False
+    north_db_host: str = ""
+    north_proxy_key: str = Field(default="", repr=False)
+    north_owner_id: Optional[UUID] = None
+    north_tenant_id: Optional[UUID] = None
+    north_totp_secret: str = Field(default="", repr=False)
     api_v1_prefix: str = "/api/v1"
     secret_key: str = "change-me-to-a-secure-32-character-secret-key-in-production"
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/uzaii"
@@ -82,7 +91,7 @@ class Settings(BaseSettings):
             return v  # type: ignore[return-value]
         raise ValueError(v)
 
-    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore", hide_input_in_errors=True)
 
     @property
     def registration_allowed(self) -> bool:
@@ -91,8 +100,48 @@ class Settings(BaseSettings):
             return self.registration_enabled
         return self.app_env.lower() != "production"
 
+    def validate_preview(self) -> None:
+        """Guard the synthetic, single-owner Render service before any I/O."""
+        if self.app_env != "production" or self.debug or self.api_v1_prefix != "/api/v1":
+            raise RuntimeError("Preview requires production safety checks and the standard API prefix.")
+        if (self.registration_allowed or self.real_send or self.ai_enabled or self.messaging_enabled
+                or self.discovery_enabled or self.outreach_enabled or self.workers_enabled
+                or not self.rate_limit_enabled or self.trusted_proxy_hops != 0):
+            raise RuntimeError("Unsafe preview capabilities or throttling settings.")
+        if not self.north_owner_id or not self.north_tenant_id:
+            raise RuntimeError("Pin a synthetic preview owner and tenant.")
+        if (not re.fullmatch(r"[A-Z2-7]{32}", self.north_totp_secret)
+                or not re.fullmatch(r"[A-Za-z0-9_-]{43,}", self.north_proxy_key)
+                or len({self.north_proxy_key, self.north_totp_secret, self.secret_key}) != 3):
+            raise RuntimeError("Invalid or reused preview credentials.")
+        if len(self.cors_origins) != 1 or not re.fullmatch(
+            r"https://clientacquisitionplatform-[a-z0-9-]+[.]vercel[.]app", self.cors_origins[0]
+        ):
+            raise RuntimeError("Pin one HTTPS preview origin.")
+        try:
+            url = make_url(self.database_url)
+            valid = (
+                url.drivername in {"postgresql", "postgresql+psycopg"}
+                and url.host == self.north_db_host
+                and re.fullmatch(r"ep-[a-z0-9-]+-pooler[.][a-z0-9.-]+[.]neon[.]tech", url.host or "")
+                and url.port in {None, 5432}
+                and url.database == "neondb" and url.username == "north_app" and url.password
+                and set(url.query) <= {"sslmode", "sslrootcert", "channel_binding"}
+                and url.query.get("sslmode") == "verify-full"
+                and url.query.get("sslrootcert") == "system"
+                and url.query.get("channel_binding") == "require"
+            )
+        except Exception:
+            valid = False
+        if not valid:
+            raise RuntimeError("Expected the pinned north-dev pooled TLS endpoint and runtime role.")
+
     def validate_production_safety(self) -> None:
         """Fail fast on insecure defaults when running in production."""
+        if os.environ.get("RENDER") == "true" and not self.north_preview:
+            raise RuntimeError("Render deployment requires the private preview profile.")
+        if self.north_preview:
+            self.validate_preview()
         if self.app_env.lower() == "production":
             weak_keys = {
                 "",

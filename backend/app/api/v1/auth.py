@@ -36,7 +36,7 @@ def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
     # whether the email exists. Counters expire by themselves (no permanent lockout).
     _, acct_key = auth_rate_limiter.check_login(request, normalize_email(data.email))
     try:
-        auth_data = AuthService.authenticate_user(db, data.email, data.password)
+        auth_data = AuthService.authenticate_user(db, data.email, data.password, data.otp)
     except AppError:
         auth_rate_limiter.record_login_failure(acct_key)
         raise
@@ -45,7 +45,11 @@ def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/logout")
-def logout():
+def logout(request: Request, db: Session = Depends(get_db)):
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    if settings.north_preview and scheme.lower() == "bearer" and token.strip():
+        from app.security.preview import revoke_session
+        revoke_session(db, token.strip())
     return {"data": {"message": "Successfully logged out"}}
 
 

@@ -16,3 +16,5 @@ mypy>=1.11
 pyjwt>=2.8
 email-validator>=2.0
 python-multipart>=0.0.9
+pyotp==2.9.0
+certifi>=2024.7.4

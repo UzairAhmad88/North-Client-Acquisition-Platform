@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db
+from app.core.config import settings
 from app.core.exceptions import AppError
 from app.models.user import User
 from app.repositories.research import ResearchRepository
@@ -97,6 +98,8 @@ async def run_research_job(
     """
     Execute a research job using specified research provider (MOCK or WEB).
     """
+    if settings.north_preview:
+        raise AppError("RESEARCH_DISABLED", "Research providers are disabled in preview.", 503)
     job = await ResearchService.run_job(db, job_id, provider_type=provider_type)
     return DataResponse(data=ResearchJobResponse.model_validate(job))
 
@@ -110,6 +113,8 @@ async def run_research_agent(
     """
     Execute research job via Research Agent within Phase 14 Agent Runtime.
     """
+    if settings.north_preview:
+        raise AppError("RESEARCH_DISABLED", "Research agents are disabled in preview.", 503)
     from workers.tasks.research import execute_research_task
     await execute_research_task(db, job_id)
     job = ResearchService.get_job(db, job_id)

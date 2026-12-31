@@ -2,6 +2,7 @@ import uuid
 
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.exceptions import AppError, ForbiddenError, UnauthorizedError
 from app.core.security import (
     create_access_token,
@@ -44,9 +45,13 @@ class AuthService:
         return AuthResponseData(user=UserResponse.model_validate(user), token=token)
 
     @staticmethod
-    def authenticate_user(db: Session, email: str, password: str) -> AuthResponseData:
+    def authenticate_user(db: Session, email: str, password: str, otp: str = "") -> AuthResponseData:
         normalized = normalize_email(email)
         user = UserRepository.get_by_email(db, normalized)
+        if settings.north_preview:
+            from app.security.preview import issue_session
+            return issue_session(db, user, password, otp)
+
         if not user or not verify_password(password, user.password_hash):
             raise UnauthorizedError("Invalid email or password")
 

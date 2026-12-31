@@ -5,15 +5,22 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_authenticated_by_default, require_role
-from app.api.v1.router import router as api_v1_router
 from app.core.config import settings
 from app.core.database import check_db_health
 from app.core.exceptions import AppError
 from app.core.logging import configure_logging
 from app.core.middleware import RequestIdMiddleware, RequestLoggingMiddleware
+
+
+if settings.north_preview:
+    from app.api.v1.preview import router as api_v1_router
+    from app.core.preview import PreviewGate
+else:
+    from app.api.v1.router import router as api_v1_router
 
 configure_logging()
 logger = logging.getLogger("app.main")
@@ -34,18 +41,21 @@ app = FastAPI(
     version=settings.app_version,
     debug=settings.debug,
     lifespan=lifespan,
+    openapi_url=None if settings.app_env.lower() == "production" else "/openapi.json",
 )
 
 # Middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=not settings.north_preview,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"] if settings.north_preview else ["*"],
+    allow_headers=["Authorization", "Content-Type", "X-Tenant-ID"] if settings.north_preview else ["*"],
 )
 app.add_middleware(RequestLoggingMiddleware)
 app.add_middleware(RequestIdMiddleware)
+if settings.north_preview:
+    app.add_middleware(PreviewGate)
 
 
 # Exception Handlers
@@ -97,7 +107,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
         content={
             "error": {
                 "code": code,
-                "message": str(exc.detail),
+                "message": "Request refused" if settings.north_preview else str(exc.detail),
                 "request_id": request_id,
             }
         },
@@ -109,7 +119,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     request_id = getattr(request.state, "request_id", None)
     errs = exc.errors()
     default_msg = "Invalid request body or parameters"
-    message = errs[0].get("msg", default_msg) if errs else "Validation error"
+    message = errs[0].get("msg", default_msg) if errs and not settings.north_preview else default_msg
     return JSONResponse(
         status_code=422,
         content={
@@ -125,7 +135,10 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
     request_id = getattr(request.state, "request_id", None)
-    logger.exception(f"Unhandled exception on [{request_id}]: {exc}")
+    if settings.north_preview:
+        logger.error("Unhandled exception on [%s] (%s)", request_id, type(exc).__name__)
+    else:
+        logger.exception("Unhandled exception on [%s]", request_id)
     return JSONResponse(
         status_code=500,
         content={
@@ -136,6 +149,18 @@ async def generic_exception_handler(request: Request, exc: Exception):
             }
         },
     )
+
+
+@app.exception_handler(ProgrammingError)
+async def database_programming_error(request: Request, exc: ProgrammingError):
+    """The preview's database role reads only a few tables; say so instead of failing with a 500."""
+    if settings.north_preview and getattr(exc.orig, "sqlstate", None) == "42501":
+        request_id = getattr(request.state, "request_id", None)
+        logger.warning("Feature unavailable to the preview database role on [%s]", request_id)
+        return JSONResponse(status_code=503, content={"error": {
+            "code": "FEATURE_UNAVAILABLE", "message": "This feature is not available in the private preview.",
+            "request_id": request_id}})
+    return await generic_exception_handler(request, exc)
 
 
 # Health Check Endpoints

@@ -14,6 +14,7 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
+    otp: str = Field(default="", max_length=6)
     email: EmailStr
     password: str = Field(..., min_length=1)
 

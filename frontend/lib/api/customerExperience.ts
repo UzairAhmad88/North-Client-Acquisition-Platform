@@ -1,3 +1,5 @@
+import { authFetch, getApiBaseUrl } from "./client";
+
 /**
  * TypeScript API Client for Phase 57: Unified Customer Experience, Journey Intelligence & Optimization Platform.
  */
@@ -176,74 +178,75 @@ export interface OverviewMetrics {
   last_calculated_at: string;
 }
 
-const API_BASE = "/api/v1/customer-experience";
+const apiBase = () => getApiBaseUrl() + '/customer-experience';
 
 export const customerExperienceApi = {
   getOverview: async (): Promise<OverviewMetrics> => {
-    const res = await fetch(`${API_BASE}/overview`);
+    const res = await authFetch(`${apiBase()}/overview`);
     if (!res.ok) throw new Error("Failed to fetch CX overview");
     return res.json();
   },
 
   getCustomer360: async (customerId: string = "cust-demo-001"): Promise<Customer360Profile> => {
-    const res = await fetch(`${API_BASE}/customer-360/${customerId}`);
+    const res = await authFetch(`${apiBase()}/customer-360/${customerId}`);
     if (!res.ok) throw new Error(`Failed to fetch 360 profile for ${customerId}`);
     return res.json();
   },
 
   listJourneys: async (customerId?: string): Promise<CustomerJourneyItem[]> => {
-    const url = customerId ? `${API_BASE}/journeys?customer_id=${customerId}` : `${API_BASE}/journeys`;
-    const res = await fetch(url);
+    const url = customerId ? `${apiBase()}/journeys?customer_id=${customerId}` : `${apiBase()}/journeys`;
+    const res = await authFetch(url);
     if (!res.ok) throw new Error("Failed to list journeys");
     return res.json();
   },
 
   listFrictions: async (customerId?: string): Promise<FrictionPointItem[]> => {
-    const url = customerId ? `${API_BASE}/friction?customer_id=${customerId}` : `${API_BASE}/friction`;
-    const res = await fetch(url);
+    const url = customerId ? `${apiBase()}/friction?customer_id=${customerId}` : `${apiBase()}/friction`;
+    const res = await authFetch(url);
     if (!res.ok) throw new Error("Failed to list friction points");
     return res.json();
   },
 
   listEfforts: async (customerId?: string): Promise<EffortRecordItem[]> => {
-    const url = customerId ? `${API_BASE}/effort?customer_id=${customerId}` : `${API_BASE}/effort`;
-    const res = await fetch(url);
+    const url = customerId ? `${apiBase()}/effort?customer_id=${customerId}` : `${apiBase()}/effort`;
+    const res = await authFetch(url);
     if (!res.ok) throw new Error("Failed to list effort records");
     return res.json();
   },
 
   getHealth: async (customerId: string = "cust-demo-001"): Promise<ExperienceHealthItem> => {
-    const res = await fetch(`${API_BASE}/health?customer_id=${customerId}`);
+    const res = await authFetch(`${apiBase()}/health?customer_id=${customerId}`);
     if (!res.ok) throw new Error("Failed to fetch health score");
     return res.json();
   },
 
   listChurnPredictions: async (customerId?: string): Promise<ChurnPredictionItem[]> => {
-    const url = customerId ? `${API_BASE}/churn?customer_id=${customerId}` : `${API_BASE}/churn`;
-    const res = await fetch(url);
+    const url = customerId ? `${apiBase()}/churn?customer_id=${customerId}` : `${apiBase()}/churn`;
+    const res = await authFetch(url);
     if (!res.ok) throw new Error("Failed to list churn predictions");
     return res.json();
   },
 
   getVoiceOfCustomer: async (): Promise<{ records: any[]; themes: VoiceThemeItem[] }> => {
-    const res = await fetch(`${API_BASE}/voice-of-customer`);
+    const res = await authFetch(`${apiBase()}/voice-of-customer`);
     if (!res.ok) throw new Error("Failed to fetch Voice of Customer");
     return res.json();
   },
 
   listExpectationGaps: async (customerId?: string): Promise<ExpectationGapItem[]> => {
-    const url = customerId ? `${API_BASE}/expectations?customer_id=${customerId}` : `${API_BASE}/expectations`;
-    const res = await fetch(url);
+    const url = customerId ? `${apiBase()}/expectations?customer_id=${customerId}` : `${apiBase()}/expectations`;
+    const res = await authFetch(url);
     if (!res.ok) throw new Error("Failed to list expectation gaps");
     return res.json();
   },
 
   askCopilot: async (query: string, customerId: string = "cust-demo-001"): Promise<any> => {
-    const res = await fetch(`${API_BASE}/copilot`, {
+    const res = await authFetch(`${apiBase()}/copilot`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, customer_id: customerId }),
     });
+    if (res.status === 503) throw new Error("AI is unavailable in this environment.");
     if (!res.ok) throw new Error("Failed to query Customer Experience Copilot");
     return res.json();
   },

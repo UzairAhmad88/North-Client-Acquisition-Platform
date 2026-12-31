@@ -5,7 +5,7 @@ import re
 _PATTERNS = (
     (re.compile(r"(postgres(?:ql)?(?:\+\w+)?://[^:/\s@]+:)[^@\s]+@"), r"\1***@"),
     (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]{8,}"), r"\1***"),
-    (re.compile(r"(?i)((?:password|passwd|secret|api[_-]?key|token)\s*[=:]\s*)[^\s,;&'\"]{4,}"), r"\1***"),
+    (re.compile(r"(?i)((?:password|passwd|secret|api[_-]?key|token|otp|x-north-preview|north_proxy_key|north_totp_secret)\s*[=:]\s*)[^\s,;&'\"]{4,}"), r"\1***"),
 )
 
 

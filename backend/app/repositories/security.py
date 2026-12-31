@@ -7,6 +7,8 @@ import uuid
 from sqlalchemy import and_, desc, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
+from app.core.exceptions import ForbiddenError
 from app.models.security import (
     APIKey,
     AgentIdentity,
@@ -36,6 +38,11 @@ class SecurityRepository:
 
     # 1. Tenant Operations
     def get_or_create_default_tenant(self) -> Tenant:
+        if settings.north_preview:
+            tenant = self.db.get(Tenant, settings.north_tenant_id)
+            if not tenant or tenant.status != "ACTIVE":
+                raise ForbiddenError("Preview tenant unavailable")
+            return tenant
         stmt = select(Tenant).where(Tenant.slug == "default-tenant")
         tenant = self.db.scalars(stmt).first()
         if not tenant:

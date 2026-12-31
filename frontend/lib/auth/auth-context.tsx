@@ -18,10 +18,11 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, otp?: string) => Promise<void>;
   logout: () => void;
 }
 
+const preview = process.env.NEXT_PUBLIC_NORTH_PREVIEW === "true";
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -30,8 +31,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem("uzaii_token");
-    if (savedToken) {
+    const savedToken = preview ? null : localStorage.getItem("uzaii_token");
+    if (preview || savedToken) {
       setToken(savedToken);
       api<{ data: User }>("/auth/me")
         .then((res) => setUser(res.data))
@@ -46,15 +47,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, otp?: string) => {
     setIsLoading(true);
     try {
-      const res = await api<{ data: { user: User; token: { access_token: string } } }>("/auth/login", {
+      const res = await api<{ data: { user: User; token?: { access_token: string } } }>("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, otp }),
       });
-      const newToken = res.data.token.access_token;
-      localStorage.setItem("uzaii_token", newToken);
+      const newToken = preview ? null : res.data.token?.access_token ?? null;
+      if (!preview && !newToken) throw new Error("No login token received.");
+      if (newToken) localStorage.setItem("uzaii_token", newToken);
       setToken(newToken);
       setUser(res.data.user);
     } catch (err) {

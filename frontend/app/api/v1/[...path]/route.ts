@@ -7,10 +7,16 @@ function sessionCookie(token = "") {
   return SESSION + "=" + token + "; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=" + (token ? 1800 : 0);
 }
 
-function refuse(status: number) {
-  return Response.json({ error: { message: "Preview request unavailable." } },
+function refuse(status: number, code?: string, message = "Preview request unavailable.") {
+  return Response.json({ error: { code, message } },
     { status, headers: { "cache-control": "no-store" } });
 }
+
+// Messages for faults of the deployment itself. They never carry a configured value.
+const notConfigured = () => refuse(503, "BACKEND_NOT_CONFIGURED",
+  "Sign-in is unavailable: no backend is configured for this deployment.");
+const badResponse = () => refuse(502, "BACKEND_INVALID_RESPONSE",
+  "Sign-in is unavailable: the backend did not answer as expected.");
 
 function decodeURIPath(path: string) {
   try { return decodeURIComponent(path); } catch { return "/api/v1/auth"; }
@@ -21,11 +27,17 @@ async function forward(request: Request) {
   const upstream = process.env.NORTH_API_ORIGIN || "";
   const key = process.env.NORTH_PROXY_KEY || "";
   const url = new URL(request.url);
-  if (process.env.VERCEL_ENV !== "preview" ||
-      !/^https:\/\/clientacquisitionplatform-[a-z0-9-]+[.]vercel[.]app$/.test(origin) ||
-      !/^https:\/\/north-dev-api(?:-[a-z0-9]+)?[.]onrender[.]com$/.test(upstream) ||
-      !/^[A-Za-z0-9_-]{43,}$/.test(key) || url.origin !== origin ||
-      !url.pathname.startsWith("/api/v1/") || /%2f|%5c|%25/i.test(url.pathname) ||
+  const invalid = [
+    process.env.VERCEL_ENV !== "preview" && "VERCEL_ENV",
+    !/^https:\/\/clientacquisitionplatform-[a-z0-9-]+[.]vercel[.]app$/.test(origin) && "NORTH_PREVIEW_ORIGIN",
+    !/^https:\/\/north-dev-api(?:-[a-z0-9]+)?[.]onrender[.]com$/.test(upstream) && "NORTH_API_ORIGIN",
+    !/^[A-Za-z0-9_-]{43,}$/.test(key) && "NORTH_PROXY_KEY",
+  ].filter(Boolean);
+  if (invalid.length) {
+    console.warn("Backend proxy is not configured; missing or invalid: " + invalid.join(", "));
+    return notConfigured();
+  }
+  if (url.origin !== origin || !url.pathname.startsWith("/api/v1/") || /%2f|%5c|%25/i.test(url.pathname) ||
       (url.pathname.includes("%") && decodeURIPath(url.pathname).startsWith("/api/v1/auth"))) {
     return refuse(404);
   }
@@ -58,17 +70,19 @@ async function forward(request: Request) {
       const value = result.headers.get(name);
       if (value) responseHeaders.set(name, value);
     }
+    // A missing route, or an answer that is not JSON, means this is not the sign-in API (for example a host's 404 page).
+    if (login && (result.status === 404 || !result.headers.get("content-type")?.includes("application/json"))) return badResponse();
     if (login && result.ok) {
-      const data = (await result.json())?.data;
+      const data = (await result.json().catch(() => null))?.data;
       const token = data?.token?.access_token;
-      if (!data?.user || typeof token !== "string" || !/^[A-Za-z0-9._-]+$/.test(token)) return refuse(502);
+      if (!data?.user || typeof token !== "string" || !/^[A-Za-z0-9._-]+$/.test(token)) return badResponse();
       responseHeaders.set("set-cookie", sessionCookie(token));
       return Response.json({ data: { user: data.user } }, { headers: responseHeaders });
     }
     if (logout || result.status === 401) responseHeaders.set("set-cookie", sessionCookie());
     return new Response(result.body, { status: result.status, headers: responseHeaders });
   } catch {
-    const error = refuse(502);
+    const error = refuse(502, "BACKEND_UNAVAILABLE", "Sign-in is unavailable: the backend could not be reached.");
     if (logout) error.headers.set("set-cookie", sessionCookie());
     return error;
   }

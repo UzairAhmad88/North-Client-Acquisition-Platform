@@ -1,6 +1,7 @@
 """Single synthetic owner with explicit membership, replay prevention and durable logout."""
 
 import hashlib
+import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -9,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.exceptions import UnauthorizedError
-from app.core.security import create_access_token
+from app.core.security import create_access_token, hash_password, verify_password
 from app.models.security import UserSession
 from app.models.user import User
 from app.schemas.auth import AuthResponseData, AuthToken, UserResponse
@@ -17,23 +18,31 @@ from app.security.tenant_scope import tenant_roles
 from app.security.mfa import MFAService
 
 LIFETIME = timedelta(minutes=30)
+# Every refused sign-in gets this one answer. An unknown account still costs one password hash.
+REFUSAL = "Invalid sign-in details"
+_UNKNOWN_ACCOUNT_HASH = hash_password(secrets.token_urlsafe(32))
 
 
 def _member(db: Session, user: User) -> bool:
-    return (
-        user.id == settings.north_owner_id and user.is_active and user.role == "OWNER"
-        and "OWNER" in tenant_roles(db, user).get(str(settings.north_tenant_id), [])
-    )
+    # Read the membership first, so that an inactive account costs the same queries as an active one.
+    roles = tenant_roles(db, user).get(str(settings.north_tenant_id), [])
+    return user.id == settings.north_owner_id and user.is_active and user.role == "OWNER" and "OWNER" in roles
 
 
 def _digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def issue_session(db: Session, user: User, code: str) -> AuthResponseData:
+def issue_session(db: Session, user: User | None, password: str, code: str) -> AuthResponseData:
+    """Sign in the pinned owner. Password, account and code are all checked before anything is refused."""
     now = datetime.now(timezone.utc)
-    if not _member(db, user) or not MFAService.verify_totp_code(settings.north_totp_secret, code, now):
-        raise UnauthorizedError("Invalid credentials")
+    password_ok = verify_password(password, user.password_hash if user else _UNKNOWN_ACCOUNT_HASH)
+    owner = db.get(User, settings.north_owner_id, populate_existing=True)
+    member = owner is not None and _member(db, owner)
+    code_ok = MFAService.verify_totp_code(settings.north_totp_secret, code, now)
+    if not (user and user.id == settings.north_owner_id and password_ok and len(password) >= 16
+            and member and code_ok):
+        raise UnauthorizedError(REFUSAL)
 
     # Consume this time step atomically, including concurrent login attempts.
     step = now.replace(second=now.second // 30 * 30, microsecond=0)
@@ -44,7 +53,7 @@ def issue_session(db: Session, user: User, code: str) -> AuthResponseData:
         ).values(last_login_at=now).execution_options(synchronize_session=False)
     )
     if claimed.rowcount != 1:
-        raise UnauthorizedError("Invalid credentials")
+        raise UnauthorizedError(REFUSAL)
     token = create_access_token(
         {"sub": str(user.id), "role": user.role, "type": "access",
          "tenant_id": str(settings.north_tenant_id), "jti": str(uuid.uuid4())},

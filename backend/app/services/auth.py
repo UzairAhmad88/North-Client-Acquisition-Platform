@@ -48,17 +48,15 @@ class AuthService:
     def authenticate_user(db: Session, email: str, password: str, otp: str = "") -> AuthResponseData:
         normalized = normalize_email(email)
         user = UserRepository.get_by_email(db, normalized)
+        if settings.north_preview:
+            from app.security.preview import issue_session
+            return issue_session(db, user, password, otp)
+
         if not user or not verify_password(password, user.password_hash):
             raise UnauthorizedError("Invalid email or password")
 
         if not user.is_active:
             raise ForbiddenError("Account is inactive")
-
-        if settings.north_preview:
-            if len(password) < 16:
-                raise UnauthorizedError("Invalid credentials")
-            from app.security.preview import issue_session
-            return issue_session(db, user, otp)
 
         UserRepository.update_last_login(db, user.id)
 

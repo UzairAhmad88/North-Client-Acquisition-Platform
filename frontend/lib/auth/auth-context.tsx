@@ -2,6 +2,13 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
+import { demoActive, installDemoFetch, DEMO_USER } from "@/lib/demo/localDemo";
+import { LocalDemoBanner } from "@/components/demo/LocalDemoBanner";
+
+// Development builds only; see lib/demo/localDemo.ts. Installed before any page asks for data.
+if (process.env.NODE_ENV === "development" && typeof window !== "undefined") {
+  installDemoFetch(window);
+}
 
 export interface User {
   id: string;
@@ -42,6 +49,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         })
         .finally(() => setIsLoading(false));
     } else {
+      if (process.env.NODE_ENV === "development" && demoActive(window)) {
+        setUser(DEMO_USER);
+      }
       setIsLoading(false);
     }
   }, []);
@@ -76,6 +86,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>
+      {/* Before the page, so that it is listening when the page asks for data. */}
+      {process.env.NODE_ENV === "development" && user?.id === DEMO_USER.id && <LocalDemoBanner />}
       {children}
     </AuthContext.Provider>
   );

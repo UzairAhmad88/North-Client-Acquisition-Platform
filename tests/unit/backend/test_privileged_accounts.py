@@ -19,8 +19,6 @@ from app.models.user import User
 from app.repositories.security import SecurityRepository
 from app.security.response.playbooks import PlaybookRegistry
 
-REAL_AUTH_GATE = True  # opt out of the suite-wide bypass in tests/conftest.py
-
 SEC = f"{settings.api_v1_prefix}/security"
 client = TestClient(app, raise_server_exceptions=False)
 
@@ -37,7 +35,7 @@ def _real_dependencies():
 
 
 def _account(role, active=True):
-    """OWNER lives in ``users.role``; every other role is a membership of the default tenant."""
+    """Every account is a member of the default tenant; OWNER also lives in ``users.role``."""
     with SessionLocal() as db:
         tenant_id = SecurityRepository(db).get_or_create_default_tenant().id
         user = User(
@@ -49,14 +47,13 @@ def _account(role, active=True):
         )
         db.add(user)
         db.commit()
-        if role != "OWNER":
-            record = db.scalar(select(Role).where(Role.name == role))
-            if not record:
-                record = Role(name=role, description=role)
-                db.add(record)
-                db.commit()
-            db.add(UserRole(user_id=user.id, role_id=record.id, tenant_id=tenant_id))
+        record = db.scalar(select(Role).where(Role.name == role))
+        if not record:
+            record = Role(name=role, description=role)
+            db.add(record)
             db.commit()
+        db.add(UserRole(user_id=user.id, role_id=record.id, tenant_id=tenant_id))
+        db.commit()
         return user.id, {"Authorization": f"Bearer {create_access_token({'sub': str(user.id)})}"}
 
 

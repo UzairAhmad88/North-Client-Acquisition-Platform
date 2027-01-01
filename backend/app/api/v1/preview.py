@@ -16,4 +16,4 @@ PREVIEW_MODULES = (
 
 for name in PREVIEW_MODULES:
     module = import_module(f"app.api.v1.{name}")
-    router.include_router(module.router, prefix="/support" if name == "support" else "")
+    router.include_router(module.router)

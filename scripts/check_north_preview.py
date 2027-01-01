@@ -148,7 +148,7 @@ def run(folder, fixture=None):
         db.add_all([
             User(id=owner, email=email, full_name="Synthetic Owner", role="OWNER",
                  password_hash=hash_password(password)),
-            Tenant(id=tenant, name="Synthetic", slug="default-tenant"),
+            Tenant(id=tenant, name="Synthetic", slug="north-synthetic"),
             Role(id=role, name="OWNER", description="Synthetic only"),
         ])
         db.commit()
@@ -207,6 +207,16 @@ def run(folder, fixture=None):
             db.commit()
         check(200, "GET", "/api/v1/auth/me")
         check(200, "GET", "/api/v1/dashboard/summary")
+        # Tenant containment inside the preview profile.
+        for path in ("businesses", "contacts", "leads"):
+            check(200, "GET", "/api/v1/" + path)
+        foreign = '{"name": "x", "tenant_id": "%s"}' % uuid.uuid4()
+        for content_type in ("application/json", "application/vnd.x+json", "text/plain"):
+            check(403, "POST", "/api/v1/businesses", content=foreign, headers={"content-type": content_type})
+        check(403, "GET", "/api/v1/businesses?tenant_id=" + str(uuid.uuid4()))
+        check(404, "POST", "/api/v1/webhooks/synthetic", json={})
+        # The restricted preview role may not read the support tables; either way the route is matched.
+        check(200 if fixture is None else 503, "GET", "/api/v1/support/incidents")
         for endpoint in (
             "ai-factory/copilot/query", "engineering-factory/copilot/query",
             "customer-experience/copilot", "revenue/copilot", "ai-factory/inference/predict",

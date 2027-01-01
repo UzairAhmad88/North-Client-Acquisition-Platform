@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password, verify_password
 from app.models.base import Base
+from app.models.security import Role, Tenant, UserRole
 from app.models.user import User
 from app.security.roles import SystemRole, get_role_permissions
 from app.services.auth import AuthService
@@ -32,7 +33,8 @@ GOOD_PW = "correct-horse-battery-staple-91"  # 30 chars, test-only value
 @pytest.fixture
 def engine(tmp_path):
     eng = create_engine(f"sqlite:///{tmp_path / 'boot.db'}", connect_args={"check_same_thread": False, "timeout": 30})
-    Base.metadata.create_all(bind=eng, tables=[User.__table__])
+    tables = [User.__table__, Tenant.__table__, Role.__table__, UserRole.__table__]
+    Base.metadata.create_all(bind=eng, tables=tables)
     yield eng
     eng.dispose()
 
@@ -68,6 +70,16 @@ def _run(engine, *extra, pw=GOOD_PW, pw2=None, typed=None, email=EMAIL, interact
 
 
 # ------------------------------------------------------------------ success paths
+def test_owner_gets_an_explicit_platform_membership(engine):
+    assert _run(engine) == 0
+    with Session(engine) as s:
+        row = s.execute(
+            select(Tenant.slug, Role.name).join(UserRole, UserRole.tenant_id == Tenant.id)
+            .join(Role, Role.id == UserRole.role_id)
+        ).one()
+    assert tuple(row) == ("default-tenant", "OWNER")
+
+
 def test_dry_run_succeeds_and_writes_nothing(engine, capsys):
     assert _run(engine, "--dry-run") == 0
     assert _count(engine) == 0
@@ -250,7 +262,7 @@ def test_commit_failure_leaves_no_row(engine, monkeypatch):
 def test_concurrent_attempts_create_exactly_one_owner(tmp_path):
     url = f"sqlite:///{tmp_path / 'race.db'}"
     setup = create_engine(url)
-    Base.metadata.create_all(bind=setup, tables=[User.__table__])
+    Base.metadata.create_all(bind=setup, tables=[User.__table__, Tenant.__table__, Role.__table__, UserRole.__table__])
     setup.dispose()
 
     n = 5
@@ -370,3 +382,18 @@ def test_main_prompts_use_hidden_input_only(engine):
     assert len(prompts) == 2
     assert all(GOOD_PW not in p for p in prompts)
     assert "getpass.getpass" in _SCRIPT.read_text(encoding="utf-8")
+
+
+def test_unreachable_postgresql_is_refused_instead_of_using_sqlite(monkeypatch, capsys):
+    """Outside production the application falls back to SQLite; bootstrap must not write there."""
+    from types import SimpleNamespace
+
+    from app.core import database
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "database_url", "postgresql+psycopg://nobody@127.0.0.1:1/none")
+    monkeypatch.setattr(database, "engine", SimpleNamespace(dialect=SimpleNamespace(name="sqlite")))
+    answers = iter([GOOD_PW, GOOD_PW])
+    code = ba.main(["--email", EMAIL], getpass_fn=lambda p: next(answers), require_interactive=lambda: None)
+    assert code == ba.EXIT_FAILURE
+    assert "unreachable" in capsys.readouterr().err

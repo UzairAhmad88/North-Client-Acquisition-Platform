@@ -1,7 +1,7 @@
 """The private preview must refuse handlers that are known to crash, instead of returning 500.
 
 The defects themselves belong to Stage 2 (tenancy, T1) and Stage 3 (service signatures) and are not fixed here.
-No users or tenants are created: authentication is replaced in memory.
+The wiring test signs in the synthetic preview owner in a throwaway database.
 """
 import ast
 import asyncio
@@ -18,6 +18,8 @@ from app.security.preview_unavailable import BROKEN_HANDLERS
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import ProgrammingError
 from starlette.requests import Request
+
+from tests.unit.backend.preview_env import start_preview
 
 
 def _known_broken():
@@ -57,9 +59,6 @@ def _known_broken():
 def test_blocked_list_matches_the_code():
     listed = {(module, handler) for module, handlers in BROKEN_HANDLERS.items() for handler in handlers}
     assert listed == _known_broken()
-
-
-REAL_AUTH_GATE = True  # keep the default-deny gate on for the wiring test below
 
 
 class _Route:
@@ -113,12 +112,11 @@ def test_permission_denied_is_reported_as_unavailable_only_in_preview(monkeypatc
     ("/api/v1/search/pins", True),
     ("/api/v1/support/incidents", False),
 ])
-def test_real_auth_gate_refuses_broken_routes(monkeypatch, path, refused):
-    """Runs the real default-deny gate and routing; only the user lookup is replaced (no rows written)."""
-    monkeypatch.setattr(settings, "north_preview", True)
-    monkeypatch.setattr(deps, "_user_from_bearer_token", lambda db, token: object())
-    monkeypatch.setattr(deps, "enforce_claimed_tenants", lambda *args: None)
-    response = TestClient(main.app, raise_server_exceptions=False).get(path, headers={"Authorization": "Bearer x"})
+def test_real_auth_gate_refuses_broken_routes(tmp_path, monkeypatch, path, refused):
+    """The real gate, routing and sign-in: the owner's session and membership are checked first."""
+    preview = start_preview(tmp_path, monkeypatch)
+    response = preview.client.get(path)
     assert (response.status_code == 503) is refused, response.text
     if refused:
         assert response.json()["error"]["code"] == "FEATURE_UNAVAILABLE"
+    preview.engine.dispose()

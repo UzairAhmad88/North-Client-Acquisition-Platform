@@ -128,6 +128,7 @@ def bootstrap_owner(
     """Create the first OWNER user atomically. Raises ``BootstrapError`` on a refusal."""
     from app.core.security import hash_password, verify_password
     from app.models.user import User
+    from app.security.containment import grant_platform_membership
 
     if "users" not in inspect(engine).get_table_names():
         raise BootstrapError("The 'users' table does not exist. Run the migrations first.", EXIT_FAILURE)
@@ -150,6 +151,8 @@ def bootstrap_owner(
         )
         session.add(user)
         session.flush()
+        # Data routes need an explicit platform-tenant membership; nothing assigns one implicitly.
+        grant_platform_membership(session, user, OWNER_ROLE)
 
         stored = session.execute(select(User).where(User.id == user.id)).scalar_one()
         if stored.role != OWNER_ROLE or not verify_password(password, stored.password_hash):

@@ -20,8 +20,6 @@ from app.models.security import Role, SecurityEvent, Tenant, UserRole
 from app.models.user import User
 from app.repositories.security import SecurityRepository
 
-REAL_AUTH_GATE = True  # opt out of the suite-wide bypass in tests/conftest.py
-
 API = settings.api_v1_prefix
 ITEMS = f"{API}/knowledge/items"
 ROLES = f"{API}/security/roles"
@@ -103,19 +101,18 @@ def _code():
 
 
 # ------------------------------------------------------------------ cross-tenant data
-def test_members_reach_their_own_tenant_only(world):
-    a, b = world.user((world.a, "MEMBER")), world.user((world.b, "MEMBER"))
-    code_a, code_b = _code(), _code()
-    assert _create(a, world.a, code_a).status_code == 201
-    assert _create(b, world.b, code_b).status_code == 201
-
-    assert code_a in _list(a, world.a).text
-    for caller, other, secret in ((a, world.b, code_b), (b, world.a, code_a)):
-        listed = _list(caller, other)
-        assert listed.status_code == 403, listed.text
-        assert secret not in listed.text
-        read = client.get(f"{ITEMS}/{secret}", params={"tenant_id": other}, headers=caller)
-        assert read.status_code == 403 and f"secret {secret}" not in read.text
+def test_only_platform_members_reach_data_routes(world):
+    """Containment: knowledge routes do not all scope by tenant, so other tenants are refused outright."""
+    member = world.user((world.default, "MEMBER"))
+    code = _code()
+    assert _create(member, world.default, code).status_code == 201
+    assert code in _list(member, world.default).text
+    for tenant_id in (world.a, world.b):
+        outsider = world.user((tenant_id, "MEMBER"))
+        for named in (tenant_id, world.default, None):
+            listed = _list(outsider, named)
+            assert listed.status_code == 403 and code not in listed.text
+        assert _create(outsider, tenant_id, _code()).status_code == 403
 
 
 def test_cannot_write_into_another_tenant(world):
@@ -154,8 +151,9 @@ def test_unauthenticated_stays_401(world, path):
 
 
 def test_conflicting_tenant_values_are_denied(world):
-    both = world.user((world.a, "MEMBER"), (world.b, "MEMBER"))
-    assert _list(both, world.a, {"X-Tenant-ID": world.a}).status_code == 200
+    both = world.user((world.default, "MEMBER"), (world.a, "MEMBER"), (world.b, "MEMBER"))
+    assert _list(both, world.default, {"X-Tenant-ID": world.default}).status_code == 200
+    assert _list(both, world.a, {"X-Tenant-ID": world.a}).status_code == 403
     assert _list(both, world.a, {"X-Tenant-ID": world.b}).status_code == 403
     body_b = {**_item(_code()), "tenant_id": world.b}
     mixed = client.post(ITEMS, params={"tenant_id": world.a}, headers=both, json=body_b)
@@ -171,7 +169,7 @@ def test_tenant_id_in_a_nested_body_is_checked(world, key):
 
 def test_placeholder_tenant_keeps_working(world):
     """The shipped frontend sends these strings. They name a shared bucket, not an isolated tenant."""
-    a = world.user((world.a, "MEMBER"))
+    a = world.user((world.default, "MEMBER"))
     for value in (None, "default_tenant", "tenant-default"):
         assert _list(a, value).status_code == 200
 
@@ -186,7 +184,7 @@ def test_forged_header_cannot_change_authorization(world):
 
 
 def test_owner_has_no_cross_tenant_access_without_act_as(world):
-    owner = world.user(role="OWNER")
+    owner = world.user((world.default, "OWNER"), role="OWNER")
     assert client.get(ROLES, headers=owner).status_code == 200
     assert client.get(ROLES, headers={**owner, "X-Tenant-ID": world.b}).status_code == 403
     assert _list(owner, world.b).status_code == 403
@@ -200,12 +198,11 @@ def test_platform_data_needs_the_default_tenant(world, path):
     tenant_admin = world.user((world.b, "ADMIN"), role="ADMIN")
     tenant_member = world.user((world.b, "MEMBER"))
     default_admin = world.user((world.default, "ADMIN"))
-    legacy_admin = world.user(role="ADMIN")
+    no_membership = world.user(role="ADMIN")
     url = f"{API}/{path}"
-    for headers in (tenant_admin, tenant_member):
+    for headers in (tenant_admin, tenant_member, no_membership):
         assert client.get(url, headers=headers).status_code == 403
-    for headers in (default_admin, legacy_admin):
-        assert client.get(url, headers=headers).status_code == 200
+    assert client.get(url, headers=default_admin).status_code == 200
 
 
 def test_roles_come_from_the_selected_tenant_only(world):

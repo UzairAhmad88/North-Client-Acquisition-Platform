@@ -19,8 +19,7 @@ from app.models.base import Base
 from app.models.security import Tenant
 from app.models.user import User
 from app.repositories.security import SecurityRepository
-
-REAL_AUTH_GATE = True  # opt out of the suite-wide bypass in tests/conftest.py
+from platform_membership import join_platform
 
 OVERVIEW = f"{settings.api_v1_prefix}/administration/overview"
 client = TestClient(app, raise_server_exceptions=False)
@@ -55,6 +54,7 @@ def auth_headers():
             )
             db.add(user)
             db.commit()
+            join_platform(db, user)
             created.append(user.id)
             token = create_access_token({"sub": str(user.id), "role": role})
         return {"Authorization": f"Bearer {token}"}

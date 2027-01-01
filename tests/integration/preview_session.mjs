@@ -38,6 +38,26 @@ for (const path of ["auth/me", "ai-factory/overview", "engineering-factory/overv
   assert.equal(result.status, 200, path);
   await result.arrayBuffer();
 }
+// The proxy passes identity and tenant claims through to the backend, which refuses foreign ones.
+const foreign = crypto.randomUUID();
+for (const type of ["application/json", "application/vnd.synthetic+json", "text/plain"]) {
+  const write = await POST(new Request(api + "/businesses", {
+    method: "POST", headers: { ...headers, "content-type": type },
+    body: JSON.stringify({ name: "x", tenant_id: foreign }),
+  }));
+  assert.equal(write.status, 403, type);
+}
+const claimed = await GET(new Request(api + "/businesses", { headers: { ...headers, "x-tenant-id": foreign } }));
+assert.equal(claimed.status, 403);
+// A browser cannot bring its own credential: only the session cookie becomes an Authorization header.
+const bearer = await GET(new Request(api + "/auth/me", {
+  headers: { origin, authorization: "Bearer " + cookie.split("=")[1] },
+}));
+assert.equal(bearer.status, 401);
+const outside = await POST(new Request(api + "/businesses", {
+  method: "POST", headers: { cookie, origin: "https://foreign.invalid" }, body: "{}",
+}));
+assert.equal(outside.status, 403);
 const logout = await POST(new Request(api + "/auth/logout", { method: "POST", headers }));
 assert.equal(logout.status, 200);
 assert.ok(logout.headers.get("set-cookie").includes("Max-Age=0"));

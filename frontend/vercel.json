@@ -2,7 +2,8 @@
   "framework": "nextjs",
   "git": {
     "deploymentEnabled": {
-      "dev/north-free-preview": false
+      "dev/north-free-preview": false,
+      "integration/preview-containment": false
     }
   }
 }

@@ -19,6 +19,7 @@ from app.services.scoring import ScoringService
 from app.services.scoring.engine import ScoringEngine
 from app.services.scoring.models import ScoringContext
 from app.services.scoring.versions import get_band_for_score
+from platform_membership import join_platform
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -62,6 +63,7 @@ def auth_headers():
     db.add(user)
     db.commit()
     db.refresh(user)
+    join_platform(db, user)
 
     token = create_access_token(data={"sub": str(user.id)})
     db.close()

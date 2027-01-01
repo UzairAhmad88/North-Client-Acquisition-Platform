@@ -11,10 +11,11 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.exceptions import UnauthorizedError
 from app.core.security import create_access_token, hash_password, verify_password
-from app.models.security import UserSession
+from app.models.security import SecurityEvent, UserSession
 from app.models.user import User
 from app.schemas.auth import AuthResponseData, AuthToken, UserResponse
 from app.security.tenant_scope import tenant_roles
+from app.security.audit import SecurityEventType, SecuritySeverity
 from app.security.mfa import MFAService
 
 LIFETIME = timedelta(minutes=30)
@@ -33,6 +34,22 @@ def _digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def _record(db: Session, event: SecurityEventType, principal_id: str, *, allowed: bool = True) -> None:
+    """Add a sign-in or logout event to the caller's transaction. Nothing the client typed goes in it."""
+    db.add(SecurityEvent(
+        event_type=event.value, principal_id=principal_id, tenant_id=str(settings.north_tenant_id),
+        severity=(SecuritySeverity.INFO if allowed else SecuritySeverity.MEDIUM).value,
+        result="ALLOW" if allowed else "DENY", reason_code="SUCCESS" if allowed else "REFUSED",
+        occurred_at=datetime.now(timezone.utc),
+    ))
+
+
+def _refuse(db: Session, user: User | None) -> None:
+    _record(db, SecurityEventType.LOGIN_FAILURE, str(user.id) if user else "anonymous", allowed=False)
+    db.commit()
+    raise UnauthorizedError(REFUSAL)
+
+
 def issue_session(db: Session, user: User | None, password: str, code: str) -> AuthResponseData:
     """Sign in the pinned owner. Password, account and code are all checked before anything is refused."""
     now = datetime.now(timezone.utc)
@@ -42,7 +59,7 @@ def issue_session(db: Session, user: User | None, password: str, code: str) -> A
     code_ok = MFAService.verify_totp_code(settings.north_totp_secret, code, now)
     if not (user and user.id == settings.north_owner_id and password_ok and len(password) >= 16
             and member and code_ok):
-        raise UnauthorizedError(REFUSAL)
+        _refuse(db, user)
 
     # Consume this time step atomically, including concurrent login attempts.
     step = now.replace(second=now.second // 30 * 30, microsecond=0)
@@ -53,7 +70,7 @@ def issue_session(db: Session, user: User | None, password: str, code: str) -> A
         ).values(last_login_at=now).execution_options(synchronize_session=False)
     )
     if claimed.rowcount != 1:
-        raise UnauthorizedError(REFUSAL)
+        _refuse(db, user)
     token = create_access_token(
         {"sub": str(user.id), "role": user.role, "type": "access",
          "tenant_id": str(settings.north_tenant_id), "jti": str(uuid.uuid4())},
@@ -63,6 +80,7 @@ def issue_session(db: Session, user: User | None, password: str, code: str) -> A
         user_id=user.id, tenant_id=settings.north_tenant_id, token_hash=_digest(token),
         is_mfa_authenticated=True, expires_at=now + LIFETIME, last_seen_at=now,
     ))
+    _record(db, SecurityEventType.LOGIN_SUCCESS, str(user.id))
     db.commit()
     return AuthResponseData(
         user=UserResponse.model_validate(user),
@@ -86,7 +104,10 @@ def check_session(db: Session, user: User, token: str, claims: dict) -> None:
 
 
 def revoke_session(db: Session, token: str) -> None:
-    db.execute(update(UserSession).where(
+    user_id = db.scalar(select(UserSession.user_id).where(UserSession.token_hash == _digest(token)))
+    revoked = db.execute(update(UserSession).where(
         UserSession.token_hash == _digest(token), UserSession.is_revoked.is_(False),
     ).values(is_revoked=True, revoked_at=datetime.now(timezone.utc), revocation_reason="logout"))
+    if revoked.rowcount == 1:
+        _record(db, SecurityEventType.LOGOUT, str(user_id))
     db.commit()

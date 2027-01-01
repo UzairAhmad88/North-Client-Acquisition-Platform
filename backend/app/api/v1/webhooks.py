@@ -27,19 +27,17 @@ async def receive_inbound_webhook(
     Receive inbound webhook from email or messaging provider.
     Enforces signature verification, timestamp replay protection, idempotency, and opt-out processing.
     """
-    # Production fails closed: a configured secret and a valid signature are mandatory. Outside production the
-    # historical optional-signature behaviour (and the development default secret) is unchanged.
-    in_production = settings.app_env.lower() == "production"
-    secret = settings.webhook_signing_secret or (None if in_production else "webhook_secret_key")
-    if in_production and (not secret or not x_signature):
+    # This route takes no user token, so the signature is its only authentication. It fails closed in every
+    # environment: without a configured secret and a valid X-Signature nothing is processed or written.
+    secret = settings.webhook_signing_secret
+    if not secret or not x_signature:
         raise HTTPException(status_code=401, detail="A valid webhook signature is required")
-    if x_signature:
-        raw_body = payload.model_dump_json().encode("utf-8")
-        sec_res = WebhookSecurityGuard.verify_signature(
-            raw_body=raw_body, signature=x_signature, secret=secret, timestamp_header=x_timestamp
-        )
-        if not sec_res.is_valid:
-            raise HTTPException(status_code=401, detail=sec_res.reason)
+    raw_body = payload.model_dump_json().encode("utf-8")
+    sec_res = WebhookSecurityGuard.verify_signature(
+        raw_body=raw_body, signature=x_signature, secret=secret, timestamp_header=x_timestamp
+    )
+    if not sec_res.is_valid:
+        raise HTTPException(status_code=401, detail=sec_res.reason)
 
     message_payload = InboundMessagePayload(
         provider=provider,

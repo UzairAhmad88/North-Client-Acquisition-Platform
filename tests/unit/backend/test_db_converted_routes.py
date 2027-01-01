@@ -2,7 +2,7 @@
 
 Before this phase these routes returned HTTP 500 (async database API awaited on a synchronous Session,
 or a missing attribute). Each test uses a real authenticated request against the application's test
-database. ``REAL_AUTH_GATE`` keeps the default-deny credential gate active for this module.
+database. The default-deny credential gate is active, as in every module.
 """
 import uuid
 
@@ -12,9 +12,8 @@ from app.core.database import SessionLocal
 from app.core.security import create_access_token, hash_password
 from app.main import app
 from app.models.user import User
+from platform_membership import join_platform
 from fastapi.testclient import TestClient
-
-REAL_AUTH_GATE = True
 
 client = TestClient(app, raise_server_exceptions=False)
 
@@ -45,6 +44,7 @@ def auth_headers():
         )
         db.add(user)
         db.commit()
+        join_platform(db, user)
         user_id = user.id
     finally:
         db.close()

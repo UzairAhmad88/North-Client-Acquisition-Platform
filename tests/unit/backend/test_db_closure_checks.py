@@ -30,6 +30,7 @@ from app.services import solution as solution_module
 from app.services.audit import AuditService
 from app.services.outreach import draft as draft_module
 from app.services.research import ResearchService
+from platform_membership import platform_headers
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import sessionmaker
@@ -236,7 +237,7 @@ async def test_route_returns_success(env, kind):
     )
     try:
         client = TestClient(fastapi_app)
-        response = await asyncio.to_thread(client.post, url, json=body)
+        response = await asyncio.to_thread(client.post, url, json=body, headers=platform_headers(db))
     finally:
         fastapi_app.dependency_overrides.clear()
 

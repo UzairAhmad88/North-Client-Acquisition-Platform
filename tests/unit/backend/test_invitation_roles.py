@@ -25,8 +25,7 @@ from app.models.security import Role, SecurityEvent, Tenant, UserRole
 from app.models.user import User
 from app.repositories.security import SecurityRepository
 from app.services.client import ClientService
-
-REAL_AUTH_GATE = True  # opt out of the suite-wide bypass in tests/conftest.py
+from platform_membership import join_platform
 
 API = settings.api_v1_prefix
 INVITE = f"{API}/security/users/invite"
@@ -78,11 +77,12 @@ def _member(tenant_id, role, email=None):
 
 
 def _owner():
-    """The platform OWNER as bootstrap creates it: ``users.role``, no membership row."""
+    """The platform OWNER as bootstrap creates it: ``users.role`` and a platform-tenant membership."""
     with SessionLocal() as db:
         user = User(email=_email(), password_hash="x", full_name="Owner", role="OWNER", is_active=True)
         db.add(user)
         db.commit()
+        join_platform(db, user)
         return user.id, {"Authorization": f"Bearer {create_access_token({'sub': str(user.id)})}"}
 
 

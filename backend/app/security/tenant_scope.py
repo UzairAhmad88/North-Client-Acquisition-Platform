@@ -1,22 +1,24 @@
 """Which tenants an authenticated user may act in, and which tenants a request names.
 
-A tenant id sent by a client (header, path, query or body) is never authority: it has to match a
-tenant the server already knows the user belongs to. Membership is a ``user_roles`` row in an
-ACTIVE tenant. A user with no such row at all belongs to the default tenant only. There is no
-platform act-as yet, so OWNER gets no cross-tenant access either.
+A tenant id sent by a client (header, path, query, body or form field) is never authority: it has to
+match a tenant the server already knows the user belongs to. Membership is a ``user_roles`` row in an
+ACTIVE tenant; a user without one belongs to no tenant. There is no platform act-as yet, so OWNER gets
+no cross-tenant access either.
 
-This is containment, not full tenant isolation: routes that are sent no tenant id still apply
-their own shared default, and tables without a tenant column are not scoped at all.
+This is containment, not full tenant isolation: tables without a tenant column are not scoped at all,
+which is why ``app.security.containment`` limits who may reach them.
 """
 
+import json
 import uuid
 from typing import Any, Dict, List, Optional, Set
 
+from python_multipart.multipart import parse_options_header
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.requests import HTTPConnection, Request
 
-from app.core.exceptions import ForbiddenError
+from app.core.exceptions import AppError, ForbiddenError
 from app.models.security import Role, Tenant, UserRole
 from app.models.user import User
 from app.repositories.security import SecurityRepository
@@ -24,6 +26,9 @@ from app.security.audit import SecurityEventType, SecuritySeverity
 
 # Strings the routes use as their default and the shipped frontend sends. They name no tenant row.
 PLACEHOLDER_TENANT_IDS = frozenset({"default_tenant", "tenant-default"})
+
+# The only two media types the framework reads as form fields. Every other body is tried as JSON.
+_FORM_MEDIA_TYPES = frozenset({b"multipart/form-data", b"application/x-www-form-urlencoded"})
 
 
 def normalize_tenant_id(value: str) -> str:
@@ -53,17 +58,33 @@ def _values_in_body(body: Any) -> Set[str]:
     return found
 
 
+async def _values_in_request_body(request: Request) -> Set[str]:
+    """Tenant ids in the body, read the way a route could read it.
+
+    Whatever the Content-Type says, a body that parses as JSON is checked: the framework accepts more
+    JSON media types than a test on the header text can list. Forms are read with the framework's own
+    parser, chosen by the exact media type.
+    """
+    media_type, _ = parse_options_header(request.headers.get("content-type"))
+    try:
+        if media_type.lower() in _FORM_MEDIA_TYPES:
+            form = await request.form()
+            return {value for key, value in form.multi_items() if _is_tenant_key(key) and isinstance(value, str)}
+        body = await request.body()
+        return _values_in_body(json.loads(body)) if body else set()
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return set()  # not JSON: request validation rejects it if a JSON body was required
+    except Exception:
+        raise AppError(code="INVALID_BODY", message="The request body could not be read.", status_code=400)
+
+
 async def claimed_tenant_values(conn: HTTPConnection) -> Set[str]:
     """Every tenant id the client put anywhere in the request."""
     found = set(conn.headers.getlist("x-tenant-id"))
     for source in (conn.path_params.items(), conn.query_params.multi_items()):
         found.update(str(value) for key, value in source if _is_tenant_key(key))
-    if isinstance(conn, Request) and "form" not in conn.headers.get("content-type", ""):
-        if await conn.body():
-            try:
-                found |= _values_in_body(await conn.json())
-            except ValueError:
-                pass  # not JSON: request validation rejects it if a JSON body was required
+    if isinstance(conn, Request):
+        found |= await _values_in_request_body(conn)
     return found
 
 
@@ -76,9 +97,6 @@ def tenant_roles(db: Session, user: User) -> Dict[str, List[str]]:
         .join(Role, Role.id == UserRole.role_id)
         .where(UserRole.user_id == user.id)
     ).all()
-    if not rows:
-        default = SecurityRepository(db).get_or_create_default_tenant()
-        rows = [(default.id, default.status, user.role)]
     roles: Dict[str, List[str]] = {}
     for tenant_id, status, role_name in rows:
         if role_name == "OWNER" and user.role != "OWNER":

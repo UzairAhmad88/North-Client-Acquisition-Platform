@@ -38,6 +38,7 @@ class InboundMessagePayload(BaseModel):
 
 1. **HTTP Handler (`/api/v1/webhooks/{provider}`)**:
    - Verifies provider HMAC signature via `WebhookSecurityGuard`.
+   - Rejects with 401, in every environment, unless `WEBHOOK_SIGNING_SECRET` is configured and `X-Signature` is valid.
    - Checks 5-minute timestamp freshness window.
    - Extracts header/query metadata.
 2. **Background Dispatch**:

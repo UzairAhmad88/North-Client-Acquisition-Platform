@@ -13,6 +13,8 @@ from app.main import app
 from app.models.base import Base
 from app.services.seed_catalog import seed_service_catalog
 from app.services.service import ServiceCatalogService
+from app.models.user import User
+from platform_membership import join_platform
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -54,6 +56,8 @@ def get_auth_token():
         "full_name": "Catalog Admin",
     }
     res = client.post("/api/v1/auth/register", json=reg_payload)
+    with TestingSessionLocal() as db:
+        join_platform(db, db.query(User).filter(User.email == reg_payload["email"]).one())
     return res.json()["data"]["token"]["access_token"]
 
 
@@ -90,7 +94,7 @@ def test_service_crud_workflow():
     assert srv["base_price"] == 1500.0
 
     # 2. Get by Slug
-    slug_res = client.get("/api/v1/services/slug/custom-executive-dashboard")
+    slug_res = client.get("/api/v1/services/slug/custom-executive-dashboard", headers=headers)
     assert slug_res.status_code == 200
     assert slug_res.json()["data"]["id"] == srv_id
 

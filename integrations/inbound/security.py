@@ -40,7 +40,7 @@ class WebhookSecurityGuard:
                 )
 
         computed = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(computed, signature):
+        if not hmac.compare_digest(computed.encode("ascii"), signature.encode("utf-8")):
             return WebhookVerificationResult(
                 is_valid=False, error_code="SIGNATURE_MISMATCH", reason="Webhook signature verification failed"
             )

@@ -58,8 +58,8 @@ class Settings(BaseSettings):
     # Set explicitly to true/false to override in any environment.
     registration_enabled: Optional[bool] = None
 
-    # Shared secret for inbound provider webhooks (X-Signature). In production the webhook endpoint
-    # rejects every request unless this is set AND the request carries a valid signature.
+    # Shared secret for inbound provider webhooks (X-Signature). The webhook endpoint rejects every request,
+    # in every environment, unless this is set AND the request carries a valid signature.
     webhook_signing_secret: Optional[str] = None
 
     # In-process rate limiting for /auth/login and /auth/register (see app.core.rate_limit).

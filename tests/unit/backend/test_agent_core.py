@@ -37,6 +37,7 @@ from app.models.business import Business
 from app.models.lead import Lead
 from app.models.user import User
 from app.services.agents import AgentRuntimeService
+from platform_membership import join_platform
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -80,6 +81,7 @@ def auth_headers():
     db.add(user)
     db.commit()
     db.refresh(user)
+    join_platform(db, user)
 
     token = create_access_token(data={"sub": str(user.id)})
     db.close()

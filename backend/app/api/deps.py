@@ -11,15 +11,14 @@ from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.security import decode_access_token
 from app.models.user import User
-from app.repositories.security import SecurityRepository
 from app.security.engine import AuthorizationDecision, AuthorizationEngine
 from app.security.principals import AuthorizationContext, Principal, PrincipalStatus, PrincipalType, SecurityContext
 from app.security.roles import get_role_permissions
+from app.security.containment import authorize_route, platform_tenant_id
 from app.security.tenant_scope import (
     PLACEHOLDER_TENANT_IDS,
     claimed_tenant_values,
     deny_tenant_access,
-    enforce_claimed_tenants,
     normalize_tenant_id,
     tenant_roles,
 )
@@ -97,7 +96,7 @@ def require_authenticated_by_default(
     if scheme.lower() != "bearer":
         raise UnauthorizedError("Authentication required")
     user = _user_from_bearer_token(db, token.strip())
-    enforce_claimed_tenants(db, user, claimed_tenants)
+    authorize_route(conn, db, user, template[len(prefix):], claimed_tenants)
 
 
 def get_current_active_user(
@@ -163,8 +162,7 @@ def require_default_tenant(
     security_ctx: SecurityContext = Depends(get_security_context),
 ) -> SecurityContext:
     """For platform-wide data and settings, which belong to the default tenant only."""
-    default_tenant = SecurityRepository(db).get_or_create_default_tenant()
-    if security_ctx.tenant_id != str(default_tenant.id):
+    if security_ctx.tenant_id != platform_tenant_id(db):
         raise ForbiddenError("Operation is limited to the platform tenant.")
     return security_ctx
 

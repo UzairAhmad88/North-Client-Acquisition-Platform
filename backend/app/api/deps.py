@@ -1,4 +1,4 @@
-from typing import Callable, List, Optional, Set
+from typing import Callable, Optional, Set
 
 import jwt
 from fastapi import Depends, Header, Request
@@ -8,18 +8,18 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.exceptions import ForbiddenError, UnauthorizedError
+from app.core.exceptions import AppError, ForbiddenError, UnauthorizedError
 from app.core.security import decode_access_token
 from app.models.user import User
-from app.repositories.security import SecurityRepository
-from app.security.engine import AuthorizationDecision, AuthorizationEngine
+from app.security.engine import AuthorizationEngine
+from app.security.preview_unavailable import BROKEN_HANDLERS
 from app.security.principals import AuthorizationContext, Principal, PrincipalStatus, PrincipalType, SecurityContext
 from app.security.roles import get_role_permissions
+from app.security.containment import authorize_route, platform_tenant_id
 from app.security.tenant_scope import (
     PLACEHOLDER_TENANT_IDS,
     claimed_tenant_values,
     deny_tenant_access,
-    enforce_claimed_tenants,
     normalize_tenant_id,
     tenant_roles,
 )
@@ -46,7 +46,11 @@ def _user_from_bearer_token(db: Session, token: Optional[str]) -> User:
     except jwt.PyJWTError:
         raise UnauthorizedError("Invalid authentication token")
 
-    return AuthService.get_user_from_token(db, payload)
+    user = AuthService.get_user_from_token(db, payload)
+    if settings.north_preview:
+        from app.security.preview import check_session
+        check_session(db, user, token, payload)
+    return user
 
 
 def get_current_user(
@@ -74,6 +78,16 @@ PUBLIC_API_ROUTES = frozenset(
 )
 
 
+def refuse_broken_preview_handler(route) -> None:
+    """In the private preview, answer 503 for handlers that would otherwise crash with a 500."""
+    if not settings.north_preview:
+        return
+    endpoint = getattr(route, "endpoint", None)
+    module = getattr(endpoint, "__module__", "").rsplit(".", 1)[-1]
+    if getattr(endpoint, "__name__", "") in BROKEN_HANDLERS.get(module, ()):
+        raise AppError("FEATURE_UNAVAILABLE", "This feature is not available in the private preview.", 503)
+
+
 def require_authenticated_by_default(
     conn: HTTPConnection,
     db: Session = Depends(get_db),
@@ -97,7 +111,13 @@ def require_authenticated_by_default(
     if scheme.lower() != "bearer":
         raise UnauthorizedError("Authentication required")
     user = _user_from_bearer_token(db, token.strip())
-    enforce_claimed_tenants(db, user, claimed_tenants)
+    authorize_route(conn, db, user, template[len(prefix):], claimed_tenants)
+    refuse_broken_preview_handler(route)
+    if settings.north_preview and method == "POST" and template.endswith((
+        "/copilot", "/copilot/query", "/ai-review", "/inference/predict", "/churn/predict",
+    )):
+        # These legacy modules return prewritten answers without calling the AI router.
+        raise AppError("AI_UNAVAILABLE", "AI is disabled in this private preview.", 503)
 
 
 def get_current_active_user(
@@ -163,8 +183,7 @@ def require_default_tenant(
     security_ctx: SecurityContext = Depends(get_security_context),
 ) -> SecurityContext:
     """For platform-wide data and settings, which belong to the default tenant only."""
-    default_tenant = SecurityRepository(db).get_or_create_default_tenant()
-    if security_ctx.tenant_id != str(default_tenant.id):
+    if security_ctx.tenant_id != platform_tenant_id(db):
         raise ForbiddenError("Operation is limited to the platform tenant.")
     return security_ctx
 

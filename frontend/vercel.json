@@ -2,6 +2,8 @@
   "framework": "nextjs",
   "git": {
     "deploymentEnabled": {
+      "dev/north-free-preview": false,
+      "integration/preview-containment": false,
       "fix/hydration-and-local-demo": false
     }
   }

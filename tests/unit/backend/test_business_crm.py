@@ -12,6 +12,8 @@ from app.api.deps import get_db
 from app.main import app
 from app.models.base import Base
 from app.services.business import BusinessService
+from app.models.user import User
+from platform_membership import join_platform
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -53,6 +55,8 @@ def get_auth_token():
         "full_name": "Business Operator",
     }
     res = client.post("/api/v1/auth/register", json=reg_payload)
+    with TestingSessionLocal() as db:
+        join_platform(db, db.query(User).filter(User.email == reg_payload["email"]).one())
     return res.json()["data"]["token"]["access_token"]
 
 

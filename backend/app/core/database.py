@@ -1,4 +1,5 @@
 import os
+import time
 import logging
 import json
 from contextlib import contextmanager
@@ -11,20 +12,9 @@ from sqlalchemy import create_engine, inspect, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
+from app.core.db_urls import normalize_database_url
 
 logger = logging.getLogger("app.database")
-
-def normalize_database_url(url: str) -> str:
-    """Normalize managed Postgres URLs (postgres://, postgresql://) for psycopg v3."""
-    if not url:
-        return url
-    cleaned = url.strip()
-    if cleaned.startswith("postgres://"):
-        return "postgresql+psycopg://" + cleaned[len("postgres://"):]
-    if cleaned.startswith("postgresql://") and "+psycopg" not in cleaned and "+asyncpg" not in cleaned:
-        return "postgresql+psycopg://" + cleaned[len("postgresql://"):]
-    return cleaned
-
 
 def _init_local_sqlite_schema(sqlite_engine) -> None:
     """Create ORM tables on a non-production SQLite engine (dev/test convenience)."""
@@ -34,7 +24,7 @@ def _init_local_sqlite_schema(sqlite_engine) -> None:
         Base.metadata.create_all(bind=sqlite_engine, checkfirst=True)
         logger.info("Local SQLite database initialized successfully.")
     except Exception as init_err:
-        logger.error(f"SQLite table creation error: {init_err}")
+        logger.error("SQLite table creation error (%s)", type(init_err).__name__)
 
 
 _resolved_db_url = normalize_database_url(settings.database_url)
@@ -45,27 +35,42 @@ try:
     connect_args = {}
     if _resolved_db_url.startswith("sqlite"):
         connect_args = {"check_same_thread": False}
-    elif "psycopg" in _resolved_db_url:
-        connect_args = {"connect_timeout": 5}
+    elif _resolved_db_url.startswith("postgresql+psycopg:"):
+        connect_args = {"connect_timeout": 10, "prepare_threshold": None}
+    pool_options = {}
+    if settings.north_preview:
+        pool_options = dict(pool_size=2, max_overflow=1, pool_timeout=8, pool_recycle=300)
+        if os.name == "nt":
+            import certifi
+            connect_args["sslrootcert"] = certifi.where()
     test_engine = create_engine(
         _resolved_db_url,
         pool_pre_ping=True,
+        hide_parameters=True,
         connect_args=connect_args,
+        **pool_options,
     )
-    with test_engine.connect() as conn:
-        conn.execute(text("SELECT 1"))
+    for attempt in range(3 if settings.north_preview else 1):
+        try:
+            with test_engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+            break
+        except Exception:
+            if not settings.north_preview or attempt == 2:
+                raise
+            time.sleep(1 + attempt)
     engine = test_engine
     logger.info("Connected to primary database backend.")
     if _resolved_db_url.startswith("sqlite") and settings.app_env.lower() != "production":
         _init_local_sqlite_schema(engine)
-except Exception as e:
+except Exception:
     if settings.app_env.lower() == "production":
-        logger.critical(f"Primary database connection failed in production: {e}")
+        logger.critical("Primary database connection failed in production.")
         raise RuntimeError(
             "Unable to connect to the configured production database. Refusing SQLite fallback."
-        ) from e
+        ) from None
     logger.warning(
-        f"Primary database unreachable in {settings.app_env} mode ({e}); "
+        f"Primary database unreachable in {settings.app_env} mode; "
         "falling back to local SQLite database: sqlite:///./uzaii.db"
     )
     engine = create_engine("sqlite:///./uzaii.db", connect_args={"check_same_thread": False})
@@ -75,7 +80,7 @@ except Exception as e:
         Base.metadata.create_all(bind=engine, checkfirst=True)
         logger.info("Local SQLite database initialized successfully.")
     except Exception as init_err:
-        logger.error(f"SQLite table creation error: {init_err}")
+        logger.error("SQLite table creation error (%s)", type(init_err).__name__)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 

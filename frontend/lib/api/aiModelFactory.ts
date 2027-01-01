@@ -1,3 +1,5 @@
+import { authFetch, getApiBaseUrl } from "./client";
+
 /**
  * Phase 63: Unified AI/ML Model Factory, MLOps, LLMOps, Evaluation & Production AI Operating System API Client
  */
@@ -195,57 +197,58 @@ export interface AiCopilotResponse {
   timestamp: string;
 }
 
-const API_BASE = '/api/v1/ai-factory';
+const apiBase = () => getApiBaseUrl() + '/ai-factory';
 
 export const aiModelFactoryApi = {
   getOverview: async (tenantId: string = 'default_tenant'): Promise<AiFactoryOverviewMetrics> => {
-    const res = await fetch(`${API_BASE}/overview?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/overview?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch AI platform overview');
     return res.json();
   },
 
   getProjects: async (tenantId: string = 'default_tenant'): Promise<AiProjectItem[]> => {
-    const res = await fetch(`${API_BASE}/projects?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/projects?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch AI projects');
     return res.json();
   },
 
   getModels: async (tenantId: string = 'default_tenant'): Promise<AiModelItem[]> => {
-    const res = await fetch(`${API_BASE}/models?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/models?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch AI models');
     return res.json();
   },
 
   getExperiments: async (tenantId: string = 'default_tenant'): Promise<AiExperimentItem[]> => {
-    const res = await fetch(`${API_BASE}/experiments?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/experiments?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch AI experiments');
     return res.json();
   },
 
   getDeployments: async (tenantId: string = 'default_tenant'): Promise<AiDeploymentItem[]> => {
-    const res = await fetch(`${API_BASE}/deployments?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/deployments?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch AI deployments');
     return res.json();
   },
 
   getPrompts: async (tenantId: string = 'default_tenant'): Promise<AiPromptItem[]> => {
-    const res = await fetch(`${API_BASE}/prompts?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/prompts?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch AI prompts');
     return res.json();
   },
 
   getDriftEvents: async (tenantId: string = 'default_tenant'): Promise<AiDriftEventItem[]> => {
-    const res = await fetch(`${API_BASE}/drift?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/drift?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch AI drift events');
     return res.json();
   },
 
   queryCopilot: async (query: string, tenantId: string = 'default_tenant'): Promise<AiCopilotResponse> => {
-    const res = await fetch(`${API_BASE}/copilot/query?tenant_id=${encodeURIComponent(tenantId)}`, {
+    const res = await authFetch(`${apiBase()}/copilot/query?tenant_id=${encodeURIComponent(tenantId)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query }),
     });
+    if (res.status === 503) throw new Error("AI is unavailable in this environment.");
     if (!res.ok) throw new Error('Failed to query AI Copilot');
     return res.json();
   },

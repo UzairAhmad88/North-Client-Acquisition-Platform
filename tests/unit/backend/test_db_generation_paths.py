@@ -26,6 +26,7 @@ from app.services import requirements as requirements_module
 from app.services import risk as risk_module
 from app.services import solution as solution_module
 from app.services.outreach import draft as draft_module
+from platform_membership import platform_headers
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -388,7 +389,7 @@ async def test_route_returns_409_for_a_concurrent_change(env, monkeypatch):
     )
     try:
         url = f"/api/v1/estimates/{key}/calculate"
-        response = await asyncio.to_thread(TestClient(fastapi_app).post, url)
+        response = await asyncio.to_thread(TestClient(fastapi_app).post, url, headers=platform_headers(db))
     finally:
         fastapi_app.dependency_overrides.clear()
 
@@ -430,7 +431,7 @@ async def test_route_serialises_each_detached_result(env, kind):
     )
     try:
         response = await asyncio.to_thread(
-            TestClient(fastapi_app).post, ROUTES[kind].format(key)
+            TestClient(fastapi_app).post, ROUTES[kind].format(key), headers=platform_headers(db)
         )
     finally:
         fastapi_app.dependency_overrides.clear()

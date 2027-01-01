@@ -17,8 +17,7 @@ from app.core.database import SessionLocal
 from app.core.security import create_access_token, hash_password
 from app.main import app
 from app.models.user import User
-
-REAL_AUTH_GATE = True  # opt out of the suite-wide bypass in tests/conftest.py
+from platform_membership import join_platform
 
 PREFIX = settings.api_v1_prefix
 client = TestClient(app, raise_server_exceptions=False)
@@ -70,6 +69,7 @@ def _make_user(role: str, active: bool = True) -> tuple[User, str]:
         )
         db.add(user)
         db.commit()
+        join_platform(db, user)
         db.refresh(user)
         return user, create_access_token({"sub": str(user.id), "role": role})
     finally:
@@ -234,7 +234,7 @@ def test_contract_sign_is_authenticated_only_pending_owner_decision(make_user):
     assert client.post(url, headers=owner).status_code not in (401, 403)
 
 
-# ------------------------------------------------------------------ webhook signature (production only)
+# ------------------------------------------------------------------ webhook signature
 _WEBHOOK_BODY = {"provider_event_id": "evt-1", "recipient_address": "to@example.com", "body": "hello"}
 
 
@@ -259,17 +259,12 @@ def test_webhook_in_production_rejects_bad_signature(monkeypatch):
     assert r.status_code == 401
 
 
-def test_webhook_hardcoded_secret_is_not_used_in_production(monkeypatch):
+def test_no_webhook_secret_is_built_into_the_code():
     import inspect
 
     from app.api.v1 import webhooks
 
-    monkeypatch.setattr(settings, "app_env", "production")
-    monkeypatch.setattr(settings, "webhook_signing_secret", None)
-    # A signature made with the old hardcoded development secret must not be accepted.
-    r = client.post(f"{PREFIX}/webhooks/mock", json=_WEBHOOK_BODY, headers={"X-Signature": "x", "X-Timestamp": "1"})
-    assert r.status_code == 401
-    assert 'None if in_production else "webhook_secret_key"' in inspect.getsource(webhooks)
+    assert "webhook_secret_key" not in inspect.getsource(webhooks)
 
 
 # ------------------------------------------------------------------ /health/deep

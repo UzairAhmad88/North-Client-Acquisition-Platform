@@ -16,11 +16,10 @@ from app.api.deps import get_db
 from app.core.security import create_access_token
 from app.main import app as fastapi_app
 from app.models.agent import AgentEvent, AgentRun, AIUsage
-from app.models.security import Role, Tenant
+from app.models.security import Role, Tenant, UserRole
 from app.models.user import User
 from app.repositories.security import SecurityRepository
 
-REAL_AUTH_GATE = True  # keep the real default-deny gate (see tests/conftest.py)
 BACKEND = Path(__file__).resolve().parents[2] / "backend"
 
 
@@ -112,6 +111,15 @@ def test_administration_denies_by_default_and_admits_admin(pg):  # noqa: F811
                 is_active=True,
             )
         db.add_all(users.values())
+        db.commit()
+        platform_id = SecurityRepository(db).get_or_create_default_tenant().id
+        for name, user in users.items():
+            record = db.scalar(select(Role).where(Role.name == name))
+            if not record:
+                record = Role(name=name, description=name)
+                db.add(record)
+                db.commit()
+            db.add(UserRole(user_id=user.id, role_id=record.id, tenant_id=platform_id))
         db.commit()
         headers = {
             role: {"Authorization": f"Bearer {create_access_token({'sub': str(u.id)})}"}

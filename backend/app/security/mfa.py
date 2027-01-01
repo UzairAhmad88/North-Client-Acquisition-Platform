@@ -1,13 +1,11 @@
 """Multi-Factor Authentication (MFA) & Step-Up Authentication Service."""
 
 from datetime import datetime, timedelta, timezone
-import hashlib
-import hmac
-import os
 import secrets
-from typing import Dict, List, Optional, Tuple
+from typing import List
 
 import jwt
+import pyotp
 
 from app.core.config import settings
 
@@ -15,12 +13,12 @@ STEP_UP_MAX_AGE_MINUTES = 15
 
 
 class MFAService:
-    """Provides TOTP secret generation, verification simulation, backup codes, and step-up auth tokens."""
+    """Provides TOTP secret generation, verification, backup codes, and step-up auth tokens."""
 
     @staticmethod
     def generate_totp_secret() -> str:
         """Generate random base32 TOTP secret string."""
-        return secrets.token_hex(20)
+        return pyotp.random_base32()
 
     @staticmethod
     def generate_backup_codes(count: int = 8) -> List[str]:
@@ -28,14 +26,14 @@ class MFAService:
         return [f"{secrets.token_hex(4)}-{secrets.token_hex(4)}" for _ in range(count)]
 
     @staticmethod
-    def verify_totp_code(secret: str, code: str) -> bool:
-        """Verify 6-digit TOTP code (deterministic mock verification for testability / 6 digits check)."""
-        if not code or len(code.strip()) != 6:
+    def verify_totp_code(secret: str, code: str, now: datetime | None = None) -> bool:
+        """Only accept a current, six-digit authenticator code."""
+        if not secret or not code or len(code) != 6 or not code.isascii() or not code.isdigit():
             return False
-        # Any valid 6-digit number is accepted for mock setup unless '000000' (used for test negative case)
-        if code.strip() == "000000":
+        try:
+            return pyotp.TOTP(secret).verify(code, for_time=now)
+        except (ValueError, TypeError):
             return False
-        return code.strip().isdigit()
 
     @staticmethod
     def create_step_up_token(user_id: str, tenant_id: str) -> str:

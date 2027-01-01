@@ -35,7 +35,7 @@ from app.schemas.support import (
 )
 from app.services.support import SupportService
 
-router = APIRouter()
+router = APIRouter(prefix="/support")
 
 
 # --- Support Requests ---

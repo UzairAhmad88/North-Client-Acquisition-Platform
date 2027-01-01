@@ -63,24 +63,6 @@ if os.environ.get("UZAII_PG_REDIRECT_URL"):
     import pg_redirect  # noqa: F401
 
 
-# --- Default-deny API authentication (Phase 15.1B) --------------------------------------------------
-# Every /api/v1 route now requires a bearer token (``require_authenticated_by_default``). The bulk of the
-# suite tests business logic of those routes, not authentication, so the gate is switched off for it.
-# A test module opts back in to the REAL gate by defining ``REAL_AUTH_GATE = True`` at module level
-# (see tests/unit/backend/test_api_default_deny_auth.py, which also walks every route anonymously).
-import pytest  # noqa: E402
-
-
-@pytest.fixture(autouse=True)
-def _default_auth_gate_bypass(request):
-    if getattr(request.module, "REAL_AUTH_GATE", False):
-        yield
-        return
-    from app.api.deps import require_authenticated_by_default
-    from app.main import app
-
-    app.dependency_overrides[require_authenticated_by_default] = lambda: None
-    try:
-        yield
-    finally:
-        app.dependency_overrides.pop(require_authenticated_by_default, None)
+# --- API authentication in tests -----------------------------------------------------------------
+# There is no bypass: every test that calls an /api/v1 route passes the real authorization gate, with a
+# real user, platform membership and token (see tests/unit/backend/platform_membership.py).

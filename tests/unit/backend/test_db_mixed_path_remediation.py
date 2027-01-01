@@ -50,6 +50,7 @@ from app.services.proposal import ProposalService
 from app.services.requirements import RequirementsService
 from app.services.research import ResearchService
 from app.services.solution import SolutionService
+from platform_membership import platform_headers
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event, text
 from sqlalchemy import inspect as inspect_orm
@@ -269,7 +270,7 @@ def test_generate_route_maps_concurrent_change_to_409(db, monkeypatch):
     fastapi_app.dependency_overrides[get_db] = lambda: db
     fastapi_app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=uuid.uuid4(), role="ADMIN")
     try:
-        response = TestClient(fastapi_app).post(f"/api/v1/contracts/{uuid.uuid4()}/generate")
+        response = TestClient(fastapi_app).post(f"/api/v1/contracts/{uuid.uuid4()}/generate", headers=platform_headers(db))
     finally:
         fastapi_app.dependency_overrides.pop(get_db, None)
         fastapi_app.dependency_overrides.pop(get_current_user, None)
@@ -583,9 +584,10 @@ def test_project_agent_runs_with_no_connection_held(db, monkeypatch):
     monkeypatch.setattr(projects_module, "ProjectAgent", Agent)
     fastapi_app.dependency_overrides[get_db] = lambda: db
     fastapi_app.dependency_overrides[get_current_user] = authenticated_user
+    headers = platform_headers(db)
     try:
         response = TestClient(fastapi_app).post(
-            f"/api/v1/projects/{project_id}/run-agent"
+            f"/api/v1/projects/{project_id}/run-agent", headers=headers
         )
     finally:
         fastapi_app.dependency_overrides.pop(get_db, None)
@@ -666,8 +668,9 @@ def test_route_serialises_the_detached_result(db, kind):
 
     fastapi_app.dependency_overrides[get_db] = lambda: db
     fastapi_app.dependency_overrides[get_current_user] = authenticated_user
+    headers = platform_headers(db)
     try:
-        response = TestClient(fastapi_app).post(url)
+        response = TestClient(fastapi_app).post(url, headers=platform_headers(db))
     finally:
         fastapi_app.dependency_overrides.pop(get_db, None)
         fastapi_app.dependency_overrides.pop(get_current_user, None)

@@ -1,3 +1,5 @@
+import { authFetch, getApiBaseUrl } from "./client";
+
 /**
  * Phase 64: Autonomous Engineering Operating System & AI Software Factory API Client
  */
@@ -195,93 +197,94 @@ export interface CopilotQueryResponse {
   answered_at: string;
 }
 
-const API_BASE = '/api/v1/engineering-factory';
+const apiBase = () => getApiBaseUrl() + '/engineering-factory';
 
 export const autonomousEngineeringOsApi = {
   getOverview: async (tenantId: string = 'default_tenant'): Promise<EngineeringFactoryOverviewMetrics> => {
-    const res = await fetch(`${API_BASE}/overview?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/overview?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch Engineering Command Center metrics');
     return res.json();
   },
 
   getProjects: async (tenantId: string = 'default_tenant'): Promise<EngineeringProjectItem[]> => {
-    const res = await fetch(`${API_BASE}/projects?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/projects?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch projects');
     return res.json();
   },
 
   getRequirements: async (tenantId: string = 'default_tenant'): Promise<EngineeringRequirementItem[]> => {
-    const res = await fetch(`${API_BASE}/requirements?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/requirements?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch requirements');
     return res.json();
   },
 
   getArchitectureComponents: async (tenantId: string = 'default_tenant'): Promise<ArchitectureComponentItem[]> => {
-    const res = await fetch(`${API_BASE}/architecture/components?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/architecture/components?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch architecture components');
     return res.json();
   },
 
   getTasks: async (tenantId: string = 'default_tenant'): Promise<EngineeringTaskItem[]> => {
-    const res = await fetch(`${API_BASE}/tasks?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/tasks?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch tasks');
     return res.json();
   },
 
   getPullRequests: async (tenantId: string = 'default_tenant'): Promise<PullRequestItem[]> => {
-    const res = await fetch(`${API_BASE}/pull-requests?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/pull-requests?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch pull requests');
     return res.json();
   },
 
   getBuildRuns: async (tenantId: string = 'default_tenant'): Promise<CiBuildRunItem[]> => {
-    const res = await fetch(`${API_BASE}/ci-cd/build-runs?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/ci-cd/build-runs?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch build runs');
     return res.json();
   },
 
   getTestSuites: async (tenantId: string = 'default_tenant'): Promise<TestSuiteItem[]> => {
-    const res = await fetch(`${API_BASE}/testing/suites?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/testing/suites?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch test suites');
     return res.json();
   },
 
   getSbomPackages: async (tenantId: string = 'default_tenant'): Promise<SbomPackageItem[]> => {
-    const res = await fetch(`${API_BASE}/security/sbom-packages?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/security/sbom-packages?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch SBOM packages');
     return res.json();
   },
 
   getDeployments: async (tenantId: string = 'default_tenant'): Promise<AutonomousDeploymentItem[]> => {
-    const res = await fetch(`${API_BASE}/deployments?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/deployments?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch deployments');
     return res.json();
   },
 
   getServiceCatalog: async (tenantId: string = 'default_tenant'): Promise<ServiceCatalogItem[]> => {
-    const res = await fetch(`${API_BASE}/service-catalog?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/service-catalog?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch service catalog');
     return res.json();
   },
 
   getIncidents: async (tenantId: string = 'default_tenant'): Promise<EngineeringIncidentItem[]> => {
-    const res = await fetch(`${API_BASE}/incidents?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/incidents?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch incidents');
     return res.json();
   },
 
   getSelfHealingRunbooks: async (tenantId: string = 'default_tenant'): Promise<SelfHealingRunbookItem[]> => {
-    const res = await fetch(`${API_BASE}/self-healing/runbooks?tenant_id=${encodeURIComponent(tenantId)}`);
+    const res = await authFetch(`${apiBase()}/self-healing/runbooks?tenant_id=${encodeURIComponent(tenantId)}`);
     if (!res.ok) throw new Error('Failed to fetch runbooks');
     return res.json();
   },
 
   queryCopilot: async (query: string, tenantId: string = 'default_tenant'): Promise<CopilotQueryResponse> => {
-    const res = await fetch(`${API_BASE}/copilot/query?tenant_id=${encodeURIComponent(tenantId)}`, {
+    const res = await authFetch(`${apiBase()}/copilot/query?tenant_id=${encodeURIComponent(tenantId)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query }),
     });
+    if (res.status === 503) throw new Error("AI is unavailable in this environment.");
     if (!res.ok) throw new Error('Failed to query Software Factory Copilot');
     return res.json();
   },

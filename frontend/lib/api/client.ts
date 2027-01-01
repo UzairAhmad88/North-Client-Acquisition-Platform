@@ -1,4 +1,5 @@
-const PRIMARY_API_URL = process.env.NEXT_PUBLIC_API_URL?.trim() || "";
+const PREVIEW = process.env.NEXT_PUBLIC_NORTH_PREVIEW === "true";
+const PRIMARY_API_URL = PREVIEW ? "/api/v1" : process.env.NEXT_PUBLIC_API_URL?.trim() || "";
 
 function getCandidateApiUrls(): string[] {
   if (typeof window === "undefined") {
@@ -16,7 +17,8 @@ function getCandidateApiUrls(): string[] {
     const isPrimaryLocal =
       PRIMARY_API_URL.includes("localhost") || PRIMARY_API_URL.includes("127.0.0.1");
     if (!isPrimaryLocal || isLocalHost) {
-      urls.push(PRIMARY_API_URL);
+      // Never replay credentials or mutations to another host after a network failure.
+      return [PRIMARY_API_URL];
     }
   }
   urls.push(originApi);
@@ -54,7 +56,7 @@ export function getApiBaseUrl(): string {
  * itself -- build it with getApiBaseUrl() + the resource path.
  */
 export async function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
-  const token = typeof window !== "undefined" ? localStorage.getItem("uzaii_token") : null;
+  const token = !PREVIEW && typeof window !== "undefined" ? localStorage.getItem("uzaii_token") : null;
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init.headers as Record<string, string> ?? {}),
@@ -79,7 +81,7 @@ export interface ApiClientFunction {
 }
 
 async function baseApi<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const token = typeof window !== "undefined" ? localStorage.getItem("uzaii_token") : null;
+  const token = !PREVIEW && typeof window !== "undefined" ? localStorage.getItem("uzaii_token") : null;
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(options.headers as Record<string, string> ?? {}),

@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/auth-context";
+import { demoActive } from "@/lib/demo/localDemo";
 import {
   Bot,
   Target,
@@ -29,6 +30,18 @@ import {
 export default function Home() {
   const router = useRouter();
   const { user } = useAuth();
+
+  // The page is prerendered at build time, so the year is filled in after
+  // hydration; rendering it directly mismatches once the calendar year changes.
+  const [year, setYear] = useState<number>();
+  useEffect(() => setYear(new Date().getFullYear()), []);
+
+  // Local development demo: the entry page opens the dashboard.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "development" && demoActive(window)) {
+      router.replace("/dashboard");
+    }
+  }, [router]);
 
   // No credentials are embedded in the client: signed-out visitors go to the login page.
   const handleLaunchConsole = () => {
@@ -285,7 +298,7 @@ export default function Home() {
             <span className="text-[#0f4c3a] font-bold">Forest Green &times; Soft Purple</span>
           </div>
           <div>
-            &copy; {new Date().getFullYear()} North&apos;s Client Acquisition Platform. All rights reserved.
+            &copy; {year} North&apos;s Client Acquisition Platform. All rights reserved.
           </div>
         </div>
       </footer>

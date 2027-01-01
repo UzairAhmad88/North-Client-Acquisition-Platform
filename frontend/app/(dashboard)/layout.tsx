@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/auth-context";
+import { DEMO_USER } from "@/lib/demo/localDemo";
 import {
   LayoutDashboard,
   Briefcase,
@@ -63,7 +64,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { name: "Research & Science", href: "/research", icon: Microscope, category: "brown" },
     { name: "Knowledge Commons", href: "/knowledge", icon: BookOpen, category: "brown" },
     { name: "AI & Agent Fleet", href: "/agents", icon: Bot, category: "purple" },
-    { name: "Automations", href: "/orchestration", icon: Zap, category: "purple" },
+    { name: process.env.NODE_ENV === "development" && user.id === DEMO_USER.id ? "Automations (no page yet)" : "Automations", href: "/orchestration", icon: Zap, category: "purple" },
     { name: "Final Integration", href: "/final-integration", icon: Cpu, category: "purple" },
   ];
 
@@ -124,7 +125,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {/* Muted Antique Gold Health Badge */}
           <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fef3c7] border border-[#fde68a] text-[11px] font-mono text-[#b45309] font-bold">
             <Award className="w-3.5 h-3.5 text-[#b45309]" />
-            <span>99.8% Optimal</span>
+            <span>
+              {process.env.NODE_ENV === "development" && user.id === DEMO_USER.id ? "Status unavailable" : "99.8% Optimal"}
+            </span>
           </div>
 
           <button className="text-slate-500 hover:text-slate-800 p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-colors relative">
